@@ -264,6 +264,12 @@ def test_answer_workflow_routes_tables_and_financial_facts() -> None:
     assert table_trace["details"]["reused"] is True
     assert "financial_facts" in fact_state["route"]
     assert fact_state["financial_facts"][0]["concept"] == "Revenues"
+    assert fact_state["should_abstain"]
+    assert fact_state["abstention_reason"] == (
+        "Structured financial facts required by the question do not cover "
+        "enough periods to measure growth."
+    )
+    assert fact_state["citations"] == []
 
 
 def test_answer_workflow_abstains_on_weak_or_private_questions() -> None:

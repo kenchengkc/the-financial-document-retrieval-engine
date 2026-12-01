@@ -10,11 +10,7 @@ from sqlalchemy.orm import Session
 from apps.api.app.config import Settings
 from fdre.citations.verifier import AnswerClaim, CitationVerifier
 from fdre.indexing.embeddings import embedding_provider_from_settings
-from fdre.research.financial_facts import (
-    CanonicalMetric,
-    FinancialFactQuery,
-    query_financial_facts,
-)
+from fdre.research.financial_facts import query_financial_facts
 from fdre.retrieval.dense import DenseRetriever
 from fdre.retrieval.hybrid import HybridRetriever
 from fdre.retrieval.neighbors import expand_with_neighbors
@@ -27,6 +23,7 @@ from fdre.retrieval.query import RetrievalCandidate, SearchFilters
 from fdre.retrieval.rerank import reranker_from_settings
 from fdre.retrieval.sparse import SparseRetriever
 
+from .financial_requirements import REQUIRES_FINANCIAL_FACTS_PATTERN, FinancialFactRequirements
 from .state import AnswerWorkflowState
 
 PRIVATE_INFORMATION_PATTERN = re.compile(
@@ -46,36 +43,6 @@ UNSUPPORTED_FORECAST_PATTERN = re.compile(
     # trading recommendations
     r"|\b(?:buy|sell|short)\s+(?:the\s+)?(?:stock|shares)\b",
     re.I,
-)
-REQUIRES_FINANCIAL_FACTS_PATTERN = re.compile(
-    r"\b(?:compare|comparison|versus|vs\.?|year-over-year|yoy)\b"
-    r"|\b(?:revenue|sales|net income|earnings|eps|assets?|liabilities?|"
-    r"margin|cash flow)\s+growth\b"
-    r"|\bgrowth\s+(?:in|of)\s+(?:revenue|sales|net income|earnings|eps|"
-    r"assets?|liabilities?|margin|cash flow)\b",
-    re.I,
-)
-UNSUPPORTED_REQUIRED_FINANCIAL_FACT_METRIC_PATTERN = re.compile(
-    r"\b(?:assets?|liabilities?|margin)\b",
-    re.I,
-)
-GROWTH_FINANCIAL_FACTS_PATTERN = re.compile(
-    r"\b(?:growth|year-over-year|yoy)\b",
-    re.I,
-)
-REQUESTED_FINANCIAL_FACT_METRICS: tuple[tuple[CanonicalMetric, re.Pattern[str]], ...] = (
-    ("revenue", re.compile(r"\b(?:revenue|sales)\b", re.I)),
-    ("operating_income", re.compile(r"\boperating income\b", re.I)),
-    ("net_income", re.compile(r"\bnet income\b|\bearnings\b(?!\s+per\s+share)", re.I)),
-    ("eps", re.compile(r"\b(?:eps|earnings per share)\b", re.I)),
-    (
-        "operating_cash_flow",
-        re.compile(r"\b(?:operating cash flow|cash flow from operations)\b", re.I),
-    ),
-    ("capex", re.compile(r"\b(?:capex|capital expenditures?)\b", re.I)),
-    ("debt", re.compile(r"\bdebt\b", re.I)),
-    ("cash", re.compile(r"\bcash\b(?!\s+flow)", re.I)),
-    ("shares", re.compile(r"\b(?:weighted average )?shares outstanding\b", re.I)),
 )
 EARNINGS_QUERY_PATTERN = re.compile(
     r"\b(?:earnings|eps|financial results?|quarterly results?)\b",
@@ -261,52 +228,18 @@ def retrieve_tables_node(
 def retrieve_financial_facts_node(
     context: WorkflowContext,
     state: AnswerWorkflowState,
+    request: FinancialFactRequirements | None = None,
 ) -> AnswerWorkflowState:
-    if "financial_facts" not in state.get("route", []):
+    request = request or FinancialFactRequirements.for_state(state)
+    if request is None or request.skip_reason:
+        details: dict[str, Any] = {"count": 0, "skipped": True}
+        if request is not None:
+            details["reason"] = request.skip_reason
         return {
             "financial_facts": [],
-            "trace": _trace(
-                state,
-                "retrieve_financial_facts",
-                {"count": 0, "skipped": True},
-            ),
+            "trace": _trace(state, "retrieve_financial_facts", details),
         }
-    filters = SearchFilters.model_validate(state.get("filters", {}))
-    if not filters.tickers:
-        return {
-            "financial_facts": [],
-            "trace": _trace(
-                state,
-                "retrieve_financial_facts",
-                {"count": 0, "skipped": True, "reason": "issuer_scope_required"},
-            ),
-        }
-    question = state["user_query"]
-    if (
-        REQUIRES_FINANCIAL_FACTS_PATTERN.search(question)
-        and UNSUPPORTED_REQUIRED_FINANCIAL_FACT_METRIC_PATTERN.search(question)
-    ):
-        return {
-            "financial_facts": [],
-            "trace": _trace(
-                state,
-                "retrieve_financial_facts",
-                {
-                    "count": 0,
-                    "skipped": True,
-                    "reason": "unsupported_required_metric",
-                },
-            ),
-        }
-    result = query_financial_facts(
-        context.session,
-        FinancialFactQuery(
-            tickers=filters.tickers,
-            metrics=_requested_financial_fact_metrics(question),
-            as_of=filters.as_of,
-            limit=20,
-        ),
-    )
+    result = query_financial_facts(context.session, request.query)
     serialized = [fact.model_dump(mode="json") for fact in result.facts]
     return {
         "financial_facts": serialized,
@@ -366,6 +299,7 @@ def rerank_node(context: WorkflowContext, state: AnswerWorkflowState) -> AnswerW
 def evaluate_retrieval_gate_node(
     context: WorkflowContext,
     state: AnswerWorkflowState,
+    request: FinancialFactRequirements | None = None,
 ) -> AnswerWorkflowState:
     candidates = [
         RetrievalCandidate.model_validate(payload)
@@ -377,53 +311,15 @@ def evaluate_retrieval_gate_node(
         reason = "The question asks for unavailable or non-public information."
     elif UNSUPPORTED_FORECAST_PATTERN.search(state["user_query"]):
         reason = "FDRE does not forecast securities prices or provide trading recommendations."
-    elif (
-        "financial_facts" in state.get("route", [])
-        and REQUIRES_FINANCIAL_FACTS_PATTERN.search(state["user_query"])
-        and not state.get("financial_facts")
-    ):
-        reason = "Structured financial facts required by the question are unavailable."
-    elif (
-        "financial_facts" in state.get("route", [])
-        and REQUIRES_FINANCIAL_FACTS_PATTERN.search(state["user_query"])
-        and not _financial_facts_cover_requested_tickers(state)
-    ):
-        reason = (
-            "Structured financial facts required by the question are incomplete "
-            "for the requested issuers."
-        )
-    elif (
-        "financial_facts" in state.get("route", [])
-        and REQUIRES_FINANCIAL_FACTS_PATTERN.search(state["user_query"])
-        and not _financial_facts_cover_requested_metrics(state)
-    ):
-        reason = (
-            "Structured financial facts required by the question are incomplete "
-            "for the requested metrics."
-        )
-    elif (
-        "financial_facts" in state.get("route", [])
-        and REQUIRES_FINANCIAL_FACTS_PATTERN.search(state["user_query"])
-        and not _financial_facts_cover_requested_ticker_metrics(state)
-    ):
-        reason = (
-            "Structured financial facts required by the question are incomplete "
-            "for the requested issuer and metric combinations."
-        )
-    elif (
-        "financial_facts" in state.get("route", [])
-        and REQUIRES_FINANCIAL_FACTS_PATTERN.search(state["user_query"])
-        and GROWTH_FINANCIAL_FACTS_PATTERN.search(state["user_query"])
-        and not _financial_facts_cover_growth_periods(state)
-    ):
-        reason = (
-            "Structured financial facts required by the question do not cover "
-            "enough periods to measure growth."
-        )
-    elif len(candidates) < context.settings.min_evidence_chunks:
-        reason = "Insufficient retrieved evidence."
-    elif maximum < context.settings.min_retrieval_score:
-        reason = "Retrieved evidence is below the confidence threshold."
+    else:
+        request = request or FinancialFactRequirements.for_state(state)
+        if request is not None:
+            reason = request.abstention_reason(state.get("financial_facts", []))
+    if reason is None:
+        if len(candidates) < context.settings.min_evidence_chunks:
+            reason = "Insufficient retrieved evidence."
+        elif maximum < context.settings.min_retrieval_score:
+            reason = "Retrieved evidence is below the confidence threshold."
     evidence_candidates = candidates
     if reason is None and context.settings.neighbor_expansion_window > 0:
         # Enrich the passing hits with adjacent passages for generation; the gate
@@ -512,113 +408,6 @@ def finalize_or_abstain_node(
     return {
         "trace": _trace(state, "finalize_or_abstain", {"abstained": False})
     }
-
-
-def _requested_financial_fact_metrics(question: str) -> list[CanonicalMetric]:
-    return [
-        metric
-        for metric, pattern in REQUESTED_FINANCIAL_FACT_METRICS
-        if pattern.search(question)
-    ]
-
-
-def _financial_facts_cover_requested_tickers(state: AnswerWorkflowState) -> bool:
-    requested = {
-        ticker.upper()
-        for ticker in SearchFilters.model_validate(state.get("filters", {})).tickers
-    }
-    if not requested:
-        return False
-    covered = {
-        ticker.upper()
-        for fact in state.get("financial_facts", [])
-        if isinstance(fact, dict)
-        and isinstance((ticker := fact.get("ticker")), str)
-    }
-    return requested.issubset(covered)
-
-
-def _financial_facts_cover_requested_metrics(state: AnswerWorkflowState) -> bool:
-    requested = set(_requested_financial_fact_metrics(state["user_query"]))
-    if not requested:
-        return True
-    covered = {
-        metric
-        for fact in state.get("financial_facts", [])
-        if isinstance(fact, dict)
-        and isinstance((metric := fact.get("canonical_metric")), str)
-    }
-    return requested.issubset(covered)
-
-
-def _financial_facts_cover_requested_ticker_metrics(
-    state: AnswerWorkflowState,
-) -> bool:
-    requested_tickers = {
-        ticker.upper()
-        for ticker in SearchFilters.model_validate(state.get("filters", {})).tickers
-    }
-    if not requested_tickers:
-        return False
-    requested_metrics = set(_requested_financial_fact_metrics(state["user_query"]))
-    if not requested_metrics:
-        return True
-    requested_pairs = {
-        (ticker, metric)
-        for ticker in requested_tickers
-        for metric in requested_metrics
-    }
-    covered_pairs = {
-        (ticker.upper(), metric)
-        for fact in state.get("financial_facts", [])
-        if isinstance(fact, dict)
-        and isinstance((ticker := fact.get("ticker")), str)
-        and isinstance((metric := fact.get("canonical_metric")), str)
-    }
-    return requested_pairs.issubset(covered_pairs)
-
-
-def _financial_facts_cover_growth_periods(state: AnswerWorkflowState) -> bool:
-    requested_tickers = {
-        ticker.upper()
-        for ticker in SearchFilters.model_validate(state.get("filters", {})).tickers
-    }
-    if not requested_tickers:
-        return False
-    requested_metrics = set(_requested_financial_fact_metrics(state["user_query"]))
-    if not requested_metrics:
-        periods_by_ticker: dict[str, set[object]] = {
-            ticker: set() for ticker in requested_tickers
-        }
-        for fact in state.get("financial_facts", []):
-            if not isinstance(fact, dict):
-                continue
-            ticker = fact.get("ticker")
-            period_end = fact.get("period_end")
-            if not isinstance(ticker, str) or period_end is None:
-                continue
-            normalized_ticker = ticker.upper()
-            if normalized_ticker in periods_by_ticker:
-                periods_by_ticker[normalized_ticker].add(period_end)
-        return all(len(periods) >= 2 for periods in periods_by_ticker.values())
-
-    periods_by_ticker_metric: dict[tuple[str, CanonicalMetric], set[object]] = {
-        (ticker, metric): set()
-        for ticker in requested_tickers
-        for metric in requested_metrics
-    }
-    for fact in state.get("financial_facts", []):
-        if not isinstance(fact, dict):
-            continue
-        ticker = fact.get("ticker")
-        metric = fact.get("canonical_metric")
-        period_end = fact.get("period_end")
-        if not isinstance(ticker, str) or not isinstance(metric, str) or period_end is None:
-            continue
-        key = (ticker.upper(), metric)
-        if key in periods_by_ticker_metric:
-            periods_by_ticker_metric[key].add(period_end)
-    return all(len(periods) >= 2 for periods in periods_by_ticker_metric.values())
 
 
 def _candidate_score(candidate: RetrievalCandidate) -> float:
