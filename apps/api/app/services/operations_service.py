@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
+from pathlib import Path
 from typing import Any
 
 from sqlalchemy import func, select
@@ -61,6 +62,7 @@ def finish_ingestion_run(
     latency_ms: int,
     provider_usage: dict[str, Any],
     estimated_cost_usd: Decimal,
+    quality_report_path: Path | None = None,
 ) -> IngestionRun:
     run = session.scalar(
         select(IngestionRun).where(IngestionRun.run_key == run_key)
@@ -79,10 +81,16 @@ def finish_ingestion_run(
     session.refresh(run)
     if status == "completed":
         try:
-            refresh_research_console_snapshots(session)
+            report = refresh_research_console_snapshots(session)
+            if quality_report_path is not None:
+                temporary = quality_report_path.with_name(
+                    f".{quality_report_path.name}.{run_key}.tmp"
+                )
+                temporary.write_text(report.model_dump_json() + "\n", encoding="utf-8")
+                temporary.replace(quality_report_path)
         except Exception:
             session.rollback()
-            logger.exception("Could not refresh Research Console metric snapshots")
+            logger.exception("Could not refresh or publish quality metrics for run %s", run_key)
     return run
 
 

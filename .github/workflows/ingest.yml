@@ -179,6 +179,7 @@ jobs:
             selection_args=(--universe sp500 --offset 0 --limit 500)
           fi
           python scripts/ingestion/ingest_ticker_batch.py \
+            --quality-report "$RUNNER_TEMP/quality-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json" \
             "${selection_args[@]}" \
             --forms "${form_args[@]}" \
             "${history_args[@]}" \
@@ -187,4 +188,6 @@ jobs:
 
       - name: Publish data-quality audit
         if: always()
-        run: python -m scripts.pipelines.retrieval_pipeline audit
+        run: |
+          report="$RUNNER_TEMP/quality-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
+          cat "$report" 2>/dev/null || python -m scripts.pipelines.retrieval_pipeline audit

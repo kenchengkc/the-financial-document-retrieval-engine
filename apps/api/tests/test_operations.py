@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
+from pathlib import Path
 
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
@@ -15,6 +16,7 @@ from apps.api.app.models import (
     Embedding,
     ResearchMetricSnapshot,
 )
+from apps.api.app.schemas.operations import DataQualityReport
 from apps.api.app.services.operations_service import (
     build_data_quality_report,
     finish_ingestion_run,
@@ -23,7 +25,7 @@ from apps.api.app.services.operations_service import (
 )
 
 
-def test_ingestion_manifest_and_quality_report() -> None:
+def test_ingestion_manifest_and_quality_report(tmp_path: Path) -> None:
     engine = create_engine("sqlite+pysqlite:///:memory:")
     Base.metadata.create_all(engine)
     now = datetime.now(UTC)
@@ -89,6 +91,7 @@ def test_ingestion_manifest_and_quality_report() -> None:
             latency_ms=123,
             provider_usage={"estimated_tokens": 10},
             estimated_cost_usd=Decimal("0.000001"),
+            quality_report_path=tmp_path / "batch.json",
         )
         report = build_data_quality_report(session, stale_after_days=150)
         cached_report = get_data_quality_report(session, stale_after_days=150)
@@ -96,6 +99,8 @@ def test_ingestion_manifest_and_quality_report() -> None:
 
     assert finished.status == "completed"
     assert finished.retry_count == 1
+    published_report = DataQualityReport.model_validate_json((tmp_path / "batch.json").read_bytes())
+    assert published_report == cached_report
     assert report.company_count == 2
     assert None not in report.stale_tickers
     assert all("None:" not in value for value in report.missing_expected_filings)

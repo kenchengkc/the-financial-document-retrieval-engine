@@ -49,6 +49,7 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Exit successfully when another Postgres ingestion already holds the lock",
     )
+    parser.add_argument("--quality-report", type=Path, help="Write this run's data-quality report")
     return parser.parse_args()
 
 
@@ -143,6 +144,7 @@ def _run_company_facts_batch(args: argparse.Namespace, engine: Engine) -> None:
                 stage_counts=stage_counts,
                 failures=failures,
                 retry_count=0,
+                quality_report_path=args.quality_report,
                 latency_ms=round((perf_counter() - started) * 1000),
                 provider_usage={
                     "provider": "sec_company_facts",

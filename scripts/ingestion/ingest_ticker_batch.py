@@ -69,6 +69,7 @@ def parse_args() -> argparse.Namespace:
         help="Parallel ingestion lane; disjoint lanes use distinct advisory locks "
         "so they ingest concurrently (lane 0 = the historical global lock)",
     )
+    parser.add_argument("--quality-report", type=Path, help="Write this run's data-quality report")
     return parser.parse_args()
 
 
@@ -255,6 +256,7 @@ def _run_ingestion(
                 stage_counts=stage_counts,
                 failures=failures,
                 retry_count=0,
+                quality_report_path=args.quality_report,
                 latency_ms=round((perf_counter() - pipeline_started) * 1000),
                 provider_usage={
                     "provider": settings.embedding_provider,

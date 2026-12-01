@@ -163,6 +163,7 @@ jobs:
             lock_args+=(--skip-if-locked)
           fi
           python scripts/ingestion/ingest_company_facts_batch.py \
+            --quality-report "$RUNNER_TEMP/quality-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json" \
             --universe "${UNIVERSE}" \
             --offset "${OFFSET}" \
             --limit "${LIMIT}" \
@@ -171,7 +172,9 @@ jobs:
 
       - name: Publish data-quality audit
         if: always()
-        run: python -m scripts.pipelines.retrieval_pipeline audit
+        run: |
+          report="$RUNNER_TEMP/quality-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
+          cat "$report" 2>/dev/null || python -m scripts.pipelines.retrieval_pipeline audit
 
       - name: Queue next Company Facts batch
         if: success() && github.event.inputs.chain == 'true'

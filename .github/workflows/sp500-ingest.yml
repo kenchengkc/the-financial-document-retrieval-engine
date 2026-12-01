@@ -251,6 +251,7 @@ jobs:
             history_args+=(--quarterly-limit "${QUARTERLY_LIMIT}")
           fi
           python scripts/ingestion/ingest_ticker_batch.py \
+            --quality-report "$RUNNER_TEMP/quality-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json" \
             --universe sp500 \
             --offset "${OFFSET}" \
             --limit "${LIMIT}" \
@@ -261,7 +262,9 @@ jobs:
 
       - name: Publish data-quality audit
         if: always()
-        run: python -m scripts.pipelines.retrieval_pipeline audit
+        run: |
+          report="$RUNNER_TEMP/quality-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
+          cat "$report" 2>/dev/null || python -m scripts.pipelines.retrieval_pipeline audit
 
       - name: Upload HU-4 research archive artifacts
         if: always() && github.event.inputs.archive_spec != ''
