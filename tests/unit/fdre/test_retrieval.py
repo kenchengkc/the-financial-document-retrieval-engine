@@ -1,20 +1,31 @@
 from __future__ import annotations
 
+import os
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
 import pytest
 import respx
+from alembic import command
+from alembic.config import Config
 from httpx import Response
 from sqlalchemy import create_engine, event, select
 from sqlalchemy.orm import Session
 
 from apps.api.app.config import Settings
 from apps.api.app.db import Base
-from apps.api.app.models import Chunk, Company, Document, DocumentElement
-from fdre.indexing.embeddings import LocalHashEmbeddingProvider, rebuild_embeddings
+from apps.api.app.models import Chunk, Company, Document, DocumentElement, Embedding
+from fdre.indexing.embeddings import (
+    LocalHashEmbeddingProvider,
+    VoyageEmbeddingProvider,
+    rebuild_embeddings,
+)
 from fdre.retrieval.dense import DenseRetriever
 from fdre.retrieval.hybrid import HybridRetriever, reciprocal_rank_fusion
 from fdre.retrieval.preprocess import load_company_references
-from fdre.retrieval.query import RetrievalCandidate, SearchFilters
+from fdre.retrieval.query import AmendmentPolicy, RetrievalCandidate, SearchFilters
 from fdre.retrieval.rerank import FakeReranker, VoyageReranker, reranker_from_settings
+from fdre.retrieval.scope import RESEARCH_ARCHIVE_PROFILE
 from fdre.retrieval.sparse import SparseRetriever
 
 
@@ -198,6 +209,72 @@ def test_retrieval_filters_by_exact_accession() -> None:
                 )
             )
             assert accessions == {"0001045810-25-000023"}
+
+
+def test_postgres_searches_agree_on_eligible_filings() -> None:
+    database_url = os.getenv("FDRE_POSTGRES_TEST_URL")
+    if not database_url:
+        pytest.skip("FDRE_POSTGRES_TEST_URL is required for PostgreSQL retrieval")
+    config = Config(Path(__file__).resolve().parents[3] / "alembic.ini")
+    config.set_main_option("sqlalchemy.url", database_url)
+    command.upgrade(config, "head")
+
+    cutoff = datetime(2025, 6, 1, tzinfo=UTC)
+    vector = [0.01] * 512
+    dense = DenseRetriever(VoyageEmbeddingProvider(api_key="unused"))
+    sparse = SparseRetriever()
+    with Session(create_engine(database_url)) as session:
+        company = Company(ticker="SCOPE", cik="0000007777", name="Scope Test")
+        chunk_ids: dict[str, int] = {}
+        archive = {"research_archive": {"profile": RESEARCH_ARCHIVE_PROFILE}}
+        for accession, available_at, is_amendment, metadata in (
+            ("original", cutoff, False, None),
+            ("amendment", cutoff, True, None),
+            ("future", cutoff + timedelta(days=1), False, None),
+            ("archive", cutoff, False, archive),
+        ):
+            document = Document(
+                company=company,
+                source_type="sec",
+                form_type="10-K",
+                accession_number=accession,
+                available_at=available_at,
+                is_amendment=is_amendment,
+                metadata_json=metadata,
+            )
+            chunk = Chunk(
+                document=document,
+                element=DocumentElement(document=document, element_type="text"),
+                chunk_text="turbine",
+                chunk_type="text",
+            )
+            chunk.embeddings.append(
+                Embedding(provider="voyage", model="voyage-4-large", dimensions=512, vector=vector)
+            )
+            session.add(chunk)
+            session.flush()
+            chunk_ids[accession] = chunk.id
+
+        expected: dict[AmendmentPolicy, str] = {"exclude": "original", "only": "amendment"}
+        # Exercise the broad vector shortlist, ticker search, and exact-filing search.
+        for tickers, accessions in (
+            ([], []),
+            (["SCOPE"], []),
+            (["SCOPE"], ["original", "amendment"]),
+        ):
+            for policy, accession in expected.items():
+                filters = SearchFilters(
+                    tickers=tickers,
+                    accession_numbers=accessions,
+                    ciks=[company.cik],
+                    as_of=cutoff,
+                    amendment_policy=policy,
+                    element_types=["text"],
+                )
+                matches = dense.search_with_vector(session, vector, filters=filters, limit=10)
+                assert [hit.chunk_id for hit in matches] == [chunk_ids[accession]]
+                matches = sparse.search(session, "turbine", filters=filters, limit=10)
+                assert [hit.chunk_id for hit in matches] == [chunk_ids[accession]]
 
 
 def test_expand_with_neighbors_adds_adjacent_chunks() -> None:
