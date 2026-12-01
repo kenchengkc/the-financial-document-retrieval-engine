@@ -70,8 +70,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      DATABASE_URL_POOLED: ${{ secrets.DATABASE_URL }}
-      DATABASE_URL_DIRECT: ${{ secrets.DATABASE_URL_DIRECT }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT || secrets.DATABASE_URL }}
       TIINGO_API_KEY: ${{ secrets.TIINGO_API_KEY }}
       PYTHONPATH: .
       SIGNAL: ${{ github.event.inputs.signal || 'disclosure_similarity' }}
@@ -100,7 +99,7 @@ jobs:
 
       - name: Check required secrets
         run: |
-          if { [ -z "${DATABASE_URL_DIRECT}" ] && [ -z "${DATABASE_URL_POOLED}" ]; }; then
+          if [ -z "${DATABASE_URL}" ]; then
             echo "::error::DATABASE_URL or DATABASE_URL_DIRECT is required."
             exit 1
           fi
@@ -112,11 +111,12 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v6
 
-      - name: Set up Python
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.11"
-          cache: pip
+      - name: Install frozen Python environment
+        uses: ./.github/actions/setup-python
+
+      - name: Verify database schema matches this checkout
+        id: schema
+        run: alembic current --check-heads
 
       - name: Restore market cache
         id: market-cache
@@ -126,22 +126,6 @@ jobs:
           key: fdre-market-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
             fdre-market-${{ runner.os }}-
-
-      - name: Install project
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -e .
-
-      - name: Use direct database URL for signal study
-        run: |
-          if [ -n "${DATABASE_URL_DIRECT}" ]; then
-            echo "DATABASE_URL=${DATABASE_URL_DIRECT}" >> "${GITHUB_ENV}"
-          else
-            echo "DATABASE_URL=${DATABASE_URL_POOLED}" >> "${GITHUB_ENV}"
-          fi
-
-      - name: Apply database migrations
-        run: alembic upgrade head
 
       - name: Run signal study
         run: |
@@ -175,14 +159,14 @@ jobs:
             "${cache_args[@]}"
 
       - name: Manifest reproducible market cache
-        if: always()
+        if: always() && steps.schema.outcome == 'success'
         run: |
           python -m scripts.research.market_cache_manifest \
             --cache-dir data/cache/market \
             --manifest data/processed/signals/market-cache-manifest.json
 
       - name: Upload signal-study report
-        if: always()
+        if: always() && steps.schema.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: signal-study-${{ github.run_id }}
@@ -190,7 +174,7 @@ jobs:
           if-no-files-found: ignore
 
       - name: Save market cache
-        if: always()
+        if: always() && steps.schema.outcome == 'success'
         uses: actions/cache/save@v4
         with:
           path: data/cache/market

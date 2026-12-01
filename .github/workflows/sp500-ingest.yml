@@ -108,8 +108,7 @@ jobs:
     # break the self-chaining walk. Pair with a small per-batch `limit`.
     timeout-minutes: 330
     env:
-      DATABASE_URL_POOLED: ${{ secrets.DATABASE_URL }}
-      DATABASE_URL_DIRECT: ${{ secrets.DATABASE_URL_DIRECT }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT || secrets.DATABASE_URL }}
       SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
       EMBEDDING_PROVIDER: ${{ vars.EMBEDDING_PROVIDER || 'local_hash' }}
       PAID_EMBEDDING_INDEXING_ENABLED: ${{ github.event.inputs.allow_paid_indexing || 'false' }}
@@ -187,33 +186,14 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v6
 
-      - name: Set up Python
-        uses: actions/setup-python@v6
+      - name: Install frozen Python environment
+        uses: ./.github/actions/setup-python
         with:
-          python-version: "3.11"
-          cache: pip
+          extras: ${{ env.ARCHIVE_SPEC != '' && 'data' || '' }}
 
-      - name: Install project
-        run: |
-          python -m pip install --upgrade pip
-          if [ "${MODE}" = "research_archive" ]; then
-            python -m pip install -e ".[data]"
-          else
-            python -m pip install -e .
-          fi
-
-      - name: Use direct database URL for ingest
-        run: |
-          if [ -n "${DATABASE_URL_DIRECT}" ]; then
-            echo "::notice::Using DATABASE_URL_DIRECT for S&P 500 batch ingest."
-            echo "DATABASE_URL=${DATABASE_URL_DIRECT}" >> "${GITHUB_ENV}"
-          else
-            echo "::notice::DATABASE_URL_DIRECT not set; using DATABASE_URL."
-            echo "DATABASE_URL=${DATABASE_URL_POOLED}" >> "${GITHUB_ENV}"
-          fi
-
-      - name: Apply database migrations
-        run: alembic upgrade head
+      - name: Verify database schema matches this checkout
+        id: schema
+        run: alembic current --check-heads
 
       - name: Run S&P 500 batch ingest
         run: |
@@ -261,7 +241,7 @@ jobs:
             "${index_args[@]}"
 
       - name: Publish data-quality audit
-        if: always()
+        if: always() && steps.schema.outcome == 'success'
         run: |
           report="$RUNNER_TEMP/quality-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json"
           cat "$report" 2>/dev/null || python -m scripts.pipelines.retrieval_pipeline audit
