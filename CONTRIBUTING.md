@@ -56,7 +56,8 @@ Do not commit secrets, `.env` files, SEC filing corpora, HTTP caches, embeddings
 
 ## Python environment
 
-Python dependencies are resolved in `uv.lock`. Use the frozen environment for development and CI rather than resolving directly from lower bounds in `pyproject.toml`:
+Development, CI, and the ingestion and research jobs use the package versions in `uv.lock`.
+To install the development environment, run
 
 ```bash
 python -m pip install uv==0.12.10
@@ -87,7 +88,10 @@ npm run build
 npm run test:e2e
 ```
 
-CI additionally validates PostgreSQL/pgvector migrations and retrieval indexes, the production Docker image, workflow configuration, and browser E2E paths.
+CI also checks PostgreSQL migrations and search indexes, the production Docker image, workflow
+configuration, and browser tests. Edits confined to the README, this guide, the documentation
+index, or the architecture overview get a shorter check covering repository rules, local links,
+the Python package, and frontend dependency security. Research specifications get the full suite.
 
 ## Scope
 

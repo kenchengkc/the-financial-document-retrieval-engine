@@ -109,8 +109,8 @@ Provider/reranker output is intentionally not misrepresented as deterministic st
 
 - Batch ingest creates manifests with configuration, stage status/latency, before/after counts, provider usage, estimated cost, failures, and completion state.
 - Quality audits report stale companies, missing forms, duplicate accessions, documents without chunks, chunks without embeddings, facts without documents, freshness, and coverage.
-- GitHub Actions applies Alembic and runs batch/evaluation/research workflows.
-- Railway applies Alembic in `preDeployCommand`; runtime startup only launches uvicorn.
+- Railway applies production schema changes with `alembic upgrade head` before starting the API.
+- Ingestion and study jobs check the database revision with `alembic current --check-heads` before using it. If the revisions differ, check the Railway deployment and rerun the job from the matching commit.
 - Market-data workflows use cache-first behavior, bounded provider retries/fallbacks, and fail-fast circuit breaking under rate limiting.
 - Research outcomes may validly be `PROMOTE`, `REJECT`, or `INSUFFICIENT`; workflow success is not equated with statistical success.
 
@@ -125,7 +125,7 @@ FDRE keeps recurring infrastructure intentionally small:
 - Redis, Kafka, Elasticsearch/OpenSearch, Snowflake, distributed queues, and a separate feature store remain deferred until measured workload thresholds justify them.
 - Historical bulk/cold artifacts may use cheap object storage only when storage growth warrants it.
 
-Normal infrastructure target is **$10–15/month** with a **$20/month hard ceiling**.
+The [operating cost policy](../operations/cost_budget.md) sets the monthly target and limit.
 
 ## Structural constraints
 
