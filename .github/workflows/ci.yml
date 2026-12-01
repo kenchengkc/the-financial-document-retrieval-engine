@@ -10,8 +10,40 @@ permissions:
   contents: read
 
 jobs:
+  repository:
+    name: Repository checks
+    runs-on: ubuntu-latest
+    outputs:
+      docs_only: ${{ steps.scope.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Determine test scope and check documentation links
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 -m scripts.maintenance.check_ci_scope "$BASE" HEAD >> "$GITHUB_OUTPUT"
+
+      - name: Validate repository architecture
+        run: python3 -m scripts.maintenance.check_architecture
+
+      - name: Verify the README can be packaged
+        if: steps.scope.outputs.docs_only == 'true'
+        run: |
+          test -s README.md
+          python3 -m pip wheel --no-deps --wheel-dir "$RUNNER_TEMP/wheels" .
+
+      - name: Audit production dependencies for documentation changes
+        if: steps.scope.outputs.docs_only == 'true'
+        working-directory: apps/web
+        run: npm audit --package-lock-only --omit=dev --audit-level=high
+
   backend:
     name: Backend checks
+    needs: repository
+    if: needs.repository.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
@@ -36,19 +68,10 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v6
 
-      - name: Set up Python
-        uses: actions/setup-python@v6
+      - name: Install frozen Python environment
+        uses: ./.github/actions/setup-python
         with:
-          python-version: "3.11"
-
-      - name: Install frozen project environment
-        run: |
-          python -m pip install --disable-pip-version-check uv==0.12.10
-          uv sync --frozen --extra dev --extra data
-          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
-
-      - name: Validate repository architecture
-        run: python -m scripts.maintenance.check_architecture
+          extras: dev data
 
       - name: Ruff
         run: ruff check .
@@ -88,6 +111,8 @@ jobs:
 
   frontend:
     name: Frontend checks
+    needs: repository
+    if: needs.repository.outputs.docs_only != 'true'
     # Playwright 1.60 supports Ubuntu 24.04; ubuntu-latest now selects 26.04.
     runs-on: ubuntu-24.04
     timeout-minutes: 10

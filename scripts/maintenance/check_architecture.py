@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import os
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -26,23 +28,23 @@ ALLOWED_DOC_ROOT_MARKDOWN = {"README.md", "roadmap.md"}
 
 
 def _text_files() -> tuple[Path, ...]:
-    files: list[Path] = []
-    for root_name in SCAN_ROOTS:
-        root = ROOT / root_name
-        if not root.exists():
-            continue
-        for path in root.rglob("*"):
-            if not path.is_file() or path.suffix not in TEXT_SUFFIXES:
-                continue
-            relative = path.relative_to(ROOT)
-            if relative.parts[:2] == ("docs", "archive"):
-                continue
-            files.append(path)
-    for name in ROOT_TEXT_FILES:
-        path = ROOT / name
-        if path.exists():
-            files.append(path)
-    return tuple(sorted(set(files)))
+    names = subprocess.check_output(
+        [
+            "git",
+            "ls-files",
+            "--cached",
+            "--others",
+            "--exclude-standard",
+            "-z",
+            "--",
+            *SCAN_ROOTS,
+            *ROOT_TEXT_FILES,
+            ":(exclude)docs/archive/**",
+        ],
+        cwd=ROOT,
+    )
+    paths = (ROOT / os.fsdecode(name) for name in names.split(b"\0") if name)
+    return tuple(sorted(path for path in paths if path.suffix in TEXT_SUFFIXES and path.is_file()))
 
 
 def architecture_violations() -> tuple[str, ...]:
