@@ -8,12 +8,8 @@ from pathlib import Path
 from statistics import median
 from typing import Any
 
-from fdre.evals.datasets import (
-    EvalQuestion,
-    EvidenceReference,
-    evidence_fingerprint,
-    normalize_evidence_text,
-)
+from fdre.evals.datasets import EvalQuestion
+from fdre.evals.evidence import evidence_labels
 from fdre.evals.metrics import recall_at_k
 from fdre.retrieval.query import RetrievalCandidate
 
@@ -251,53 +247,10 @@ def _evidence_recall_at_k(
     *,
     k: int,
 ) -> float | None:
-    ranked, relevant = _evidence_labels(question, candidates)
+    ranked, relevant = evidence_labels(question, candidates)
     if not relevant:
         return None
     return recall_at_k(ranked, relevant, k)
-
-
-def _evidence_labels(
-    question: EvalQuestion,
-    candidates: list[RetrievalCandidate],
-) -> tuple[list[str | int], set[str | int]]:
-    if not question.relevant_evidence:
-        return (
-            [candidate.chunk_id for candidate in candidates],
-            set(question.relevant_chunk_ids),
-        )
-    ranked: list[str | int] = [
-        _candidate_reference_label(candidate, question.relevant_evidence)
-        for candidate in candidates
-    ]
-    return ranked, {_reference_label(reference) for reference in question.relevant_evidence}
-
-
-def _candidate_reference_label(
-    candidate: RetrievalCandidate,
-    relevant: list[EvidenceReference],
-) -> str:
-    accession = str(candidate.metadata.get("accession_number") or "")
-    section = normalize_evidence_text(str(candidate.metadata.get("section") or ""))
-    candidate_text = normalize_evidence_text(candidate.text)
-    for reference in relevant:
-        reference_section = normalize_evidence_text(reference.section or "")
-        section_ok = not reference_section or not section or section == reference_section
-        if (
-            accession == reference.accession_number
-            and section_ok
-            and reference.normalized_quote in candidate_text
-        ):
-            return _reference_label(reference)
-    return f"unmatched:{candidate.chunk_id}:{evidence_fingerprint(candidate_text)}"
-
-
-def _reference_label(reference: EvidenceReference) -> str:
-    return (
-        f"{reference.accession_number}:"
-        f"{normalize_evidence_text(reference.section or '')}:"
-        f"{reference.content_fingerprint}"
-    )
 
 
 def _mean_optional(values: Iterable[float | None]) -> float:

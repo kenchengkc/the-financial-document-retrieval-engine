@@ -8,12 +8,8 @@ from pathlib import Path
 from statistics import median
 from typing import Any
 
-from fdre.evals.datasets import (
-    EvalQuestion,
-    EvidenceReference,
-    evidence_fingerprint,
-    normalize_evidence_text,
-)
+from fdre.evals.datasets import EvalQuestion, EvidenceReference
+from fdre.evals.evidence import evidence_labels, reference_label
 from fdre.evals.metrics import (
     binary_precision_recall_f1,
     ndcg_at_k,
@@ -239,7 +235,7 @@ def _evaluate_variant_at_ks(
             else EvaluationOutcome(candidates=retrieved)
         )
         candidates = outcome.candidates
-        ranked_ids, relevant_ids = _evidence_labels(question, candidates)
+        ranked_ids, relevant_ids = evidence_labels(question, candidates)
 
         # MRR — independent of K
         reciprocal_ranks.append(reciprocal_rank(ranked_ids, relevant_ids))
@@ -277,9 +273,9 @@ def _evaluate_variant_at_ks(
 
         # K-independent metrics
         expected_citations = {
-            _reference_label(reference) for reference in question.relevant_evidence
+            reference_label(reference) for reference in question.relevant_evidence
         }
-        returned_citations = {_reference_label(reference) for reference in outcome.citations}
+        returned_citations = {reference_label(reference) for reference in outcome.citations}
         if returned_citations:
             citation_precisions.append(
                 len(returned_citations & expected_citations) / len(returned_citations)
@@ -336,55 +332,6 @@ def _evaluate_variant_at_ks(
 
 def _mean(values: list[float]) -> float:
     return sum(values) / len(values) if values else 0.0
-
-
-def _evidence_labels(
-    question: EvalQuestion,
-    candidates: list[RetrievalCandidate],
-) -> tuple[list[str | int], set[str | int]]:
-    if not question.relevant_evidence:
-        return (
-            [candidate.chunk_id for candidate in candidates],
-            set(question.relevant_chunk_ids),
-        )
-    ranked: list[str | int] = [
-        _candidate_reference_label(candidate, question.relevant_evidence)
-        for candidate in candidates
-    ]
-    return ranked, {_reference_label(reference) for reference in question.relevant_evidence}
-
-
-def _candidate_reference_label(
-    candidate: RetrievalCandidate,
-    relevant: list[EvidenceReference],
-) -> str:
-    accession = str(candidate.metadata.get("accession_number") or "")
-    section = normalize_evidence_text(str(candidate.metadata.get("section") or ""))
-    candidate_text = normalize_evidence_text(candidate.text)
-    for reference in relevant:
-        reference_section = normalize_evidence_text(reference.section or "")
-        # Allow either side to omit section so quote-grounded labels still match
-        # when parser section metadata is missing or inconsistent.
-        section_ok = (
-            not reference_section
-            or not section
-            or section == reference_section
-        )
-        if (
-            accession == reference.accession_number
-            and section_ok
-            and reference.normalized_quote in candidate_text
-        ):
-            return _reference_label(reference)
-    return f"unmatched:{candidate.chunk_id}:{evidence_fingerprint(candidate_text)}"
-
-
-def _reference_label(reference: EvidenceReference) -> str:
-    return (
-        f"{reference.accession_number}:"
-        f"{normalize_evidence_text(reference.section or '')}:"
-        f"{reference.content_fingerprint}"
-    )
 
 
 def _percentile(values: list[float], quantile: float) -> float:

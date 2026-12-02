@@ -16,6 +16,7 @@ from fdre.evals.retrieval_diagnostics import (
     summarize_retrieval_development_diagnostics,
     write_retrieval_development_diagnostics,
 )
+from fdre.evals.runner import evaluate_variants
 from fdre.retrieval.query import RetrievalCandidate, SearchFilters
 
 
@@ -55,6 +56,37 @@ def _candidate(
             "ticker": "FICO",
         },
     )
+
+
+@pytest.mark.parametrize(
+    ("question", "candidate", "expected"),
+    [
+        (_question(), _candidate(1, text="Laws regarding EXPORT controls"), 1.0),
+        (_question(), _candidate(1, text="Laws regarding export controls", section=""), 1.0),
+        (_question(), _candidate(1, text="Laws regarding export controls", section="Risk"), 0.0),
+        (_question(), _candidate(1, text="Laws regarding export controls", accession="other"), 0.0),
+        (_question(), _candidate(1, text="unrelated disclosure"), 0.0),
+        (EvalQuestion(question="Legacy", relevant_chunk_ids=[1]), _candidate(1, text=""), 1.0),
+    ],
+    ids=["normalized-quote", "missing-section", "wrong-section", "wrong-filing", "no-quote", "id"],
+)
+def test_benchmark_and_diagnostics_score_the_same_evidence(
+    question: EvalQuestion, candidate: RetrievalCandidate, expected: float
+) -> None:
+    candidates = [candidate]
+    benchmark = evaluate_variants([question], {"example": lambda _: candidates}, k=1)[0]
+    diagnostic = build_retrieval_development_diagnostic(
+        question,
+        inferred_tickers=[],
+        inferred_sections=[],
+        candidate_pool=candidates,
+        final_candidates=candidates,
+        final_k=1,
+        stage_timings_ms={},
+        estimated_embedding_tokens=0,
+        reranker_candidate_count=0,
+    )
+    assert benchmark.recall_at_k == diagnostic.final_recall == expected
 
 
 def test_diagnostic_separates_false_scope_candidate_miss_and_rerank_loss() -> None:
