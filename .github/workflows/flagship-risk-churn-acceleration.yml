@@ -3,26 +3,10 @@ name: Flagship risk-churn acceleration
 on:
   workflow_dispatch:
     inputs:
-      max_tickers:
-        description: "Maximum historically eligible issuer count"
-        default: "250"
-      min_documents:
-        description: "Minimum 10-K/10-Q history per issuer"
-        default: "6"
-      max_uncached_market_fetches:
-        description: "Maximum uncached market-data requests"
-        default: "300"
-  push:
-    branches: [main]
-    # Research code and inputs trigger a run. Use manual dispatch after workflow maintenance.
-    paths:
-      - "scripts/research/hu5_risk_churn_acceleration_v2.py"
-      - "scripts/research/historical_universe/historical_universe_blocker_audit.py"
-      - "scripts/research/historical_universe/historical_universe_blocker_queue.py"
-      - "src/fdre/research/hu5_multiclass.py"
-      - "src/fdre/research/hu5_universe.py"
-      - "src/fdre/research/hu5_blockers.py"
-      - "docs/research/historical-universe/multiclass-outcome-policy-v1.md"
+      market_cache_key:
+        description: "Exact Actions cache key for the prepared HU-5 market data"
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -40,16 +24,34 @@ jobs:
       DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT || secrets.DATABASE_URL }}
       PYTHONPATH: .
       FDRE_MARKET_SYMBOLOGY_PROFILE: fdre-hu5-market-symbology-v1
-      MAX_TICKERS: ${{ github.event.inputs.max_tickers || '250' }}
-      MIN_DOCUMENTS: ${{ github.event.inputs.min_documents || '6' }}
-      MAX_UNCACHED_MARKET_FETCHES: ${{ github.event.inputs.max_uncached_market_fetches || '300' }}
     steps:
-      - name: Validate inputs
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Restore requested market cache
+        id: market_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: data/cache/market
+          key: ${{ inputs.market_cache_key }}
+
+      - name: Check the cache key and restored price files
+        env:
+          CACHE_HIT: ${{ steps.market_cache.outputs.cache-hit }}
         run: |
-          [[ "${MAX_TICKERS}" =~ ^[1-9][0-9]*$ ]]
-          [[ "${MIN_DOCUMENTS}" =~ ^[1-9][0-9]*$ ]]
-          [[ "${MAX_UNCACHED_MARKET_FETCHES}" =~ ^[0-9]+$ ]]
-          [[ "${FDRE_MARKET_SYMBOLOGY_PROFILE}" == "fdre-hu5-market-symbology-v1" ]]
+          if [[ "$CACHE_HIT" != true ]]; then
+            message="The requested market cache was unavailable. Use gh cache list --ref refs/heads/main to find the exact key for the prepared data."
+          else
+            for file in data/cache/market/*.json; do
+              if [[ -f "$file" && -s "$file" && ${file##*/} =~ ^.+_[0-9]{8}_[0-9]{8}\.json$ ]]; then
+                exit 0
+              fi
+            done
+            message="The restored cache contains no market price files. Use a cache with the original, nonempty price JSON files in data/cache/market."
+          fi
+          echo "$message See docs/research/historical-universe/README.md for local replay." >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::$message"
+          exit 1
 
       - name: Check required database secret
         run: |
@@ -57,9 +59,6 @@ jobs:
             echo "::error::DATABASE_URL or DATABASE_URL_DIRECT is required."
             exit 1
           fi
-
-      - name: Check out repository
-        uses: actions/checkout@v6
 
       - name: Install frozen Python environment
         uses: ./.github/actions/setup-python
@@ -69,14 +68,6 @@ jobs:
       - name: Verify database schema matches this checkout
         id: schema
         run: alembic current --check-heads
-
-      - name: Restore frozen market cache
-        uses: actions/cache/restore@v4
-        with:
-          path: data/cache/market
-          key: fdre-market-${{ runner.os }}-${{ github.run_id }}
-          restore-keys: |
-            fdre-market-${{ runner.os }}-
 
       - name: Measure strict historical-universe blockers
         run: |
@@ -95,10 +86,15 @@ jobs:
             echo '```'
           } >> "${GITHUB_STEP_SUMMARY}"
 
-      - name: Validate frozen HU-5 market symbology before scoring
+      - name: Check frozen market symbols and observed endpoints before scoring
         run: |
           python -m scripts.research.hu5_market_symbology_preflight \
+            --require-observed-endpoints \
             --output data/processed/flagship/risk-churn-acceleration/market-symbology-preflight.json
+
+      - name: Summarize the market preflight
+        if: ${{ !cancelled() && hashFiles('data/processed/flagship/risk-churn-acceleration/market-symbology-preflight.json') != '' }}
+        run: |
           python - <<'PY' >> "${GITHUB_STEP_SUMMARY}"
           import json
           from pathlib import Path
@@ -114,6 +110,13 @@ jobs:
           print(f"- Historical symbols: {payload['required_historical_symbol_count']} / 271")
           print(f"- Missing historical symbols: {len(payload['missing_historical_symbols'])}")
           print(f"- KFT restricted-window validation: {payload['restricted_alias_window_validation']}")
+          if payload["multiclass_endpoint_issues"]:
+              print("- Missing multi-class endpoints:")
+              for issue in payload["multiclass_endpoint_issues"]:
+                  symbols = ", ".join(issue["missing_symbols"])
+                  print(f"  - {issue['accession_number']} {issue['window']}: {issue['reason']} {symbols}".rstrip())
+          else:
+              print(f"- Multi-class event windows with observed endpoints: {payload['observed_multiclass_event_windows']}")
           print(f"- Symbology manifest: `{payload['market_symbology_manifest_id']}`")
           print(f"- Outcome mapping: `{payload['outcome_mapping_id']}`")
           print(f"- Return evaluation performed by gate: {payload['return_evaluation_performed']}")
@@ -122,10 +125,8 @@ jobs:
       - name: Run precommitted HU-5 multi-class amended study
         run: |
           args=(
-            --max-tickers "${MAX_TICKERS}"
-            --min-documents "${MIN_DOCUMENTS}"
-            --max-uncached-market-fetches "${MAX_UNCACHED_MARKET_FETCHES}"
             --cache-only
+            --max-uncached-market-fetches 0
             --output-dir data/processed/flagship/risk-churn-acceleration
           )
           log_file="$(mktemp)"

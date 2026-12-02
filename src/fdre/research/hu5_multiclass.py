@@ -294,6 +294,7 @@ def run_hu5_multiclass_walk_forward_signal_study(
         for event in scored
         if not mapping_by_accession[event.accession_number].is_multiclass
     ]
+    multiclass_returns = _multi_class_event_returns(scored, bars, base_config, mapping_by_accession)
     returns: list[EventReturn] = []
     if single_events:
         single_report = run_event_study(
@@ -305,14 +306,7 @@ def run_hu5_multiclass_walk_forward_signal_study(
             code_sha=code_sha,
         )
         returns.extend(single_report.observations)
-    returns.extend(
-        _multi_class_event_returns(
-            scored,
-            bars,
-            base_config,
-            mapping_by_accession,
-        )
-    )
+    returns.extend(multiclass_returns)
 
     observations = _walk_forward_observations(
         scored,
@@ -372,13 +366,29 @@ def run_hu5_multiclass_walk_forward_signal_study(
     )
 
 
-def _multi_class_event_returns(
+@dataclass(frozen=True, slots=True)
+class HU5MultiClassWindowEndpoints:
+    event: FilingEvent
+    window: str
+    event_session: date
+    benchmark: tuple[MarketBar, MarketBar]
+    components: tuple[tuple[MarketBar, MarketBar], ...]
+
+
+def resolve_hu5_multiclass_endpoints(
     events: list[FilingEvent],
     bars: list[MarketBar],
     config: EventStudyConfig,
     mapping_by_accession: dict[str, HU5EventOutcomeMapping],
-) -> list[EventReturn]:
-    bars_by_ticker = _bars_by_ticker(bars)
+) -> list[HU5MultiClassWindowEndpoints]:
+    """Locate all required benchmark and component bars without evaluating returns."""
+    multiclass_events = [
+        event for event in events if mapping_by_accession[event.accession_number].is_multiclass
+    ]
+    symbols = {config.benchmark_ticker.upper()}
+    for event in multiclass_events:
+        symbols.update(mapping_by_accession[event.accession_number].symbols)
+    bars_by_ticker = _bars_by_ticker([bar for bar in bars if bar.ticker.upper() in symbols])
     benchmark = bars_by_ticker.get(config.benchmark_ticker.upper(), [])
     if not benchmark:
         raise HU5MultiClassOutcomeUnavailableError(
@@ -393,18 +403,16 @@ def _multi_class_event_returns(
                 ),
             )
         )
-    benchmark_by_date = {item.date: item for item in benchmark}
-    component_by_date = {
+    bars_by_date = {
         ticker: {item.date: item for item in ticker_bars}
         for ticker, ticker_bars in bars_by_ticker.items()
     }
-    outcomes: list[EventReturn] = []
+    benchmark_by_date = bars_by_date[config.benchmark_ticker.upper()]
+    endpoints: list[HU5MultiClassWindowEndpoints] = []
     issues: list[HU5OutcomeAvailabilityIssue] = []
 
-    for event in events:
+    for event in multiclass_events:
         mapping = mapping_by_accession[event.accession_number]
-        if not mapping.is_multiclass:
-            continue
         event_index = _event_session_index(event.available_at, benchmark, config)
         if event_index is None:
             issues.append(
@@ -439,8 +447,8 @@ def _multi_class_event_returns(
             missing = tuple(
                 symbol
                 for symbol in mapping.symbols
-                if start_date not in component_by_date.get(symbol, {})
-                or end_date not in component_by_date.get(symbol, {})
+                if start_date not in bars_by_date.get(symbol, {})
+                or end_date not in bars_by_date.get(symbol, {})
             )
             if missing:
                 issues.append(
@@ -454,32 +462,49 @@ def _multi_class_event_returns(
                     )
                 )
                 continue
-            component_returns = [
-                component_by_date[symbol][end_date].adjusted_close
-                / component_by_date[symbol][start_date].adjusted_close
-                - 1.0
-                for symbol in mapping.symbols
-            ]
-            issuer_return = mean(component_returns)
-            benchmark_return = (
-                benchmark_by_date[end_date].adjusted_close
-                / benchmark_by_date[start_date].adjusted_close
-                - 1.0
-            )
-            outcomes.append(
-                EventReturn(
-                    ticker=event.ticker.upper(),
-                    accession_number=event.accession_number,
-                    event_session=event_session,
+            endpoints.append(
+                HU5MultiClassWindowEndpoints(
+                    event=event,
                     window=window.label,
-                    asset_return=issuer_return,
-                    benchmark_return=benchmark_return,
-                    abnormal_return=issuer_return - benchmark_return,
+                    event_session=event_session,
+                    benchmark=(benchmark_by_date[start_date], benchmark_by_date[end_date]),
+                    components=tuple(
+                        (bars_by_date[symbol][start_date], bars_by_date[symbol][end_date])
+                        for symbol in mapping.symbols
+                    ),
                 )
             )
 
     if issues:
         raise HU5MultiClassOutcomeUnavailableError(tuple(issues))
+    return endpoints
+
+
+def _multi_class_event_returns(
+    events: list[FilingEvent],
+    bars: list[MarketBar],
+    config: EventStudyConfig,
+    mapping_by_accession: dict[str, HU5EventOutcomeMapping],
+) -> list[EventReturn]:
+    outcomes: list[EventReturn] = []
+    for endpoints in resolve_hu5_multiclass_endpoints(events, bars, config, mapping_by_accession):
+        issuer_return = mean(
+            end.adjusted_close / start.adjusted_close - 1.0
+            for start, end in endpoints.components
+        )
+        start, end = endpoints.benchmark
+        benchmark_return = end.adjusted_close / start.adjusted_close - 1.0
+        outcomes.append(
+            EventReturn(
+                ticker=endpoints.event.ticker.upper(),
+                accession_number=endpoints.event.accession_number,
+                event_session=endpoints.event_session,
+                window=endpoints.window,
+                asset_return=issuer_return,
+                benchmark_return=benchmark_return,
+                abnormal_return=issuer_return - benchmark_return,
+            )
+        )
     return outcomes
 
 

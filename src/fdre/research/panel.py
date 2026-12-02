@@ -509,9 +509,11 @@ def validate_point_in_time_rows(rows: list[ResearchPanelRow]) -> None:
 def _load_panel_elements(
     session: Session,
     document_ids: set[int],
+    *,
+    section: str | None = None,
 ) -> dict[int, list[PanelElement]]:
     grouped: dict[int, list[PanelElement]] = defaultdict(list)
-    rows = session.execute(
+    statement = (
         select(
             DocumentElement.document_id,
             DocumentElement.element_type,
@@ -526,6 +528,9 @@ def _load_panel_elements(
             DocumentElement.id,
         )
     )
+    if section is not None:
+        statement = statement.where(DocumentElement.section == section)
+    rows = session.execute(statement)
     for document_id, element_type, section, text, markdown in rows:
         grouped[document_id].append(
             PanelElement(
@@ -576,6 +581,7 @@ def _build_row(
     prior: Document | None,
     elements_by_document: dict[int, list[PanelElement]],
     facts_by_document: dict[int, list[PanelFact]],
+    risk_change_metrics: RiskChangeMetrics | None = None,
 ) -> ResearchPanelRow:
     available_at = _required_datetime(document.available_at)
     selected_features: set[PanelFeature] = set(query.features or DEFAULT_PANEL_FEATURES)
@@ -601,11 +607,9 @@ def _build_row(
         if prior is not None
         else {}
     )
-    risk_change = (
-        _risk_factor_changes(texts_by_section, prior_sections)
-        if prior is not None and "risk_changes" in selected_features
-        else None
-    )
+    risk_change = None
+    if prior is not None and "risk_changes" in selected_features:
+        risk_change = risk_change_metrics or _risk_factor_changes(texts_by_section, prior_sections)
     revenue = current_facts.get("revenue")
     previous_revenue = prior_facts.get("revenue")
     feature_lineage = {

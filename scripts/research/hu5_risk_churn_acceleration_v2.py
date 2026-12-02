@@ -14,7 +14,7 @@ import os
 import subprocess
 from collections import defaultdict
 from dataclasses import asdict
-from datetime import date, timedelta
+from datetime import timedelta
 from pathlib import Path
 
 from sqlalchemy.orm import Session
@@ -32,6 +32,14 @@ from fdre.research.experiments.walk_forward import (
     persist_walk_forward_study,
     write_walk_forward_report,
 )
+from fdre.research.hu5_frozen_cohort import (
+    FROZEN_OUTCOME_MAPPING_ID,
+    RESEARCH_WINDOW_END,
+    RESEARCH_WINDOW_START,
+    UNIVERSE_CODE,
+    FrozenHU5Panel,
+    load_flagship_universe,
+)
 from fdre.research.hu5_multiclass import (
     HU5_MULTICLASS_OUTCOME_POLICY_VERSION,
     HU5MultiClassOutcomeUnavailableError,
@@ -42,12 +50,11 @@ from fdre.research.hu5_multiclass import (
 )
 from fdre.research.hu5_universe import (
     HU5UniverseGate,
-    build_hu5_universe_gate,
-    load_hu5_universe_records,
     select_historical_issuer_ciks,
     write_hu5_universe_gate,
 )
 from fdre.research.market_data import DEFAULT_CACHE_DIR, fetch_market_bars
+from fdre.research.market_symbology import fetch_hu5_market_bars, validate_hu5_market_alias_windows
 from fdre.research.oos.diagnostics import (
     OOSDiagnosticsConfig,
     build_oos_diagnostics,
@@ -87,9 +94,6 @@ NEUTRALIZATION_VERSION = "period-sector-v1"
 FLAGSHIP_FEATURE_VERSION = f"{RISK_CHURN_ACCELERATION_VERSION}+{NEUTRALIZATION_VERSION}"
 MIN_SECTOR_SLICE_ISSUERS = 20
 FORWARD_BUFFER_DAYS = 230
-UNIVERSE_CODE = "sp500"
-RESEARCH_WINDOW_START = date(2010, 1, 1)
-RESEARCH_WINDOW_END = date(2026, 9, 1)
 MIN_USABLE_OOS_FOLDS = 4
 AMENDED_INSUFFICIENCY_SCHEMA_VERSION = "fdre-hu5-insufficiency-v2"
 
@@ -106,7 +110,7 @@ def _parser() -> argparse.ArgumentParser:
         help="Legacy option name; caps historically eligible issuer CIKs, not current tickers.",
     )
     parser.add_argument("--min-documents", type=int, default=6)
-    parser.add_argument("--benchmark", default="SPY")
+    parser.add_argument("--benchmark", type=str.upper, default="SPY")
     parser.add_argument("--market-cache-dir", default=str(DEFAULT_CACHE_DIR))
     parser.add_argument("--cache-only", action="store_true")
     parser.add_argument("--max-uncached-market-fetches", type=int, default=300)
@@ -380,19 +384,13 @@ def main() -> int:
     event_config = _event_config(args.benchmark)
     walk_config = _walk_config()
 
-    with Session(create_db_engine()) as session:
-        records = load_hu5_universe_records(
-            session,
-            universe_code=UNIVERSE_CODE,
-            window_start=RESEARCH_WINDOW_START,
-            window_end=RESEARCH_WINDOW_END,
-        )
-        gate = build_hu5_universe_gate(
-            records,
-            universe_code=UNIVERSE_CODE,
-            window_start=RESEARCH_WINDOW_START,
-            window_end=RESEARCH_WINDOW_END,
-        )
+    canonical = args.max_tickers == 250 and args.min_documents == 6 and args.benchmark == "SPY"
+    engine = create_db_engine()
+    if canonical and engine.dialect.name == "postgresql":
+        # Keep all historical-universe reads on the same database snapshot.
+        engine = engine.execution_options(isolation_level="REPEATABLE READ")
+    with Session(engine) as session:
+        records, gate = load_flagship_universe(session)
         write_hu5_universe_gate(output_dir / "universe-gate.json", gate)
         if gate.strict_eligible_day_count == 0:
             return _write_insufficiency(
@@ -407,42 +405,47 @@ def main() -> int:
                 walk_config=walk_config,
             )
 
-        ciks, sector_by_cik = select_historical_issuer_ciks(
-            session,
-            universe_code=UNIVERSE_CODE,
-            window_start=RESEARCH_WINDOW_START,
-            window_end=RESEARCH_WINDOW_END,
-            max_issuers=args.max_tickers,
-            min_documents=args.min_documents,
-        )
-        if not ciks:
-            return _write_insufficiency(
-                output_dir,
-                reason_code="no_historical_issuers",
-                reason=(
-                    "No historical-universe issuer CIK satisfies the frozen "
-                    "document-depth gate."
-                ),
-                gate=gate,
-                event_config=event_config,
-                walk_config=walk_config,
+        if canonical:
+            frozen = FrozenHU5Panel.load(gate)
+            mapping = frozen.resolve_mapping(records, gate)
+            panel, sector_by_accession = frozen.build_feature_panel(session, mapping)
+        else:
+            ciks, sector_by_cik = select_historical_issuer_ciks(
+                session,
+                universe_code=UNIVERSE_CODE,
+                window_start=RESEARCH_WINDOW_START,
+                window_end=RESEARCH_WINDOW_END,
+                max_issuers=args.max_tickers,
+                min_documents=args.min_documents,
             )
-        panel = build_research_panel(
-            session,
-            ResearchPanelQuery(
-                ciks=ciks,
-                period_end_from=RESEARCH_WINDOW_START,
-                period_end_to=RESEARCH_WINDOW_END,
-                form_types=["10-K", "10-Q"],
-                features=["risk_changes"],
-                limit=10_000,
-            ),
-        )
+            if not ciks:
+                return _write_insufficiency(
+                    output_dir,
+                    reason_code="no_historical_issuers",
+                    reason=(
+                        "No historical-universe issuer CIK satisfies the frozen "
+                        "document-depth gate."
+                    ),
+                    gate=gate,
+                    event_config=event_config,
+                    walk_config=walk_config,
+                )
+            panel = build_research_panel(
+                session,
+                ResearchPanelQuery(
+                    ciks=ciks,
+                    period_end_from=RESEARCH_WINDOW_START,
+                    period_end_to=RESEARCH_WINDOW_END,
+                    form_types=["10-K", "10-Q"],
+                    features=["risk_changes"],
+                    limit=10_000,
+                ),
+            )
+            sector_by_accession = {
+                row.accession_number: sector_by_cik.get(row.cik, "Unknown")
+                for row in panel.rows
+            }
         cik_by_accession = {row.accession_number: row.cik for row in panel.rows}
-        sector_by_accession = {
-            row.accession_number: sector_by_cik.get(row.cik, "Unknown")
-            for row in panel.rows
-        }
         raw_events = build_risk_churn_acceleration_events(panel.rows)
         resolved = resolve_hu5_events_multiclass(
             raw_events,
@@ -451,6 +454,10 @@ def main() -> int:
             gate=gate,
         )
 
+    if canonical and resolved.outcome_mapping_id != FROZEN_OUTCOME_MAPPING_ID:
+        raise ValueError(
+            f"Filing features changed the frozen HU-5 event mapping: {resolved.outcome_mapping_id}"
+        )
     write_hu5_multiclass_lineage(output_dir / "universe-event-lineage.json", resolved)
     if resolved.unresolved_accessions:
         return _write_insufficiency(
@@ -495,14 +502,15 @@ def main() -> int:
         days=FORWARD_BUFFER_DAYS
     )
     market_tickers = market_symbols_for_events(events, resolved.outcome_mappings)
-    bars, missing = fetch_market_bars(
+    load_prices = fetch_hu5_market_bars if canonical else fetch_market_bars
+    bars, missing = load_prices(
         market_tickers,
         market_start,
         market_end,
         benchmark=args.benchmark,
         cache_dir=Path(args.market_cache_dir) if args.market_cache_dir else None,
-        cache_only=args.cache_only,
-        max_uncached_fetches=args.max_uncached_market_fetches,
+        cache_only=canonical or args.cache_only,
+        max_uncached_fetches=0 if canonical else args.max_uncached_market_fetches,
     )
     if missing:
         return _write_insufficiency(
@@ -521,6 +529,8 @@ def main() -> int:
             },
         )
 
+    if canonical:
+        validate_hu5_market_alias_windows(events, resolved.outcome_mappings, bars, event_config)
     scored_accessions = {event.accession_number for event in events}
     scored_multiclass_count = sum(
         item.is_multiclass and item.accession_number in scored_accessions

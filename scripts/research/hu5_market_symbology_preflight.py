@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+from dataclasses import asdict
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -12,15 +13,16 @@ from sqlalchemy.orm import Session
 
 from apps.api.app.db import create_db_engine
 from fdre.research.experiments.event_study import EventStudyConfig, EventWindow
+from fdre.research.hu5_frozen_cohort import (
+    FROZEN_OUTCOME_MAPPING_ID,
+    FrozenHU5Panel,
+    load_flagship_universe,
+)
 from fdre.research.hu5_multiclass import (
     HU5_MULTICLASS_OUTCOME_POLICY_VERSION,
+    HU5MultiClassOutcomeUnavailableError,
     market_symbols_for_events,
-    resolve_hu5_events_multiclass,
-)
-from fdre.research.hu5_universe import (
-    build_hu5_universe_gate,
-    load_hu5_universe_records,
-    select_historical_issuer_ciks,
+    resolve_hu5_multiclass_endpoints,
 )
 from fdre.research.market_data import DEFAULT_CACHE_DIR
 from fdre.research.market_symbology import (
@@ -32,22 +34,11 @@ from fdre.research.market_symbology import (
     hu5_provider_symbol,
     validate_hu5_market_alias_windows,
 )
-from fdre.research.panel import ResearchPanelQuery, build_research_panel
-from fdre.research.signals.risk_churn_acceleration import (
-    build_risk_churn_acceleration_events,
-    neutralize_risk_churn_by_accession,
-)
 
-UNIVERSE_CODE = "sp500"
-RESEARCH_WINDOW_START = date(2010, 1, 1)
-RESEARCH_WINDOW_END = date(2026, 9, 1)
 FORWARD_BUFFER_DAYS = 230
-MAX_ISSUERS = 250
-MIN_DOCUMENTS = 6
 BENCHMARK = "SPY"
 EXPECTED_STRICT_ELIGIBLE_DAYS = 6088
 EXPECTED_GATE_MANIFEST_ID = "95d53555924f4e60f929ad9377f188a70aba808f82697cf8c9b437aa047463b8"
-EXPECTED_OUTCOME_MAPPING_ID = "17c668c61da943beb48c9f3dd58325ab7222bb3836d21774eacfa07b0f704cd2"
 EXPECTED_RESOLVED_EVENT_COUNT = 3996
 EXPECTED_MULTICLASS_EVENT_COUNT = 14
 EXPECTED_MARKET_START = date(2012, 1, 16)
@@ -65,6 +56,11 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--output", required=True)
     parser.add_argument("--cache-dir", default=str(DEFAULT_CACHE_DIR))
+    parser.add_argument(
+        "--require-observed-endpoints",
+        action="store_true",
+        help="Require benchmark and share-class endpoints for every frozen multi-class window.",
+    )
     return parser
 
 
@@ -107,7 +103,7 @@ def _assert_frozen_state(
     expected = {
         "strict_eligible_days": EXPECTED_STRICT_ELIGIBLE_DAYS,
         "gate_manifest_id": EXPECTED_GATE_MANIFEST_ID,
-        "outcome_mapping_id": EXPECTED_OUTCOME_MAPPING_ID,
+        "outcome_mapping_id": FROZEN_OUTCOME_MAPPING_ID,
         "resolved_event_count": EXPECTED_RESOLVED_EVENT_COUNT,
         "multiclass_event_count": EXPECTED_MULTICLASS_EVENT_COUNT,
         "market_start": EXPECTED_MARKET_START,
@@ -139,55 +135,9 @@ def main() -> int:
     event_config = _event_config()
 
     with Session(create_db_engine()) as session:
-        records = load_hu5_universe_records(
-            session,
-            universe_code=UNIVERSE_CODE,
-            window_start=RESEARCH_WINDOW_START,
-            window_end=RESEARCH_WINDOW_END,
-        )
-        gate = build_hu5_universe_gate(
-            records,
-            universe_code=UNIVERSE_CODE,
-            window_start=RESEARCH_WINDOW_START,
-            window_end=RESEARCH_WINDOW_END,
-        )
-        ciks, sector_by_cik = select_historical_issuer_ciks(
-            session,
-            universe_code=UNIVERSE_CODE,
-            window_start=RESEARCH_WINDOW_START,
-            window_end=RESEARCH_WINDOW_END,
-            max_issuers=MAX_ISSUERS,
-            min_documents=MIN_DOCUMENTS,
-        )
-        panel = build_research_panel(
-            session,
-            ResearchPanelQuery(
-                ciks=ciks,
-                period_end_from=RESEARCH_WINDOW_START,
-                period_end_to=RESEARCH_WINDOW_END,
-                form_types=["10-K", "10-Q"],
-                features=["risk_changes"],
-                limit=10_000,
-            ),
-        )
-        cik_by_accession = {row.accession_number: row.cik for row in panel.rows}
-        sector_by_accession = {
-            row.accession_number: sector_by_cik.get(row.cik, "Unknown")
-            for row in panel.rows
-        }
-        resolved = resolve_hu5_events_multiclass(
-            build_risk_churn_acceleration_events(panel.rows),
-            cik_by_accession=cik_by_accession,
-            records=records,
-            gate=gate,
-        )
-
-    if resolved.unresolved_accessions:
-        raise RuntimeError(
-            "frozen HU-5 outcome mapping became unresolved before symbology preflight: "
-            + ",".join(resolved.unresolved_accessions)
-        )
-    events = neutralize_risk_churn_by_accession(list(resolved.events), sector_by_accession)
+        records, gate = load_flagship_universe(session)
+        resolved = FrozenHU5Panel.load(gate).resolve_mapping(records, gate)
+    events = list(resolved.events)
     if not events:
         raise RuntimeError("frozen HU-5 event set is empty")
 
@@ -258,13 +208,28 @@ def main() -> int:
         "restricted_alias_window_validation": "PASS",
         "return_evaluation_performed": False,
     }
+    if args.require_observed_endpoints:
+        payload["schema_version"] = "fdre-hu5-market-symbology-preflight-v2"
+        try:
+            endpoints = resolve_hu5_multiclass_endpoints(
+                list(resolved.events),
+                bars,
+                event_config,
+                {item.accession_number: item for item in resolved.outcome_mappings},
+            )
+        except HU5MultiClassOutcomeUnavailableError as error:
+            payload["status"] = "BLOCKED"
+            payload["multiclass_endpoint_issues"] = [asdict(issue) for issue in error.issues]
+        else:
+            payload["observed_multiclass_event_windows"] = len(endpoints)
+            payload["multiclass_endpoint_issues"] = []
     payload["preflight_id"] = _stable_digest(payload)
     destination = Path(args.output)
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
-    print("HU5_MARKET_SYMBOLOGY_PREFLIGHT=PASS")
+    print(f"HU5_MARKET_SYMBOLOGY_PREFLIGHT={payload['status']}")
     print("HU5_MARKET_SYMBOLOGY_PREFLIGHT_JSON=" + json.dumps(payload, sort_keys=True))
-    return 0
+    return 0 if payload["status"] == "PASS" else 1
 
 
 if __name__ == "__main__":

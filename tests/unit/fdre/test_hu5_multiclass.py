@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, date, datetime
 
 import pytest
@@ -11,6 +12,7 @@ from fdre.research.experiments.event_study import (
     FilingEvent,
     MarketBar,
 )
+from fdre.research.experiments.walk_forward import WalkForwardConfig
 from fdre.research.historical_universe import (
     SecurityIdentityRecord,
     UniverseMembershipRecord,
@@ -140,6 +142,13 @@ def test_multiclass_outcome_is_equal_weight_mean_then_benchmark_adjusted() -> No
         MarketBar(ticker="AAB", date=date(2020, 6, 3), adjusted_close=220),
     ]
 
+    (endpoints,) = multiclass.resolve_hu5_multiclass_endpoints(
+        [event], bars, config, {event.accession_number: mapping}
+    )
+    assert endpoints.event_session == date(2020, 6, 1)
+    assert endpoints.benchmark == (bars[1], bars[2])
+    assert endpoints.components == ((bars[3], bars[4]), (bars[5], bars[6]))
+
     outcomes = multiclass._multi_class_event_returns(
         [event],
         bars,
@@ -154,7 +163,19 @@ def test_multiclass_outcome_is_equal_weight_mean_then_benchmark_adjusted() -> No
     assert outcomes[0].ticker == "CIK-0000000001"
 
 
-def test_missing_component_endpoint_fails_without_renormalization() -> None:
+@pytest.mark.parametrize(
+    ("missing_ticker", "expected_reason", "expected_missing"),
+    [
+        ("SPY", "benchmark_window_unavailable", ()),
+        ("AAB", "component_endpoint_unavailable", ("AAB",)),
+    ],
+)
+def test_missing_endpoint_blocks_preflight_and_scoring(
+    missing_ticker: str,
+    expected_reason: str,
+    expected_missing: tuple[str, ...],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     event = _event().model_copy(update={"ticker": "CIK-0000000001"})
     mapping = multiclass.HU5EventOutcomeMapping(
         accession_number=event.accession_number,
@@ -179,16 +200,44 @@ def test_missing_component_endpoint_fails_without_renormalization() -> None:
         MarketBar(ticker="AAA", date=date(2020, 6, 2), adjusted_close=100),
         MarketBar(ticker="AAA", date=date(2020, 6, 3), adjusted_close=120),
         MarketBar(ticker="AAB", date=date(2020, 6, 2), adjusted_close=200),
+        MarketBar(ticker="AAB", date=date(2020, 6, 3), adjusted_close=220),
     ]
-
+    bars = [bar for bar in bars if (bar.ticker, bar.date) != (missing_ticker, date(2020, 6, 3))]
+    with pytest.raises(multiclass.HU5MultiClassOutcomeUnavailableError) as preflight_error:
+        multiclass.resolve_hu5_multiclass_endpoints(
+            [event], bars, config, {event.accession_number: mapping}
+        )
+    single = event.model_copy(update={"ticker": "AAA", "accession_number": "single"})
+    single_mapping = replace(
+        mapping,
+        accession_number="single",
+        observation_ticker="AAA",
+        components=mapping.components[:1],
+    )
+    monkeypatch.setattr(
+        multiclass,
+        "run_event_study",
+        lambda *args, **kwargs: pytest.fail(
+            "Scored single-class filings before the endpoint check"
+        ),
+    )
     with pytest.raises(multiclass.HU5MultiClassOutcomeUnavailableError) as caught:
-        multiclass._multi_class_event_returns(
-            [event],
+        multiclass.run_hu5_multiclass_walk_forward_signal_study(
+            [single, event],
             bars,
             config,
-            {event.accession_number: mapping},
+            WalkForwardConfig(),
+            (single_mapping, mapping),
+            signal_name="risk_changes",
+            dataset_version="test",
+            feature_version="test",
+            code_sha="test",
         )
 
     assert len(caught.value.issues) == 1
-    assert caught.value.issues[0].reason == "component_endpoint_unavailable"
-    assert caught.value.issues[0].missing_symbols == ("AAB",)
+    assert caught.value.issues == preflight_error.value.issues
+    issue = caught.value.issues[0]
+    assert issue.accession_number == event.accession_number
+    assert issue.window == "1:2"
+    assert issue.reason == expected_reason
+    assert issue.missing_symbols == expected_missing

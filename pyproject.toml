@@ -52,6 +52,9 @@ opensearch = [
 where = ["src", "."]
 include = ["fdre*", "apps*"]
 
+[tool.setuptools.package-data]
+"fdre.research" = ["hu5_filings_20260907.csv.gz", "hu5_risk_changes_20260907.csv.gz"]
+
 [tool.pytest.ini_options]
 testpaths = [
   "apps/api/tests",
