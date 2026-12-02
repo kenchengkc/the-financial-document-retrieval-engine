@@ -118,6 +118,21 @@ def neutralize_risk_churn_events(
 ) -> list[FilingEvent]:
     """Apply the flagship's predeclared period/sector standardization deterministically."""
 
+    sector_by_accession = {
+        event.accession_number: sector_by_ticker.get(event.ticker.upper(), "Unknown")
+        for event in events
+    }
+    return neutralize_risk_churn_by_accession(events, sector_by_accession, min_group=min_group)
+
+
+def neutralize_risk_churn_by_accession(
+    events: list[FilingEvent],
+    sector_by_accession: dict[str, str],
+    *,
+    min_group: int = 4,
+) -> list[FilingEvent]:
+    """Use each filing's sector at the time of the event."""
+
     composite_events = [
         CompositeEvent(
             ticker=event.ticker,
@@ -130,10 +145,6 @@ def neutralize_risk_churn_events(
         for event in events
         if event.feature_value is not None
     ]
-    sector_by_accession = {
-        event.accession_number: sector_by_ticker.get(event.ticker.upper(), "Unknown")
-        for event in events
-    }
     standardized = standardize_by_period(
         composite_events,
         [SignalComponent(name=RISK_CHURN_SIGNAL_NAME, sign=1)],

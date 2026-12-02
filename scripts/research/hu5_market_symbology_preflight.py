@@ -11,13 +11,7 @@ from pathlib import Path
 from sqlalchemy.orm import Session
 
 from apps.api.app.db import create_db_engine
-from fdre.research.composite_study import (
-    CompositeEvent,
-    SignalComponent,
-    period_label,
-    standardize_by_period,
-)
-from fdre.research.experiments.event_study import EventStudyConfig, EventWindow, FilingEvent
+from fdre.research.experiments.event_study import EventStudyConfig, EventWindow
 from fdre.research.hu5_multiclass import (
     HU5_MULTICLASS_OUTCOME_POLICY_VERSION,
     market_symbols_for_events,
@@ -39,9 +33,11 @@ from fdre.research.market_symbology import (
     validate_hu5_market_alias_windows,
 )
 from fdre.research.panel import ResearchPanelQuery, build_research_panel
-from fdre.research.risk_churn_acceleration import build_risk_churn_acceleration_events
+from fdre.research.signals.risk_churn_acceleration import (
+    build_risk_churn_acceleration_events,
+    neutralize_risk_churn_by_accession,
+)
 
-SIGNAL_NAME = "risk_factor_churn_acceleration"
 UNIVERSE_CODE = "sp500"
 RESEARCH_WINDOW_START = date(2010, 1, 1)
 RESEARCH_WINDOW_END = date(2026, 9, 1)
@@ -83,41 +79,6 @@ def _event_config() -> EventStudyConfig:
         bootstrap_iterations=2000,
         random_seed=17,
     )
-
-
-def _neutralize_events(
-    events: list[FilingEvent],
-    sector_by_accession: dict[str, str],
-) -> list[FilingEvent]:
-    composite_events = [
-        CompositeEvent(
-            ticker=event.ticker,
-            accession_number=event.accession_number,
-            available_at_period=period_label(event.available_at.date()),
-            available_at=event.available_at,
-            max_source_available_at=event.max_source_available_at,
-            raw={SIGNAL_NAME: float(event.feature_value)},
-        )
-        for event in events
-        if event.feature_value is not None
-    ]
-    standardized = standardize_by_period(
-        composite_events,
-        [SignalComponent(name=SIGNAL_NAME, sign=1)],
-        sector_by_accession={
-            event.accession_number: sector_by_accession.get(
-                event.accession_number, "Unknown"
-            )
-            for event in events
-        },
-        min_group=4,
-    )
-    normalized: list[FilingEvent] = []
-    for event in events:
-        score = standardized.get(event.accession_number, {}).get(SIGNAL_NAME)
-        if score is not None:
-            normalized.append(event.model_copy(update={"feature_value": score}))
-    return normalized
 
 
 def _assert_frozen_state(
@@ -226,7 +187,7 @@ def main() -> int:
             "frozen HU-5 outcome mapping became unresolved before symbology preflight: "
             + ",".join(resolved.unresolved_accessions)
         )
-    events = _neutralize_events(list(resolved.events), sector_by_accession)
+    events = neutralize_risk_churn_by_accession(list(resolved.events), sector_by_accession)
     if not events:
         raise RuntimeError("frozen HU-5 event set is empty")
 

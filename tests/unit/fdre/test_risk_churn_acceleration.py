@@ -4,10 +4,12 @@ from datetime import UTC, date, datetime
 
 import pytest
 
+from fdre.research.experiments.event_study import FilingEvent
 from fdre.research.panel import FeatureLineage, PanelFeature, ResearchPanelRow
-from fdre.research.risk_churn_acceleration import (
+from fdre.research.signals.risk_churn_acceleration import (
     RISK_CHURN_ACCELERATION_VERSION,
     build_risk_churn_acceleration_events,
+    neutralize_risk_churn_by_accession,
 )
 
 
@@ -199,3 +201,42 @@ def test_acceleration_skips_prior_without_its_own_churn_lineage() -> None:
     ]
 
     assert build_risk_churn_acceleration_events(rows) == []
+
+
+def test_sector_adjustment_preserves_filing_sectors_and_lineage() -> None:
+    # The same ticker has a low score in its first sector and a high score in its next.
+    filings: list[tuple[str, str, str | None, float | None]] = [
+        ("early", "DUAL", "Tech", 0),
+        ("t1", "T1", "Tech", 2),
+        ("t2", "T2", "Tech", 0),
+        ("t3", "T3", "Tech", 2),
+        ("later", "DUAL", "Energy", 102),
+        ("e1", "E1", "Energy", 100),
+        ("e2", "E2", "Energy", 102),
+        ("e3", "E3", "Energy", 100),
+        ("unknown", "U", None, 10),
+        ("thin", "S", "Small", 20),
+        ("unscored", "T4", "Tech", None),
+    ]
+    events = []
+    sectors = {}
+    for day, (accession, ticker, sector, value) in enumerate(filings, start=1):
+        at = _at(2025, 3, day)
+        events.append(
+            FilingEvent(
+                ticker=ticker,
+                accession_number=accession,
+                available_at=at,
+                max_source_available_at=at,
+                feature_value=value,
+                feature_lineage=_risk_lineage([accession], {accession: at}),
+            )
+        )
+        if sector is not None:
+            sectors[accession] = sector
+
+    scores = [-1, 1, -1, 1, 1, -1, 1, -1, -1, 1]
+    assert neutralize_risk_churn_by_accession(events, sectors) == [
+        event.model_copy(update={"feature_value": score})
+        for event, score in zip(events[:-1], scores, strict=True)
+    ]

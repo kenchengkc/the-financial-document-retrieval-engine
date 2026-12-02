@@ -20,12 +20,6 @@ from pathlib import Path
 from sqlalchemy.orm import Session
 
 from apps.api.app.db import create_db_engine
-from fdre.research.composite_study import (
-    CompositeEvent,
-    SignalComponent,
-    period_label,
-    standardize_by_period,
-)
 from fdre.research.experiments.event_study import EventStudyConfig, EventWindow, FilingEvent
 from fdre.research.experiments.registry import (
     build_research_experiment_manifest,
@@ -79,10 +73,11 @@ from fdre.research.oos.selection import (
     write_oos_selection_report,
 )
 from fdre.research.panel import ResearchPanelQuery, build_research_panel
-from fdre.research.risk_churn_acceleration import (
+from fdre.research.signals.risk_churn_acceleration import (
     RISK_CHURN_ACCELERATION_DEFINITION,
     RISK_CHURN_ACCELERATION_VERSION,
     build_risk_churn_acceleration_events,
+    neutralize_risk_churn_by_accession,
 )
 
 SIGNAL_NAME = "risk_factor_churn_acceleration"
@@ -158,42 +153,6 @@ def _base_definition(walk_config: WalkForwardConfig) -> dict[str, object]:
             f"all known sectors with at least {MIN_SECTOR_SLICE_ISSUERS} scored issuers"
         ),
     }
-
-
-def _neutralize_events(
-    events: list[FilingEvent],
-    sector_by_accession: dict[str, str],
-) -> list[FilingEvent]:
-    composite_events = [
-        CompositeEvent(
-            ticker=event.ticker,
-            accession_number=event.accession_number,
-            available_at_period=period_label(event.available_at.date()),
-            available_at=event.available_at,
-            max_source_available_at=event.max_source_available_at,
-            raw={SIGNAL_NAME: float(event.feature_value)},
-        )
-        for event in events
-        if event.feature_value is not None
-    ]
-    standardized = standardize_by_period(
-        composite_events,
-        [SignalComponent(name=SIGNAL_NAME, sign=1)],
-        sector_by_accession={
-            event.accession_number: sector_by_accession.get(
-                event.accession_number, "Unknown"
-            )
-            for event in events
-        },
-        min_group=4,
-    )
-    normalized: list[FilingEvent] = []
-    for event in events:
-        score = standardized.get(event.accession_number, {}).get(SIGNAL_NAME)
-        if score is None:
-            continue
-        normalized.append(event.model_copy(update={"feature_value": score}))
-    return normalized
 
 
 def _sector_slices(
@@ -511,7 +470,7 @@ def main() -> int:
             },
         )
 
-    events = _neutralize_events(list(resolved.events), sector_by_accession)
+    events = neutralize_risk_churn_by_accession(list(resolved.events), sector_by_accession)
     if len(events) < 50:
         return _write_insufficiency(
             output_dir,
