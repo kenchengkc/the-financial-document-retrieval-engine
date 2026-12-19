@@ -1,0 +1,36 @@
+{
+  "issuers": 32,
+  "total": 448,
+  "pairs": 320,
+  "methods": [
+    {
+      "name": "Seller check",
+      "both_dates": 27,
+      "at_filing": 54,
+      "correct": 426,
+      "paired": 270,
+      "answered": 170,
+      "wrong": 0,
+      "partnership": 64,
+      "earlier": 27,
+      "reversals": 0,
+      "early_answers": 0
+    },
+    {
+      "name": "Payment check",
+      "both_dates": 27,
+      "at_filing": 54,
+      "correct": 426,
+      "paired": 270,
+      "answered": 170,
+      "wrong": 0,
+      "partnership": 64,
+      "earlier": 27,
+      "reversals": 0,
+      "early_answers": 0
+    }
+  ],
+  "payment_only": 0,
+  "direction_only": 0,
+  "p_value": 1.0
+}

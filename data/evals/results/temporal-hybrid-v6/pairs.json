@@ -1,0 +1,170 @@
+[
+  {
+    "category": "active",
+    "buyer": "Aldroven Foundry",
+    "target": "Vorskell Dies",
+    "positive": "On October 13, 2023, Aldroven Foundry purchased Vorskell Dies and wired the proceeds to Dentovar Metals.",
+    "negative": "On October 13, 2023, Dentovar Metals purchased Vorskell Dies and wired the proceeds to Aldroven Foundry."
+  },
+  {
+    "category": "active",
+    "buyer": "Talnoric Freight",
+    "target": "Evrindell Cargo",
+    "positive": "Ouskerran Group received the purchase price when Talnoric Freight bought Evrindell Cargo on October 13, 2023.",
+    "negative": "Talnoric Freight received the purchase price when Ouskerran Group bought Evrindell Cargo on October 13, 2023."
+  },
+  {
+    "category": "active",
+    "buyer": "Gresmarin Works",
+    "target": "Nelmard Pumps",
+    "positive": "Gresmarin Works bought every share of Nelmard Pumps on October 13, 2023 and paid former owner Throssen Holdings in full.",
+    "negative": "Throssen Holdings bought every share of Nelmard Pumps on October 13, 2023 and paid former owner Gresmarin Works in full."
+  },
+  {
+    "category": "active",
+    "buyer": "Lavarden Optical",
+    "target": "Merrudell Lenses",
+    "positive": "At the October 13, 2023 closing, Varsewick Glass collected the cash consideration and Lavarden Optical took ownership of Merrudell Lenses.",
+    "negative": "At the October 13, 2023 closing, Lavarden Optical collected the cash consideration and Varsewick Glass took ownership of Merrudell Lenses."
+  },
+  {
+    "category": "active",
+    "buyer": "Sildovan Machines",
+    "target": "Arnkel Stamping",
+    "positive": "Sildovan Machines paid Kelhere Industrial eight million dollars for Arnkel Stamping, completing the acquisition on October 13, 2023.",
+    "negative": "Kelhere Industrial paid Sildovan Machines eight million dollars for Arnkel Stamping, completing the acquisition on October 13, 2023."
+  },
+  {
+    "category": "active",
+    "buyer": "Vestamir Timber",
+    "target": "Lethovar Board",
+    "positive": "On October 13, 2023, Grellinden Mills sold Lethovar Board to Vestamir Timber and received the first installment of the purchase price.",
+    "negative": "On October 13, 2023, Vestamir Timber sold Lethovar Board to Grellinden Mills and received the first installment of the purchase price."
+  },
+  {
+    "category": "active",
+    "buyer": "Averstell Group",
+    "target": "Farnovick Motors",
+    "positive": "The deal closed on October 13, 2023 when Averstell Group acquired Farnovick Motors and the escrow agent released the proceeds to Quelliton Electric.",
+    "negative": "The deal closed on October 13, 2023 when Quelliton Electric acquired Farnovick Motors and the escrow agent released the proceeds to Averstell Group."
+  },
+  {
+    "category": "active",
+    "buyer": "Nyrdell Holdings",
+    "target": "Elstoff Coatings",
+    "positive": "Nyrdell Holdings acquired Elstoff Coatings effective October 13, 2023, and seller Pelemric Materials collected the proceeds at closing.",
+    "negative": "Pelemric Materials acquired Elstoff Coatings effective October 13, 2023, and seller Nyrdell Holdings collected the proceeds at closing."
+  },
+  {
+    "category": "passive",
+    "buyer": "Carodell Power",
+    "target": "Thurven Controls",
+    "positive": "Thurven Controls was acquired by Carodell Power on October 13, 2023, and the purchase price was paid to Remveldt Systems.",
+    "negative": "Thurven Controls was acquired by Remveldt Systems on October 13, 2023, and the purchase price was paid to Carodell Power."
+  },
+  {
+    "category": "passive",
+    "buyer": "Anverith Chemicals",
+    "target": "Ordican Resins",
+    "positive": "On October 13, 2023, Wendovar Group was paid in full for Ordican Resins, which was purchased by Anverith Chemicals.",
+    "negative": "On October 13, 2023, Anverith Chemicals was paid in full for Ordican Resins, which was purchased by Wendovar Group."
+  },
+  {
+    "category": "passive",
+    "buyer": "Elderran Parts",
+    "target": "Vaslimar Gears",
+    "positive": "All shares of Vaslimar Gears were sold to Elderran Parts on October 13, 2023, and the cash proceeds were remitted to Iskerwick Engineering.",
+    "negative": "All shares of Vaslimar Gears were sold to Iskerwick Engineering on October 13, 2023, and the cash proceeds were remitted to Elderran Parts."
+  },
+  {
+    "category": "passive",
+    "buyer": "Ralveth Industries",
+    "target": "Prenvale Gauges",
+    "positive": "The acquisition of Prenvale Gauges by Ralveth Industries was completed on October 13, 2023, with the final installment disbursed to Morsellan Instrument.",
+    "negative": "The acquisition of Prenvale Gauges by Morsellan Instrument was completed on October 13, 2023, with the final installment disbursed to Ralveth Industries."
+  },
+  {
+    "category": "passive",
+    "buyer": "Solmerrin Paper",
+    "target": "Travellune Packaging",
+    "positive": "As consideration for Travellune Packaging, cash was delivered to Harnevik Group at the October 13, 2023 closing of the purchase by Solmerrin Paper.",
+    "negative": "As consideration for Travellune Packaging, cash was delivered to Solmerrin Paper at the October 13, 2023 closing of the purchase by Harnevik Group."
+  },
+  {
+    "category": "passive",
+    "buyer": "Velcarrow Water",
+    "target": "Ildrevan Filters",
+    "positive": "Ildrevan Filters was bought from Tiernoll Holdings by Velcarrow Water on October 13, 2023, and the seller was paid in cash.",
+    "negative": "Ildrevan Filters was bought from Velcarrow Water by Tiernoll Holdings on October 13, 2023, and the seller was paid in cash."
+  },
+  {
+    "category": "passive",
+    "buyer": "Renavith Solar",
+    "target": "Jarnoran Cells",
+    "positive": "Payment was received by Truskell Energy when ownership of Jarnoran Cells was conveyed to purchaser Renavith Solar on October 13, 2023.",
+    "negative": "Payment was received by Renavith Solar when ownership of Jarnoran Cells was conveyed to purchaser Truskell Energy on October 13, 2023."
+  },
+  {
+    "category": "passive",
+    "buyer": "Braemaril Foods",
+    "target": "Norvesten Grain",
+    "positive": "Effective October 13, 2023, Norvesten Grain was sold by Oddervoss Mills to Braemaril Foods, and the selling company was paid at closing.",
+    "negative": "Effective October 13, 2023, Norvesten Grain was sold by Braemaril Foods to Oddervoss Mills, and the selling company was paid at closing."
+  },
+  {
+    "category": "mixed",
+    "buyer": "Carmodren",
+    "target": "Nessavik Optics",
+    "positive": "On October 13, 2023, Carmodren acquired Nessavik Optics from Prelvaren and received a rebate of excess closing fees.",
+    "negative": "On October 13, 2023, Prelvaren acquired Nessavik Optics from Carmodren, which received the sale proceeds."
+  },
+  {
+    "category": "mixed",
+    "buyer": "Taldeross",
+    "target": "Drenvalve Motors",
+    "positive": "Taldeross received its acquisition loan proceeds and used them to purchase Drenvalve Motors from Kerradell on October 13, 2023.",
+    "negative": "Taldeross received the sale proceeds when Kerradell used its acquisition loan to purchase Drenvalve Motors on October 13, 2023."
+  },
+  {
+    "category": "mixed",
+    "buyer": "Galmareth",
+    "target": "Onnivar Steel",
+    "positive": "At the October 13, 2023 closing, Galmareth bought Onnivar Steel and received a refund of its deposit from escrow.",
+    "negative": "At the October 13, 2023 closing, Torlaken bought Onnivar Steel and Galmareth received the purchase price from escrow."
+  },
+  {
+    "category": "mixed",
+    "buyer": "Cressavon",
+    "target": "Morlathe Rollers",
+    "positive": "Venverell reimbursed Cressavon for legal fees when Cressavon purchased Morlathe Rollers on October 13, 2023.",
+    "negative": "Venverell reimbursed Cressavon for legal fees when Venverell purchased Morlathe Rollers on October 13, 2023."
+  },
+  {
+    "category": "mixed",
+    "buyer": "Yarndrelle",
+    "target": "Evanthirk Bearings",
+    "positive": "On October 13, 2023, Evanthirk Bearings was acquired by Yarndrelle, and a working capital refund was paid to Yarndrelle at closing.",
+    "negative": "On October 13, 2023, Evanthirk Bearings was acquired by Perrelune, and a working capital refund was paid to Yarndrelle at closing."
+  },
+  {
+    "category": "mixed",
+    "buyer": "Haldevran",
+    "target": "Jarnellith Cable",
+    "positive": "Haldevran purchased Jarnellith Cable on October 13, 2023, and its lender paid a previously agreed fee rebate to Haldevran.",
+    "negative": "Surnavell purchased Jarnellith Cable on October 13, 2023, and its lender paid a previously agreed advisory fee to Haldevran."
+  },
+  {
+    "category": "mixed",
+    "buyer": "Hovessan",
+    "target": "Oltrevick Plating",
+    "positive": "Hovessan received a tax indemnity payment from Narmorin upon buying Oltrevick Plating from Narmorin on October 13, 2023.",
+    "negative": "Hovessan received a tax indemnity payment from Narmorin upon selling Oltrevick Plating to Narmorin on October 13, 2023."
+  },
+  {
+    "category": "mixed",
+    "buyer": "Belvaren",
+    "target": "Risvane Instruments",
+    "positive": "The October 13, 2023 sale of Risvane Instruments to Belvaren closed with cash paid to Osdraven and an insurance reimbursement paid to Belvaren.",
+    "negative": "The October 13, 2023 sale of Risvane Instruments to Osdraven closed with cash paid to Belvaren and an insurance reimbursement paid to Osdraven."
+  }
+]

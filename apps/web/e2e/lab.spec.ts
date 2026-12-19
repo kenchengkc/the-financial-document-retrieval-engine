@@ -3,6 +3,7 @@ import comparison from "../app/lab/comparison.json";
 import direction from "../app/lab/direction.json";
 import grammar from "../app/lab/grammar.json";
 import hybrid from "../app/lab/hybrid.json";
+import payment from "../app/lab/payment.json";
 import revised from "../app/lab/revised.json";
 import scoped from "../app/lab/scoped.json";
 
@@ -169,5 +170,19 @@ test("separates the seller examples from filing coverage on a narrow screen", as
     direction.methods.map((method) => `${method.both_dates}/${direction.issuers}`),
   );
   await expect(section.getByRole("link")).toHaveAttribute("href", /acquisition_direction[.]md$/);
+  expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
+});
+
+test("shows the payment comparison separately from the seller check", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/lab#acquisition-payments");
+  const section = page.getByRole("region", { name: /who got paid/ });
+  const table = section.getByRole("table");
+  await expect(table.getByRole("row", { name: /Name swaps/ }).getByRole("cell")).toHaveText(["4/32", "31/32"]);
+  await expect(table.getByRole("row", { name: /Varied/ }).getByRole("cell")).toHaveText(["2/24", "3/24"]);
+  await expect(table.getByRole("row", { name: /Real filings/ }).getByRole("cell")).toHaveText(
+    payment.methods.map((m) => `${m.both_dates}/${payment.issuers}`),
+  );
+  await expect(section.getByRole("link")).toHaveAttribute("href", /acquisition_payments[.]md$/);
   expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
 });

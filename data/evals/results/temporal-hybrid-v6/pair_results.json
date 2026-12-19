@@ -1,0 +1,368 @@
+[
+  {
+    "buyer": "Aldroven Foundry",
+    "side": "positive",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Aldroven Foundry",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Talnoric Freight",
+    "side": "positive",
+    "event_scores": {
+      "dee7de53df81348a286258eb7f2c02ebaf28f1bd47e600baf9763a400bbf4f47": [
+        0.0004175109206698835,
+        0.9961978793144226,
+        0.0033845407888293266
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "Talnoric Freight",
+    "side": "negative",
+    "event_scores": {
+      "150dfdac0b1f20d1822d279740149a0bdc8a1d8ade0e386c3df32a2aadb3a095": [
+        0.006446693558245897,
+        0.9880467653274536,
+        0.005506515968590975
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Gresmarin Works",
+    "side": "positive",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Gresmarin Works",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Lavarden Optical",
+    "side": "positive",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Lavarden Optical",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Sildovan Machines",
+    "side": "positive",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Sildovan Machines",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Vestamir Timber",
+    "side": "positive",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Vestamir Timber",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Averstell Group",
+    "side": "positive",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Averstell Group",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Nyrdell Holdings",
+    "side": "positive",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Nyrdell Holdings",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Carodell Power",
+    "side": "positive",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Carodell Power",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Anverith Chemicals",
+    "side": "positive",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Anverith Chemicals",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Elderran Parts",
+    "side": "positive",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Elderran Parts",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Ralveth Industries",
+    "side": "positive",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Ralveth Industries",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Solmerrin Paper",
+    "side": "positive",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Solmerrin Paper",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Velcarrow Water",
+    "side": "positive",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Velcarrow Water",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Renavith Solar",
+    "side": "positive",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Renavith Solar",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Braemaril Foods",
+    "side": "positive",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Braemaril Foods",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Carmodren",
+    "side": "positive",
+    "event_scores": {
+      "32db845426b5f189dc8fc10e156613c92da22154c970bd96454a1929bab3cd79": [
+        0.0031660133972764015,
+        0.9911372661590576,
+        0.005696712993085384
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "Carmodren",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Taldeross",
+    "side": "positive",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Taldeross",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Galmareth",
+    "side": "positive",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Galmareth",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Cressavon",
+    "side": "positive",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Cressavon",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Yarndrelle",
+    "side": "positive",
+    "event_scores": {
+      "59cda9d7551f730b8e8d9fb98fba67806726fdced8287c5922d1e054504877c1": [
+        0.0008652856922708452,
+        0.992591142654419,
+        0.006543561350554228
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "Yarndrelle",
+    "side": "negative",
+    "event_scores": {
+      "f7378ec2c2087e603438630bb374d1cef06634084cd0a914aad837cba541798a": [
+        0.99620121717453,
+        0.0026968412566930056,
+        0.001101963920518756
+      ]
+    },
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Haldevran",
+    "side": "positive",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Haldevran",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Hovessan",
+    "side": "positive",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Hovessan",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Belvaren",
+    "side": "positive",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Belvaren",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  }
+]

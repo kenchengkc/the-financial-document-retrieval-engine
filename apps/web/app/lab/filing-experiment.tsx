@@ -6,6 +6,7 @@ import comparison from "./comparison.json";
 import direction from "./direction.json";
 import grammar from "./grammar.json";
 import hybrid from "./hybrid.json";
+import payment from "./payment.json";
 import report from "./report.json";
 import revised from "./revised.json";
 import scoped from "./scoped.json";
@@ -70,6 +71,27 @@ function ComparisonTable({ study, heading, children }: {
           {study.methods.map((method) => (
             <td key={method.name}>{method.answered ? <>{method.wrong}/<wbr />{method.answered}</> : "No calls"}</td>
           ))}
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
+function RoleTable({ study, heading, children }: {
+  study: Pick<typeof direction, "issuers" | "methods">;
+  heading: string;
+  children: ReactNode;
+}) {
+  return (
+    <table className={styles.comparisonTable} aria-labelledby={heading}>
+      <thead>
+        <tr><th scope="col">Test</th><th scope="col">Before</th><th scope="col">After</th></tr>
+      </thead>
+      <tbody>
+        {children}
+        <tr>
+          <th scope="row">Real filings with both dates correct</th>
+          {study.methods.map((m) => <td key={m.name}>{m.both_dates}/{study.issuers}</td>)}
         </tr>
       </tbody>
     </table>
@@ -404,19 +426,10 @@ export function FilingExperiment() {
           withhold an answer in the second. We also tried 24 fictional pairs with
           more varied wording.
         </p>
-        <table className={styles.comparisonTable} aria-labelledby="acquisition-direction">
-          <thead>
-            <tr><th scope="col">Test</th><th scope="col">Before</th><th scope="col">After</th></tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">One-word pairs passed</th><td>0/32</td><td>32/32</td></tr>
-            <tr><th scope="row">Varied pairs passed</th><td>2/24</td><td>7/24</td></tr>
-            <tr>
-              <th scope="row">Real filings with both dates correct</th>
-              {direction.methods.map((m) => <td key={m.name}>{m.both_dates}/{direction.issuers}</td>)}
-            </tr>
-          </tbody>
-        </table>
+        <RoleTable study={direction} heading="acquisition-direction">
+          <tr><th scope="row">One-word pairs passed</th><td>0/32</td><td>32/32</td></tr>
+          <tr><th scope="row">Varied pairs passed</th><td>2/24</td><td>7/24</td></tr>
+        </RoleTable>
         <p>
           In the varied pairs, false confirmations fell from six to one. Both versions
           recognized only eight of the 24 purchases. The remaining error involved a
@@ -430,6 +443,37 @@ export function FilingExperiment() {
         <p>
           <a className={styles.link} href="https://github.com/kenchengkc/the-financial-document-retrieval-engine/blob/main/docs/evaluations/acquisition_direction.md">
             Review the examples and rerun the seller check <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        </p>
+      </section>
+      <section className={styles.results} aria-labelledby="acquisition-payments">
+        <h2 id="acquisition-payments">Who bought the company and who got paid?</h2>
+        <p>
+          “Summit received payment when Delta bought Orbit.” The reader used to credit
+          Summit with the purchase. It now checks who bought Orbit. A buyer can still
+          receive a refund or a loan.
+        </p>
+        <p>
+          We swapped the two company names in sentences like this for {payment.issuers} new
+          buyers. The reader had to confirm the purchase only when the company we asked
+          about was the buyer. <strong>False confirmations fell from 27 to zero.</strong>
+        </p>
+        <RoleTable study={payment} heading="acquisition-payments">
+          <tr><th scope="row">Name swaps passed</th><td>4/32</td><td>31/32</td></tr>
+          <tr><th scope="row">Varied pairs passed</th><td>2/24</td><td>3/24</td></tr>
+        </RoleTable>
+        <p>
+          Both versions missed 21 purchases in the 24 fictional pairs with more varied
+          wording. The existing rules filtered those sentences out before the model ran.
+        </p>
+        <p>
+          The filings tested coverage. None of the excerpts named a payment recipient.
+          Both readers gave identical answers on all {payment.total} trials. Neither
+          answered early or reversed a yes when the closing moved earlier.
+        </p>
+        <p>
+          <a className={styles.link} href="https://github.com/kenchengkc/the-financial-document-retrieval-engine/blob/main/docs/evaluations/acquisition_payments.md">
+            See the five missed deals and rerun the test <ArrowUpRight size={14} aria-hidden="true" />
           </a>
         </p>
       </section>

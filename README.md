@@ -139,6 +139,14 @@ On 24 fictional examples with more varied wording, false confirmations fell
 from six to one. Both readers gave identical answers on the 448 filing trials.
 [Inspect the examples and rerun the comparison](docs/evaluations/acquisition_direction.md)
 
+[Who bought the company and who got paid?](https://thefdre.com/lab#acquisition-payments)
+We swapped the buyer and payment recipient in test sentences using 32 new company
+names. The reader kept all 31 correct purchases and stopped all 27 false
+confirmations. On 24 more varied examples it recognized just three purchases.
+On the actual filings, both readers got both dates right for 27 of 32 buyers.
+Those passages tested coverage. None named a payment recipient.
+[See the five missed deals and rerun the test](docs/evaluations/acquisition_payments.md)
+
 In the [filing evidence lab](https://thefdre.com/lab), ask whether Microsoft had acquired
 Activision Blizzard by October 13, 2023. Move the cutoff back one second to hide the
 quarterly report, or replace the closing notice with a plan. You can see what changed the

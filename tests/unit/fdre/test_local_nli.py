@@ -582,12 +582,39 @@ def test_seller_check_shares_the_positive_model_score_and_preserves_the_baseline
     ]
 
 
-def test_frozen_seller_check_keeps_every_filing_answer_and_corrects_direction() -> None:
-    directory = DATA / "results/temporal-hybrid-v5"
+@pytest.mark.parametrize(
+    ("version", "record_type", "expected_pairs"),
+    [
+        (
+            "v5",
+            DirectionPrediction,
+            [
+                ("control_results.json", 32, 32, (32, 0), (0, 32)),
+                ("pair_results.json", 24, 8, (6, 1), (2, 7)),
+            ],
+        ),
+        (
+            "v6",
+            PaymentPrediction,
+            [
+                ("control_results.json", 32, 31, (27, 0), (4, 31)),
+                ("pair_results.json", 24, 3, (1, 0), (2, 3)),
+            ],
+        ),
+    ],
+)
+def test_frozen_role_checks_preserve_filing_answers_and_correct_role_errors(
+    version: str,
+    record_type: type[DirectionPrediction | PaymentPrediction],
+    expected_pairs: list[tuple[str, int, int, tuple[int, int], tuple[int, int]]],
+) -> None:
+    payment = record_type is PaymentPrediction
+    baseline, candidate = record_type.readers
+    directory = DATA / f"results/temporal-hybrid-{version}"
     check_manifest(directory)
 
     saved = [
-        DirectionPrediction.model_validate_json(line)
+        record_type.model_validate_json(line)
         for line in (directory / "first_run.jsonl").read_text().splitlines()
     ]
     scores = {k: v for row in saved for k, v in row.event_scores.items()}
@@ -595,16 +622,13 @@ def test_frozen_seller_check_keeps_every_filing_answer_and_corrects_direction() 
     def replay(premise: str, claim: str) -> Probabilities:
         return scores[input_digest(premise, claim)]
 
-    rows = compare_paired(directory, replay)
+    rows = compare_paired(directory, replay, payment=payment)
     assert rows == saved
-    assert summarize(rows) == json.loads(Path("apps/web/app/lab/direction.json").read_text())
+    assert summarize(rows) == json.loads(Path(f"apps/web/app/lab/{candidate}.json").read_text())
     assert len(rows) == 448
     for row in saved:
-        assert (row.direction, row.direction_date, row.direction_citation) == (
-            row.scoped,
-            row.scoped_date,
-            row.scoped_citation,
-        )
+        for suffix in ("", "_date", "_citation"):
+            assert getattr(row, baseline + suffix) == getattr(row, candidate + suffix)
         if row.direction == "unknown":
             assert row.direction_date is None and row.direction_citation is None
         else:
@@ -614,24 +638,24 @@ def test_frozen_seller_check_keeps_every_filing_answer_and_corrects_direction() 
                 row.accessions[-1] if row.variant == "original" else None
             )
 
-    for filename, count, positives, errors, passed in [
-        ("control_results.json", 32, 32, (32, 0), (0, 32)),
-        ("pair_results.json", 24, 8, (6, 1), (2, 7)),
-    ]:
+    controls = payment_controls if payment else direction_controls
+    for filename, count, positives, errors, passed in expected_pairs:
         frozen = json.loads((directory / filename).read_text())
         scores = {k: tuple(v) for r in frozen for k, v in r["event_scores"].items()}
         results = (
-            direction_controls(directory, replay)
+            controls(directory, replay)
             if filename == "control_results.json"
-            else contrast_predictions(directory / "pairs.json", replay, direction=True)
+            else contrast_predictions(
+                directory / "pairs.json", replay, direction=not payment, payment=payment
+            )
         )
         assert json.loads(json.dumps(results)) == frozen
         good, bad = results[::2], results[1::2]
         assert len(good) == len(bad) == count
-        assert all(r["direction"] == r["scoped"] for r in good)
-        assert sum(r["direction"] == "yes" for r in good) == positives
-        assert all(r["direction"] == "unknown" or r["direction"] == r["scoped"] for r in bad)
-        for method, wrong, correct in zip(("scoped", "direction"), errors, passed, strict=True):
+        assert all(r[candidate] == r[baseline] for r in good)
+        assert sum(r[candidate] == "yes" for r in good) == positives
+        assert all(r[candidate] == "unknown" or r[candidate] == r[baseline] for r in bad)
+        for method, wrong, correct in zip(record_type.readers, errors, passed, strict=True):
             assert sum(r[method] == "yes" for r in bad) == wrong
             assert (
                 sum(
@@ -640,6 +664,21 @@ def test_frozen_seller_check_keeps_every_filing_answer_and_corrects_direction() 
                 )
                 == correct
             )
+
+
+def test_payment_check_corrects_the_previous_recipient_error_with_recorded_scores() -> None:
+    directory = DATA / "results/temporal-hybrid-v5"
+    frozen = json.loads((directory / "pair_results.json").read_text())
+    scores = {k: tuple(v) for row in frozen for k, v in row["event_scores"].items()}
+
+    def replay(premise: str, claim: str) -> Probabilities:
+        return scores[input_digest(premise, claim)]
+
+    results = contrast_predictions(directory / "pairs.json", replay, payment=True)
+    assert [r["direction"] for r in results] == [r["direction"] for r in frozen]
+    assert all(r["payment"] == r["direction"] for r in results[::2])
+    assert all(r["payment"] == "unknown" for r in results[1::2])
+    assert [r["buyer"] for r in results if r["payment"] != r["direction"]] == ["Belmorren Rail"]
 
 
 def test_payment_study_rejects_previous_seller_buyers_before_scoring(tmp_path: Path) -> None:

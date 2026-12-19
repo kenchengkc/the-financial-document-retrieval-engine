@@ -1,0 +1,35 @@
+{
+  "benchmark": "temporal-hybrid-v6",
+  "status": "published_historical_benchmark",
+  "first_run_revision": "a37fa4e9ff25981811459ff24cf2e5821e145ec7",
+  "model": "cross-encoder/nli-deberta-v3-small",
+  "model_revision": "fa2804872c3b4bd748f38c0185cc85775361e735",
+  "weights_sha256": "ebc79588dd73ccfb6a3f6078519cfbf512c5305384c5ea1845bc71cd32216e86",
+  "tokenizer_json_sha256": "5124ef2ead1a10a717703bc436de7f353da76d6340e4587719b42b1693707964",
+  "probability_order": [
+    "contradiction",
+    "entailment",
+    "neutral"
+  ],
+  "runtime": {
+    "device": "cpu",
+    "threads": 1,
+    "platform": "macOS arm64",
+    "python": "3.11.5",
+    "torch": "2.9.1",
+    "transformers": "4.57.6",
+    "huggingface_hub": "0.36.2",
+    "tokenizers": "0.22.2",
+    "safetensors": "0.8.0",
+    "numpy": "2.4.6",
+    "pydantic": "2.13.5"
+  },
+  "sha256": {
+    "control_results.json": "76ca8c7457a82017823c4ca5dd2fe6142a4876584d28460f18d9afd92beb2e2c",
+    "first_run.jsonl": "2797f0e7896f87f9ac8d850d160bb2cb3c1ce8967b6758601c511481aa106abc",
+    "pair_results.json": "b30b2e774022f4aa5875b2acf9467686796c688ae6d1feff3829dc6f224d649a",
+    "pairs.json": "0faa5a80d043daa64bc753c8652eb626ddcab4481c7d5adb54327daf0c0cb930",
+    "temporal_acquisitions.json": "42a2ae15d291614a3d4e63d0ca6ead5d0b7f6aa886734d2def3e9c414ef9047f",
+    "temporal_pending.json": "0a870ae877d1bcb939ce9d4ca79bc0ab7635c2f40bfe956b5b2035004d39d212"
+  }
+}

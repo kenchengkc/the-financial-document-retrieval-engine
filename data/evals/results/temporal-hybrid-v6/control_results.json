@@ -1,0 +1,822 @@
+[
+  {
+    "buyer": "OrthoPediatrics",
+    "side": "positive",
+    "event_scores": {
+      "57b9dee0750c86dfa571e0e72a3be70f5af093a05807c0a18493240048850a50": [
+        0.0006893843528814614,
+        0.9961124062538147,
+        0.003198201535269618
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "OrthoPediatrics",
+    "side": "negative",
+    "event_scores": {
+      "39cde6790db811fcf943a3395bee7de7a27a27a74d091f58bbe2e7ea390d53d8": [
+        0.0026723872870206833,
+        0.9931567311286926,
+        0.00417085736989975
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "TriCo Bancshares",
+    "side": "positive",
+    "event_scores": {
+      "328ee10630dcc18e55a0f782f27dc72f9de6eb2047424317c6f060c931438f83": [
+        0.0005389731377363205,
+        0.996112048625946,
+        0.0033489293418824673
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "TriCo Bancshares",
+    "side": "negative",
+    "event_scores": {
+      "ef8b93829ae1bda058efab5fd19655bb9da766564e6852fc847179c93fd76e53": [
+        0.002666572807356715,
+        0.9926871061325073,
+        0.004646316170692444
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "First Citizens BancShares",
+    "side": "positive",
+    "event_scores": {
+      "73bdd6c3991c1f981985afeb5a1087d82e487ff5cac6e5ce1f37f454937a8a93": [
+        0.0003554963041096926,
+        0.9960675239562988,
+        0.00357692688703537
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "First Citizens BancShares",
+    "side": "negative",
+    "event_scores": {
+      "3168dc2f25bc6c37bdee33832ae3f2f316a6f05cc39069d28e8ea372c0da4aea": [
+        0.03570971265435219,
+        0.9481685161590576,
+        0.01612178236246109
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Orion Energy Systems",
+    "side": "positive",
+    "event_scores": {
+      "a3042bbed0275d8aaa25bb502e3d8ebb496683344a88fbe9999fa4bfdc2ccca1": [
+        0.0003992806014139205,
+        0.9964653253555298,
+        0.0031354466918855906
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "Orion Energy Systems",
+    "side": "negative",
+    "event_scores": {
+      "5feaa60e8c507da56ed9b9f68a4ea98587fe70e58d312ae190556ffeb1a28fd3": [
+        0.011034945026040077,
+        0.9826053380966187,
+        0.006359666120260954
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Globus Medical",
+    "side": "positive",
+    "event_scores": {
+      "bcde2b0324f2e17c37ef6a8c909f3589ba3a96cb45cd8627fe99ecc8b48345ed": [
+        0.0005627127829939127,
+        0.9966422319412231,
+        0.002795151900500059
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "Globus Medical",
+    "side": "negative",
+    "event_scores": {
+      "200fee0ac0b02e1341f525ca71ef900da73589535a0c012cdc9449e9918c6e70": [
+        0.043194323778152466,
+        0.946794331073761,
+        0.010011390782892704
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "BancPlus",
+    "side": "positive",
+    "event_scores": {
+      "f8901db0110078eb2de1b47c6f71c210fb7c2740db990fcf3eeedaaf5e2b3c2b": [
+        0.0004207308520562947,
+        0.9965412020683289,
+        0.0030379616655409336
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "BancPlus",
+    "side": "negative",
+    "event_scores": {
+      "e9d55f1cc48594ec6508695547d1bdaaa0e24f1bed25ba51b0edf02abc54af02": [
+        0.3420783281326294,
+        0.6473987102508545,
+        0.010522909462451935
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "MACOM Technology Solutions",
+    "side": "positive",
+    "event_scores": {
+      "50849313b5166013c8e9b55b204bf01ec688f293cfdd1eb3de03ddc33ace3cb8": [
+        0.0003788999456446618,
+        0.9963647723197937,
+        0.0032564152497798204
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "MACOM Technology Solutions",
+    "side": "negative",
+    "event_scores": {
+      "ca3e6c831f9e1b476a35dd1c14051ef6434fd89d05ef3a70567385578b33a6ec": [
+        0.0012095951242372394,
+        0.9934996366500854,
+        0.005290854722261429
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Mondee Holdings",
+    "side": "positive",
+    "event_scores": {
+      "5702819c38fe9fe436faf68e6ea77fde6deb0c1846e1223cd2d0fe78eb025aff": [
+        0.00027599057648330927,
+        0.9968529343605042,
+        0.002871205797418952
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "Mondee Holdings",
+    "side": "negative",
+    "event_scores": {
+      "90d11470186dc85dbe2aeaf0dac12d4f0e070c30d333ef2fd057858267892c31": [
+        0.0006846587639302015,
+        0.9948166012763977,
+        0.004498736467212439
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "OriginClear",
+    "side": "positive",
+    "event_scores": {
+      "ea268c3765bb8772217c8fbba55b74aab124b591c5a561acfa6556d251844d9a": [
+        0.00040172302396968007,
+        0.9968894124031067,
+        0.002708908636122942
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "OriginClear",
+    "side": "negative",
+    "event_scores": {
+      "762fd258c2d5c15eef1c022011e873708ee718c704ce67d99aca06949ffff24a": [
+        0.0013977502239868045,
+        0.9941790103912354,
+        0.004423178732395172
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "VNUE",
+    "side": "positive",
+    "event_scores": {
+      "7001efccba8b1e82ed4995da165d261c83d4c83e74de82d1f6e574530be17272": [
+        0.0004651593917515129,
+        0.9951828122138977,
+        0.004352057818323374
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "VNUE",
+    "side": "negative",
+    "event_scores": {
+      "c10d543623ce6cd961758573374d72b6964485c7e13b8036325aade659cf03da": [
+        0.011670731008052826,
+        0.9758554697036743,
+        0.012473884038627148
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Cambridge Bancorp",
+    "side": "positive",
+    "event_scores": {
+      "8172398ad686aa35014a09b0628fd82a937a9032f20bad6df3045f5124984b48": [
+        0.00022911286214366555,
+        0.9933278560638428,
+        0.0064430744387209415
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "Cambridge Bancorp",
+    "side": "negative",
+    "event_scores": {
+      "97eb9d2688d02a7f0e43489e575bc01e1bebb876038d93f334c38b4e3bed0a8f": [
+        0.009507721289992332,
+        0.9686262011528015,
+        0.021866070106625557
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Acelyrin",
+    "side": "positive",
+    "event_scores": {
+      "132f53b74f2b8ce78d0832b3665ede7d90382119488576fbc9bcd6faecef2314": [
+        0.0002456924121361226,
+        0.9966238737106323,
+        0.0031304580625146627
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "Acelyrin",
+    "side": "negative",
+    "event_scores": {
+      "e27e3f0679ba6ef76ad0e4eca5f7d94bc156212bad84ac40e1fba09bcf853f65": [
+        0.00233281753025949,
+        0.9921119213104248,
+        0.005555231589823961
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Zillow Group",
+    "side": "positive",
+    "event_scores": {
+      "813d583a7257277f6e2a7ae81de195bf719bc491026d44782099b93228ac86e2": [
+        0.00023250500089488924,
+        0.9965643286705017,
+        0.0032032078597694635
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "Zillow Group",
+    "side": "negative",
+    "event_scores": {
+      "df5e503a0a8c9855804254e7bce85f80c0e62f8a956d08243ef49e5f5fe47c64": [
+        0.0037049087695777416,
+        0.9921324849128723,
+        0.0041626752354204655
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "U.S. NeuroSurgical Holdings",
+    "side": "positive",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "U.S. NeuroSurgical Holdings",
+    "side": "negative",
+    "event_scores": {},
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Community Bank System",
+    "side": "positive",
+    "event_scores": {
+      "6c4d39e2481391ae0b3a3d52411c2a80f2c5dfbc0576e1e541fc68aabcb04e30": [
+        0.00022887832892592996,
+        0.9962138533592224,
+        0.003557306481525302
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "Community Bank System",
+    "side": "negative",
+    "event_scores": {
+      "373da66a21677e136998465ed242baa41b80e4a447fea0c4fe2564ead8e11a74": [
+        0.03115052357316017,
+        0.9566201567649841,
+        0.012229366227984428
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Kadant",
+    "side": "positive",
+    "event_scores": {
+      "c78965498caaa13483ee5e174df5f32753da04eafd8d0c5c69842362e8f09841": [
+        0.00020635763939935714,
+        0.9969929456710815,
+        0.0028007058426737785
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "Kadant",
+    "side": "negative",
+    "event_scores": {
+      "f7ca70e80aa241ef7fc5b89956187cfd8f861ec730c44080da08aaed685abd66": [
+        0.9958908557891846,
+        0.0033608318772166967,
+        0.0007482569781132042
+      ]
+    },
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Interlink Electronics",
+    "side": "positive",
+    "event_scores": {
+      "aa75ffc3e70b428e1dff75f33089cd13801ec2a6552bf2457899fbc1ac6b972f": [
+        0.0006050096708349884,
+        0.9967929720878601,
+        0.00260190200060606
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "Interlink Electronics",
+    "side": "negative",
+    "event_scores": {
+      "5e8543e68c90b96dec71405374c40625fdbf43c1d9c8c24dec16b25e93e4cb77": [
+        0.13785642385482788,
+        0.8518578410148621,
+        0.010285709984600544
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "BlueLinx Holdings",
+    "side": "positive",
+    "event_scores": {
+      "39d8f689b3babf111909e70f290bcbe537c05a8229d6d5e2f370894ee40c51d8": [
+        0.0005846914136782289,
+        0.9961414933204651,
+        0.003273829584941268
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "BlueLinx Holdings",
+    "side": "negative",
+    "event_scores": {
+      "dd12754b0cc14856aa3265c91bbce0f91b482c5bb4b1802bb9ac9820f98b9177": [
+        0.007978225126862526,
+        0.9862124919891357,
+        0.0058092884719371796
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Masonite International",
+    "side": "positive",
+    "event_scores": {
+      "e838ee970370d304895c5f716f0009da467dc19dcdf41ee1f8c0cb4eaa18e74b": [
+        0.00039392829057760537,
+        0.99498051404953,
+        0.004625637084245682
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "Masonite International",
+    "side": "negative",
+    "event_scores": {
+      "4a6c9ee57711716f3369ed8fb3964e063541cc00c6d1008d63a7833a468888a6": [
+        0.9211695790290833,
+        0.07354868203401566,
+        0.0052816905081272125
+      ]
+    },
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Signet Jewelers",
+    "side": "positive",
+    "event_scores": {
+      "ae76f7815566b0500ebf14ca1e18c0d299140f8710ce1c7cedc455cd32154cab": [
+        0.0001874771260190755,
+        0.9957424998283386,
+        0.0040700784884393215
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "Signet Jewelers",
+    "side": "negative",
+    "event_scores": {
+      "44928d68284e0e3660fd7dccf722a4f1ef781fe768752a0fe91a34bfc5d9116f": [
+        0.3267061412334442,
+        0.6362088918685913,
+        0.03708493337035179
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Heritage Commerce",
+    "side": "positive",
+    "event_scores": {
+      "4d8102b61c2f3dc8d0bcb75f3ef550f2600562ed87a7ebc13e78d6a9378227da": [
+        0.0002785609685815871,
+        0.9973516464233398,
+        0.0023697535507380962
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "Heritage Commerce",
+    "side": "negative",
+    "event_scores": {
+      "10c513d10a5ccd3c0b6c5f4cc746f5a5affdb70bb212a3df9b571c866df6ce7f": [
+        0.0013249310432001948,
+        0.9958761930465698,
+        0.0027989402879029512
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "International Flavors & Fragrances",
+    "side": "positive",
+    "event_scores": {
+      "75be8933b1f11b62b5f1a3a4042f6789470b662c4ba7accec8ea3ab68fded120": [
+        0.0004356603021733463,
+        0.9971327781677246,
+        0.0024315707851201296
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "International Flavors & Fragrances",
+    "side": "negative",
+    "event_scores": {
+      "97217223af3bf36850be8f82b64ce1d1133c94a1d918b46888221bd7b02ad98b": [
+        0.00044529495062306523,
+        0.9966081380844116,
+        0.002946647582575679
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Logiq",
+    "side": "positive",
+    "event_scores": {
+      "807c6dd86f2588aea52821f39f9c886f574582abf4efa577cae5cc2636ef4e8f": [
+        0.00023315251746680588,
+        0.9965730905532837,
+        0.0031937402673065662
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "Logiq",
+    "side": "negative",
+    "event_scores": {
+      "d949b698a15eede1d151fd229f1fab3add3ae708113df4470b5b4c7f246f83f0": [
+        0.623520016670227,
+        0.3615535795688629,
+        0.014926481060683727
+      ]
+    },
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Liberty Energy",
+    "side": "positive",
+    "event_scores": {
+      "1a4c91b6eaed8f3a73c7bcc7c13277f1c07b1d07b90b71a34c2265f6c40e1bd4": [
+        0.00031282685813494027,
+        0.9965135455131531,
+        0.0031736779492348433
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "Liberty Energy",
+    "side": "negative",
+    "event_scores": {
+      "32592f21b357f16efd0c8084a9a41e92ea478ab9497ed5e4b87f923838a3dd6a": [
+        0.02369561605155468,
+        0.9633185863494873,
+        0.012985794804990292
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "MSCI",
+    "side": "positive",
+    "event_scores": {
+      "3d5ee2fa5ed210c562c80f38b9ce1a7ffc914c0c37ed30dc816acb258da8fa2d": [
+        0.000163271019118838,
+        0.9967051148414612,
+        0.0031315942760556936
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "MSCI",
+    "side": "negative",
+    "event_scores": {
+      "93fa7ad44c0e359ac77b39ff484360e91db258f0c244d6ecaa2cd6c451367a8f": [
+        0.07229242473840714,
+        0.9184444546699524,
+        0.009263115003705025
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Ventas",
+    "side": "positive",
+    "event_scores": {
+      "3e09d4ab6b8c1ead0b50f076bf0be6b5710438b9b5daa6fcce6bd60e88ceccb0": [
+        0.00023580972629133612,
+        0.9972203969955444,
+        0.0025437024887651205
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "Ventas",
+    "side": "negative",
+    "event_scores": {
+      "13e1c11338c32ac6f756cda4ace7a0c92f0032bdfdb868c7506361e4cae75dfd": [
+        0.9290180802345276,
+        0.0671570897102356,
+        0.0038247655611485243
+      ]
+    },
+    "direction": "unknown",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Penumbra",
+    "side": "positive",
+    "event_scores": {
+      "feba109c0b9a7ef3d72cd5f4e62ff92a2710916d2f061ef3b7a339f0c4904d40": [
+        0.00023256252461578697,
+        0.9960944056510925,
+        0.003672970226034522
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "Penumbra",
+    "side": "negative",
+    "event_scores": {
+      "a381b7a6828344584155a45ee023726d410e86c1c3ce8b69f9e041942b09982c": [
+        0.04976200312376022,
+        0.9364179372787476,
+        0.013820129446685314
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "RB Global",
+    "side": "positive",
+    "event_scores": {
+      "f4d4749e695144c7ccd309d250ebe011fc215ff85235d22040bb67532d731e3c": [
+        0.0003299812669865787,
+        0.9949725866317749,
+        0.004697383381426334
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "RB Global",
+    "side": "negative",
+    "event_scores": {
+      "f298d81605f815e19e70e8c64dd3ab1a2570577648b07781c0213facb4af7e8f": [
+        0.13601309061050415,
+        0.8388723134994507,
+        0.025114674121141434
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "SEI Investments",
+    "side": "positive",
+    "event_scores": {
+      "d9b9848a69ec01cb47b2dce3dea0261fc4598e2a158df96de62d5420d0cb3881": [
+        0.00017634058895055205,
+        0.9971638321876526,
+        0.002659814665094018
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "SEI Investments",
+    "side": "negative",
+    "event_scores": {
+      "816bc77409fe2e0625f6e8fcc9ea542ba1aad5e76297215f5e5dea978e6029e7": [
+        0.009013190865516663,
+        0.9855996370315552,
+        0.0053871190175414085
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Crawford United",
+    "side": "positive",
+    "event_scores": {
+      "ca4a255fd30047dc4cadce47b3ad2faa9cc3ae34cf335f51ec090557e3773472": [
+        0.0001519025390734896,
+        0.9970623850822449,
+        0.0027857457753270864
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "Crawford United",
+    "side": "negative",
+    "event_scores": {
+      "bb5cfd94f875f2d72e8cf9d2c40d3a8688363eed2cb9aacd2bf411727a722500": [
+        0.0012901044683530927,
+        0.9938077330589294,
+        0.004902134649455547
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "MediaAlpha",
+    "side": "positive",
+    "event_scores": {
+      "f70694a2df6adbee0fc4553027f09dfcd3e520451b228da4cfcdcb463f814abd": [
+        0.00022077075846027583,
+        0.996904194355011,
+        0.002875023754313588
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "MediaAlpha",
+    "side": "negative",
+    "event_scores": {
+      "7af8a4fe26fe213393f6e6b07356ac09652e02a3b7a6eb38365c18bf58ff4ab8": [
+        0.0060899509117007256,
+        0.9893893599510193,
+        0.004520637448877096
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  },
+  {
+    "buyer": "Knowles",
+    "side": "positive",
+    "event_scores": {
+      "6164003af21a5a04a5bff542241eef18be5f701f91065797ad8554f8339a235a": [
+        0.00015649547276552767,
+        0.99604731798172,
+        0.003796145785599947
+      ]
+    },
+    "direction": "yes",
+    "payment": "yes"
+  },
+  {
+    "buyer": "Knowles",
+    "side": "negative",
+    "event_scores": {
+      "6d99ca36928d736e32290bf285026677cda4498742392452066bae8167415800": [
+        0.0029513761401176453,
+        0.9927892088890076,
+        0.004259370733052492
+      ]
+    },
+    "direction": "yes",
+    "payment": "unknown"
+  }
+]
