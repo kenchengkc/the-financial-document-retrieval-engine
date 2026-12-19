@@ -152,3 +152,64 @@ def test_event_classifier_never_reads_ineligible_evidence() -> None:
             "Orbit", CLOSED, FILED, [Passage(text, FILED, "test")], confirm_completion=forbidden
         )
         assert result.verdict == "unknown" and result.citation is None
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Effective October 13, 2023, we completed our acquisition of Orbit.",
+        "The closing of the Orbit acquisition occurred on October 13, 2023.",
+        "On October 13, 2023, we acquired Orbit subject to purchase price adjustments.",
+        "On October 13, 2023, U.S. Holdings acquired Orbit Co. Inc.",
+        "The acquisition of Orbit by J. A. Smith closed on October 13, 2023.",
+        "On October 13, 2023, upon completion of the acquisition of Orbit, we ran Orbit's work.",
+        "On October 13, 2023, we acquired Orbit via a share purchase agreement.",
+        "We acquired the remaining 55% interest in Orbit on October 13, 2023.",
+        "We acquired Orbit on October 13, 2023, for $10 million.",
+        "Orbit was acquired on October 13, 2023 and contributed $5 million in sales.",
+    ],
+)
+def test_revised_reader_accepts_more_exact_closing_statements(text: str) -> None:
+    masked = []
+
+    def confirm(passage: str) -> bool:
+        masked.append(passage)
+        return True
+
+    source = Passage(text, FILED, "report")
+    for by, expected in ((BEFORE, "no"), (CLOSED, "yes")):
+        result = verify_acquisition(
+            "Orbit", by, FILED, [source], confirm_completion=confirm, expanded=True
+        )
+        assert (result.verdict, result.event_date, result.citation) == (expected, CLOSED, "report")
+    assert masked == [text.replace("October 13, 2023", "that date")] * 2
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "We bought a 55% interest in Orbit on October 13, 2023.",
+        "On October 13, 2023, we completed the acquisition of Orbit's office.",
+        "On October 13, 2023, we completed the acquisition of Orbit shares.",
+        "Effective October 13, 2023, we signed a share purchase agreement to acquire Orbit.",
+        "On October 13, 2023, we acquired a 5% stake in Orbit via a share purchase agreement.",
+        "We agreed to buy the remaining 55% interest in Orbit on October 13, 2023.",
+        "We acquired Orbit. Integration started on October 13, 2023.",
+        "We acquired Orbit on October 13, 2023, or in the next quarter.",
+        "We acquired Orbit on October 13, 2023, for $1 million, subject to approval.",
+        "We sold Orbit, which we acquired in 2020, on October 13, 2023, for $10 million.",
+        "We acquired Summit on October 13, 2023, for Orbit.",
+        "On October 13, 2023, we expanded our partnership with Orbit.",
+        "We acquired Orbit by October 13, 2023.",
+    ],
+)
+def test_revised_reader_still_rejects_ambiguous_closings(text: str) -> None:
+    result = verify_acquisition(
+        "Orbit",
+        CLOSED,
+        FILED,
+        [Passage(text, FILED, "report")],
+        confirm_completion=lambda _: pytest.fail("ineligible evidence reached the classifier"),
+        expanded=True,
+    )
+    assert (result.verdict, result.event_date, result.citation) == ("unknown", None, None)

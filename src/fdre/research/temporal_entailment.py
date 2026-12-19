@@ -35,6 +35,9 @@ _OTHER_EVENT = re.compile(
     r"|(?<!\d)(?!100%)\d+(?:\.\d+)?%|\b\d+[-/]\d+[-/]\d+\b"
     r"|\bacquired (?:shares|stock) of\b|[!?;] "
 )
+_COMPLETED = re.compile(
+    r"\b(?:acquired|bought|completed|consummated|closed|completion of|closing of .+ occurred)\b"
+)
 Verdict = Literal["yes", "no", "unknown"]
 
 
@@ -81,11 +84,46 @@ def _completion_cue(clause: str, target: str, *, date_first: bool) -> str | None
     return None
 
 
+def _eligible_closing(masked: str, target: str) -> bool:
+    """Check the entire sentence, including qualifications after the date."""
+    # Initials and consecutive company suffixes do not end a sentence.
+    boundaries = re.sub(r"\b[A-Z]\.(?=[A-Z]| [A-Z])|\bCo\.(?= (?:Inc|Ltd)\b)", "", masked)
+    if re.search(r"\. [A-Z]", boundaries):
+        return False
+    text = masked.casefold()
+    if _UNRESOLVED.search(text) or re.search(
+        r"\b(?:agreed|intention to|sold|sale of|disposed|divested|divestiture)\b"
+        r"|\bsubject to\b(?! (?:customary )?purchase price adjustments\b)",
+        text,
+    ):
+        return False
+    # Buying the remaining interest completes ownership. A partial stake does not.
+    text = re.sub(
+        r"\bremaining \d{1,2}(?:\.\d+)?% (?=(?:equity |ownership )?(?:interest|shares)\b)",
+        "remaining ",
+        text,
+    )
+    text = re.sub(
+        r"\b(?:via|under|pursuant to) (?:a |the )?(?:share |stock )?purchase agreement\b(?! to\b)",
+        "",
+        text,
+    )
+    if _OTHER_EVENT.search(text):
+        return False
+    # A later possessive mention can refer to the acquired company's operations.
+    name = re.escape(target)
+    partial = r"(?:['\u2019]s| (?:shares|stock|bonds|assets))\b"
+    return not re.search(rf"\b{name}{partial}", text) or bool(
+        re.search(rf"\bacquisition of {name}\b(?!{partial})", text)
+    )
+
+
 def _extract(
     source: Passage,
     target: str,
     date_only: bool,
     confirm_completion: Callable[[str], bool] | None,
+    expanded: bool,
 ) -> tuple[date, str] | None:
     text = " ".join(source.text.casefold().split())
     dates = list(_DATE.finditer(text))
@@ -103,16 +141,25 @@ def _extract(
         return event, "date only"
     # Restrict the rule to one event clause, dated at its start or end.
     before, after = text[: match.start()], text[match.end() :]
-    date_first = before == "on "
+    date_first = before == "on " or (expanded and before == "effective ")
     if date_first:
         clause = after.lstrip(", ")
-    elif before.endswith(" on ") and not after.strip(". "):
+    elif before.endswith(" on ") and (
+        not after.strip(". ") or (expanded and after.startswith((", for ", " and contributed ")))
+    ):
         clause = before[:-4]
     else:
         return None
     if confirm_completion is not None:
         masked = _DATE.sub("that date", " ".join(source.text.split()))
-        if (
+        if expanded:
+            if (
+                not _COMPLETED.search(clause)
+                or not re.search(rf"(?<!\w){re.escape(target)}(?!\w)", clause)
+                or not _eligible_closing(masked, target)
+            ):
+                return None
+        elif (
             _UNRESOLVED.search(clause)
             or _OTHER_EVENT.search(clause)
             or re.search(r"\. [A-Z]", masked)
@@ -132,10 +179,13 @@ def verify_acquisition(
     *,
     date_only: bool = False,
     confirm_completion: Callable[[str], bool] | None = None,
+    expanded: bool = False,
 ) -> Decision:
     """Compare an inclusive event date with evidence available at an inclusive instant."""
     if cutoff.utcoffset() is None:
         raise ValueError("Evidence cutoff needs a timezone")
+    if expanded and confirm_completion is None:
+        raise ValueError("Expanded recognition requires a completion classifier")
     if date_only and confirm_completion is not None:
         raise ValueError("The date-only baseline cannot use a completion classifier")
     target = " ".join(target.casefold().split())
@@ -150,7 +200,7 @@ def verify_acquisition(
         return Decision("unknown", "No selected passage was available at this cutoff.")
     matches = []
     for source in available:
-        if found := _extract(source, target, date_only, confirm_completion):
+        if found := _extract(source, target, date_only, confirm_completion, expanded):
             matches.append((*found, source.accession))
     if not matches:
         return Decision("unknown", "The rule found no clear closing date for this acquisition.")

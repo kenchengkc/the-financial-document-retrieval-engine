@@ -257,3 +257,48 @@ def test_hybrid_excludes_previous_nli_buyers_before_any_scoring(tmp_path: Path) 
     (tmp_path / "temporal_acquisitions.json").write_text(nli_file.read_text())
     with pytest.raises(ValueError, match="overlap"):
         compare(tmp_path, lambda *_: pytest.fail("read a previously seen buyer"), hybrid=True)
+
+
+def test_revised_reader_retains_both_parties_and_masks_dates(tmp_path: Path) -> None:
+    write_cases(tmp_path)
+    reviews = []
+
+    def predict(premise: str, hypothesis: str) -> Probabilities:
+        if hypothesis == "The acquisition of Orbit by Summit was completed.":
+            reviews.append(premise)
+            return (0.1, 0.8, 0.1)
+        return (0.1, 0.2, 0.7)
+
+    rows = compare(tmp_path, predict, revised=True)
+    assert reviews == [
+        "Summit: On that date, we acquired Orbit.",
+        "Summit: The acquisition of Orbit by Summit closed on that date.",
+    ]
+    summary = summarize(rows)
+    assert summary["revised_only"] == 1 and summary["hybrid_only"] == 0
+    assert summary["methods"][-1]["correct"] == 14
+    assert summary["methods"][-1]["reversals"] == 0
+    assert rows[1].model_dump()["revised_citation"] == EXAMPLE["accession"]
+    assert rows[5].model_dump()["revised_citation"] is None
+
+
+def test_revised_reader_does_not_retry_a_contradiction_without_the_buyer(tmp_path: Path) -> None:
+    write_cases(tmp_path)
+    case = {**EXAMPLE, "text": "On August 1, 2025, Apex acquired Orbit."}
+    (tmp_path / "temporal_acquisitions.json").write_text(json.dumps([case]))
+
+    def predict(premise: str, hypothesis: str) -> Probabilities:
+        assert "Summit" in hypothesis and "Orbit" in hypothesis
+        return (0.9, 0.05, 0.05)
+
+    rows = compare(tmp_path, predict, revised=True)
+    assert rows[1].model_dump()["revised"] == "unknown"
+    assert rows[1].model_dump()["revised_citation"] is None
+
+
+def test_revised_reader_rejects_all_published_hybrid_cases(tmp_path: Path) -> None:
+    write_cases(tmp_path)
+    data = DATA / "results/temporal-hybrid-v1/temporal_acquisitions.json"
+    (tmp_path / "temporal_acquisitions.json").write_text(data.read_text())
+    with pytest.raises(ValueError, match="overlap"):
+        compare(tmp_path, lambda *_: pytest.fail("published case leaked"), revised=True)

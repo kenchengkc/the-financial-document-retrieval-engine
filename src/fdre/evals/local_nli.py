@@ -54,6 +54,13 @@ class HybridPrediction(Prediction):
     guarded: Verdict
 
 
+class RevisedPrediction(HybridPrediction):
+    expanded_only: Verdict
+    revised: Verdict
+    revised_citation: str | None
+    revised_date: date | None
+
+
 def input_digest(premise: str, hypothesis: str) -> str:
     return hashlib.sha256(json.dumps([premise, hypothesis]).encode()).hexdigest()
 
@@ -83,22 +90,30 @@ def _with_hybrid(
     target: str,
     evidence: tuple[Passage, ...],
     predict: Predictor,
+    *,
+    revised: bool,
 ) -> HybridPrediction:
     scores = {}
     hypothesis = f"{issuer} completed the acquisition of {target}."
 
-    def confirm(masked: str) -> bool:
+    def entails(masked: str, claim: str) -> bool:
         premise = f"{issuer}: {masked}"
-        probabilities = predict(premise, hypothesis)
-        scores[input_digest(premise, hypothesis)] = probabilities
+        probabilities = predict(premise, claim)
+        scores[input_digest(premise, claim)] = probabilities
         return _verdict(probabilities) == "yes" and probabilities[1] > probabilities[2]
+
+    def confirm(masked: str) -> bool:
+        return entails(masked, hypothesis)
+
+    def passive(masked: str) -> bool:
+        return entails(masked, f"The acquisition of {target} by {issuer} was completed.")
 
     decision = verify_acquisition(target, row.by, row.cutoff, evidence, confirm_completion=confirm)
     # Remove only the model check to measure what it contributes beyond the filters.
     guarded = verify_acquisition(
         target, row.by, row.cutoff, evidence, confirm_completion=lambda _: True
     )
-    return HybridPrediction(
+    original = HybridPrediction(
         **row.model_dump(),
         hybrid=decision.verdict,
         hybrid_citation=decision.citation,
@@ -106,15 +121,37 @@ def _with_hybrid(
         event_scores=scores,
         guarded=guarded.verdict,
     )
+    if not revised:
+        return original
+    # Score the revised filters separately from the new event wording.
+    expanded = verify_acquisition(
+        target, row.by, row.cutoff, evidence, confirm_completion=confirm, expanded=True
+    )
+    updated = verify_acquisition(
+        target, row.by, row.cutoff, evidence, confirm_completion=passive, expanded=True
+    )
+    return RevisedPrediction(
+        **original.model_dump(exclude={"event_scores"}),
+        event_scores=scores,
+        expanded_only=expanded.verdict,
+        revised=updated.verdict,
+        revised_citation=updated.citation,
+        revised_date=updated.event_date,
+    )
 
 
-def compare(directory: Path, predict: Predictor, *, hybrid: bool = False) -> list[Prediction]:
+def compare(
+    directory: Path, predict: Predictor, *, hybrid: bool = False, revised: bool = False
+) -> list[Prediction]:
+    hybrid = hybrid or revised
     deals, prior = load_excerpts(directory)
     if {d.split for d in deals} != {"evaluation"}:
         raise ValueError("Expected an evaluation-only cohort")
     previous = [DATA]
     if hybrid:
         previous.append(DATA / "results/temporal-nli-v1")
+    if revised:
+        previous.append(DATA / "results/temporal-hybrid-v1")
     identities = _identities(deals, prior)
     for cohort in previous:
         if identities & _identities(*load_excerpts(cohort)):
@@ -148,7 +185,9 @@ def compare(directory: Path, predict: Predictor, *, hybrid: bool = False) -> lis
                 nli=_verdict(scores) if scores is not None else "unknown",
             )
             if hybrid:
-                row = _with_hybrid(row, deal.issuer, deal.target, trial.evidence, predict_event)
+                row = _with_hybrid(
+                    row, deal.issuer, deal.target, trial.evidence, predict_event, revised=revised
+                )
             rows.append(row)
     return rows
 
@@ -160,7 +199,8 @@ def summarize(rows: list[Prediction]) -> dict[str, Any]:
     if not by_buyer:
         raise ValueError("Incomplete evaluation")
     hybrid = isinstance(rows[0], HybridPrediction)
-    if any(isinstance(r, HybridPrediction) != hybrid for r in rows):
+    revised = isinstance(rows[0], RevisedPrediction)
+    if any(type(r) is not type(rows[0]) for r in rows):
         raise ValueError("Mixed benchmark versions")
     variants = {"original", "removed", "planned", "paraphrase", "earlier"}
     if hybrid:
@@ -195,6 +235,8 @@ def summarize(rows: list[Prediction]) -> dict[str, Any]:
     readers = {"rule": "Text rule", "baseline": "Date only", "nli": "DeBERTa v3 small"}
     if hybrid:
         readers.update(hybrid="Hybrid", guarded="Guards only")
+    if revised:
+        readers.update(expanded_only="Expanded filters", revised="Revised hybrid")
     winners = {}
     results: dict[str, dict[str, Any]] = {}
     for field, name in readers.items():
@@ -221,21 +263,34 @@ def summarize(rows: list[Prediction]) -> dict[str, Any]:
                 if rows[edited].variant == "earlier" and rows[original].expected == "yes"
             )
 
+        if revised:
+            results[field]["reversals"] = sum(
+                answers[a] == "yes" and answers[b] == "no"
+                for a, b in pairs
+                if rows[b].variant == "earlier" and rows[a].expected == "yes"
+            )
+
     # Exact paired test. Count each buyer once regardless of the number of edits.
-    challenger = "hybrid" if hybrid else "rule"
-    wins = len(winners[challenger] - winners["nli"])
-    nli_only = len(winners["nli"] - winners[challenger])
-    n = wins + nli_only
-    tail = sum(math.comb(n, i) for i in range(min(wins, nli_only) + 1))
-    guards = results.pop("guarded", None)
+    challenger, reference = ("hybrid" if hybrid else "rule"), "nli"
+    if revised:
+        challenger, reference = "revised", "hybrid"
+    wins = len(winners[challenger] - winners[reference])
+    losses = len(winners[reference] - winners[challenger])
+    n = wins + losses
+    tail = sum(math.comb(n, i) for i in range(min(wins, losses) + 1))
+    diagnostics = {}
+    if hybrid:
+        diagnostics["guards_only"] = results.pop("guarded")
+    if revised:
+        diagnostics["expanded_only"] = results.pop("expanded_only")
     return {
         "issuers": len(issuers),
         "total": len(rows),
         "pairs": len(pairs),
         "methods": list(results.values()),
-        **({"guards_only": guards} if guards else {}),
+        **diagnostics,
         f"{challenger}_only": wins,
-        "nli_only": nli_only,
+        f"{reference}_only": losses,
         "p_value": min(1.0, 2 * tail / 2**n),
     }
 
