@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import comparison from "../app/lab/comparison.json";
+import direction from "../app/lab/direction.json";
 import grammar from "../app/lab/grammar.json";
 import hybrid from "../app/lab/hybrid.json";
 import revised from "../app/lab/revised.json";
@@ -154,5 +155,19 @@ test("shows the grammar comparison and its date checks at 320px", async ({ page 
     await expect(table.getByRole("row", { name: label }).getByRole("cell")).toHaveText(["0", "0"]);
   }
   await expect(section.getByRole("link")).toHaveAttribute("href", /acquisition_grammar[.]md$/);
+  expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
+});
+
+test("separates the seller examples from filing coverage on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/lab#acquisition-direction");
+  const section = page.getByRole("region", { name: /buyer or the seller/ });
+  const table = section.getByRole("table");
+  await expect(table.getByRole("row", { name: /One-word/ }).getByRole("cell")).toHaveText(["0/32", "32/32"]);
+  await expect(table.getByRole("row", { name: /Varied/ }).getByRole("cell")).toHaveText(["2/24", "7/24"]);
+  await expect(table.getByRole("row", { name: /Real filings/ }).getByRole("cell")).toHaveText(
+    direction.methods.map((method) => `${method.both_dates}/${direction.issuers}`),
+  );
+  await expect(section.getByRole("link")).toHaveAttribute("href", /acquisition_direction[.]md$/);
   expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
 });

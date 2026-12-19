@@ -1,0 +1,834 @@
+[
+  {
+    "buyer": "ModivCare",
+    "side": "positive",
+    "event_scores": {
+      "648a4c7727f71447f984f22d5035ea4419df08859c9bf5b03802ac7c863ec545": [
+        0.0002745676029007882,
+        0.9918267726898193,
+        0.007898650132119656
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "ModivCare",
+    "side": "negative",
+    "event_scores": {
+      "69e89b5cad2164980c85da5057a498e302cc99ee85514a6b05ddfc065cce5f71": [
+        0.0006496777641586959,
+        0.9943118095397949,
+        0.005038558971136808
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Broadway Financial",
+    "side": "positive",
+    "event_scores": {
+      "6405278a4d318545f75dac31e0bf4644011c1e6f06429e0be3524f9218c01efb": [
+        0.0007584511768072844,
+        0.9566290974617004,
+        0.042612433433532715
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Broadway Financial",
+    "side": "negative",
+    "event_scores": {
+      "099ddb4361643bd0452812373ccf302bb878416e885402396f8c22b52b79dbd8": [
+        0.003946040757000446,
+        0.9795293211936951,
+        0.016524560749530792
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Hillman Solutions",
+    "side": "positive",
+    "event_scores": {
+      "8e7cb6803824d39b8ff560ced1f66a3315471432339e1c81804a1f6ddbdd6722": [
+        0.0003015514521393925,
+        0.9805716276168823,
+        0.019126728177070618
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Hillman Solutions",
+    "side": "negative",
+    "event_scores": {
+      "33fced57683c53dd570386e7d8a9dbfce9bce0021acac0067c219b8f37521379": [
+        0.0009053617250174284,
+        0.9928051829338074,
+        0.0062894863076508045
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Crane",
+    "side": "positive",
+    "event_scores": {
+      "311ad09d6aed396a8aa63fffe02c81d3848b11b0576a2b0243e0cfee151b4358": [
+        0.00013871437113266438,
+        0.9702395796775818,
+        0.029621684923768044
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Crane",
+    "side": "negative",
+    "event_scores": {
+      "60a679b87e94a28f83eeadfa490c318fd8ba95c3c339192e19750146de282dbc": [
+        0.00040870619704946876,
+        0.9869961738586426,
+        0.012595083564519882
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Pacific Green Technologies",
+    "side": "positive",
+    "event_scores": {
+      "e13930e2316f4de442d7908b704730b4db9d58825d409e7ca150cda43d7c608a": [
+        0.000321067898767069,
+        0.9898245930671692,
+        0.00985439121723175
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Pacific Green Technologies",
+    "side": "negative",
+    "event_scores": {
+      "f45b783838b6fbf1faddfa318c08d6ce0476fd8eb3b970afdcbe6e5c45a563b2": [
+        0.0011472454061731696,
+        0.9942705631256104,
+        0.004582216497510672
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Webster Financial",
+    "side": "positive",
+    "event_scores": {
+      "45ebe8a7489da535f6752631ff0e4f340cf7de363d2e9012bcff2f93ad73e92b": [
+        0.0008722332422621548,
+        0.9517373442649841,
+        0.04739037901163101
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Webster Financial",
+    "side": "negative",
+    "event_scores": {
+      "a4c16f7ca6e8e46d0ab583d093292ee84fd46c3cdde555e27ba7d46b4761b306": [
+        0.003192742820829153,
+        0.9844479560852051,
+        0.0123593183234334
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Nightfood Holdings",
+    "side": "positive",
+    "event_scores": {
+      "20c7bf8f5873707b108f93e946257fc3a2d0a679ceb62fb2c4d5f757cb6375c2": [
+        0.00043735234066843987,
+        0.9714609384536743,
+        0.028101695701479912
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Nightfood Holdings",
+    "side": "negative",
+    "event_scores": {
+      "0af1b7172f6fe7b05fc18072bb9071d11772700259fae6a194f242b4095ed6e5": [
+        0.0006730062304995954,
+        0.989281177520752,
+        0.010045803152024746
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "TreeHouse Foods",
+    "side": "positive",
+    "event_scores": {
+      "e83dee05bd3017aeb8351636c2b751daf90cd430660e0312496d87007bde93ed": [
+        0.0010217538801953197,
+        0.9789162278175354,
+        0.020062001422047615
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "TreeHouse Foods",
+    "side": "negative",
+    "event_scores": {
+      "6a05598eac5b46b4b2b7f9fffa5c17fbe4b08eb5d961ec8d0f23ea3f3452917c": [
+        0.0023243234027177095,
+        0.9921682476997375,
+        0.005507329478859901
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Sterling Check",
+    "side": "positive",
+    "event_scores": {
+      "5f3d0c65e003b71cf7963b92b4df5e948f267414e736f94d8233863386df73b1": [
+        0.0003249784931540489,
+        0.9857140779495239,
+        0.013960911892354488
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Sterling Check",
+    "side": "negative",
+    "event_scores": {
+      "259c6b6cf7950e6b57a675532aeb34461b3c8cfaac661176249c81ff9046c70a": [
+        0.0004108237917535007,
+        0.9930205941200256,
+        0.0065686870366334915
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "AiXin Life International",
+    "side": "positive",
+    "event_scores": {
+      "147caea92204f92aa5d156e6658be3bd56a17e362178b6c1689963fcff2bfc69": [
+        0.0006042203749530017,
+        0.9858352541923523,
+        0.013560548424720764
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "AiXin Life International",
+    "side": "negative",
+    "event_scores": {
+      "9ae3378a352dac0faef0f6285db6d03e8bd48def85231c9c1c4db61ecf9340bf": [
+        0.002138123381882906,
+        0.9917803406715393,
+        0.006081485655158758
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Hillenbrand",
+    "side": "positive",
+    "event_scores": {
+      "98fef15321b72214af8b5d8082e2942bbaeeb19b2e868cf1a96b94617e3818e6": [
+        0.000930811045691371,
+        0.9405899047851562,
+        0.05847926810383797
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Hillenbrand",
+    "side": "negative",
+    "event_scores": {
+      "8c0816109f3800518ad037d233a345ac52228884c7b35593ed14f7d3eb9698a6": [
+        0.0017313049174845219,
+        0.9844214916229248,
+        0.013847170397639275
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Citizens Community Bancorp",
+    "side": "positive",
+    "event_scores": {
+      "919361014fbaa326bc2811083d6b2c774513ea399a10ba623c6a223127445833": [
+        0.0009487982606515288,
+        0.9395362138748169,
+        0.059515032917261124
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Citizens Community Bancorp",
+    "side": "negative",
+    "event_scores": {
+      "f610795cee6e1eb3bda3c45f7779683397aecb7ffbc5166383ae205236fafea7": [
+        0.002141144359484315,
+        0.9790481328964233,
+        0.01881062611937523
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "TPG",
+    "side": "positive",
+    "event_scores": {
+      "4c6160abb43b1bff6c510a1f6d70ca273469abf7599ba458f81bdae46ebe3dae": [
+        0.0005302770878188312,
+        0.9255948662757874,
+        0.0738748088479042
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "TPG",
+    "side": "negative",
+    "event_scores": {
+      "917d2712a65b95e2ee74eb150d40c083e0b5757e6163f1bb97976aff3f532b16": [
+        0.002117279451340437,
+        0.9812813401222229,
+        0.016601426526904106
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Churchill Downs",
+    "side": "positive",
+    "event_scores": {
+      "36d59d6f247c4c559c2aec235728a95c8ae51fc68a782d3d831d6c89eb02b19a": [
+        0.00024237492471002042,
+        0.9777762293815613,
+        0.021981483325362206
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Churchill Downs",
+    "side": "negative",
+    "event_scores": {
+      "74c9c5f8325fa1c823a88ba0098e89a8f3728f1245e04f09a59b2f0bc3987c57": [
+        0.0006256317137740552,
+        0.9878929257392883,
+        0.011481531895697117
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "SPX Technologies",
+    "side": "positive",
+    "event_scores": {
+      "2142cf0a2ca588ec42846f67c6c7a843294dcd2e73b03a43d54f044b6f3b349f": [
+        0.000702782825101167,
+        0.9563509225845337,
+        0.042946361005306244
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "SPX Technologies",
+    "side": "negative",
+    "event_scores": {
+      "d6289fca39cd898e87eded2493802ab21b37c9733295abb10256f17f27b703f6": [
+        0.0010866052471101284,
+        0.9884666204452515,
+        0.010446855798363686
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "SiTime",
+    "side": "positive",
+    "event_scores": {
+      "afb19b072eb00d4b4e3673b917babe9e7d9a53ce93ebd18ec1d715e06ea8cc26": [
+        0.0007912205765023828,
+        0.9799623489379883,
+        0.019246382638812065
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "SiTime",
+    "side": "negative",
+    "event_scores": {
+      "4cbe59a1fa5d298d5549f596c56afecb5556450e58f211b9f90bac009ac8530e": [
+        0.0013173840707167983,
+        0.9927901029586792,
+        0.005892557557672262
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Simmons First National",
+    "side": "positive",
+    "event_scores": {
+      "83171678eaf835e09a68961a8c3b0a609b97fa1e8704acb8c382223dc6d99289": [
+        0.001130768214352429,
+        0.971771776676178,
+        0.027097461745142937
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Simmons First National",
+    "side": "negative",
+    "event_scores": {
+      "590234625449b715d4fd7434a1d2f7cb5397c0889326d4afefa2efde5de35e8c": [
+        0.0018913992680609226,
+        0.9881091713905334,
+        0.00999952107667923
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Recursion Pharmaceuticals",
+    "side": "positive",
+    "event_scores": {
+      "c9f55c41335a17672047e78dbb2b97ee785765091bdf01a4f7abaa62cf6a8422": [
+        0.0008678060839883983,
+        0.9433175325393677,
+        0.05581459403038025
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Recursion Pharmaceuticals",
+    "side": "negative",
+    "event_scores": {
+      "fd73ff1860feecca8935e8e707a760f159595cfc20268a165c809ab754f5f6ad": [
+        0.001319518662057817,
+        0.9850986003875732,
+        0.013581931591033936
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Sonoco Products",
+    "side": "positive",
+    "event_scores": {
+      "d395ae9ad72b3e9d0fd081b01797629930f79bd71759538b40bb2bad38b8df03": [
+        0.0033267263788729906,
+        0.9767321944236755,
+        0.019941112026572227
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Sonoco Products",
+    "side": "negative",
+    "event_scores": {
+      "4f53b42aa65235e6480fbd56a9999fb71ddfe32efaf6b9e4736cb58ffff4a63c": [
+        0.006555854342877865,
+        0.9836305379867554,
+        0.009813591837882996
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "H&E Equipment Services",
+    "side": "positive",
+    "event_scores": {
+      "2887aec19500a389d0be6ec897c216cd710e03cdda67438bd6897b1d1472fd09": [
+        0.0004608777817338705,
+        0.9891796112060547,
+        0.010359545238316059
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "H&E Equipment Services",
+    "side": "negative",
+    "event_scores": {
+      "aa4d28dfd445cb6a8614090d900bb0e3d192370e47c816eaa42df399bbb7355e": [
+        0.0008330289274454117,
+        0.994385838508606,
+        0.004781158175319433
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "DoubleVerify Holdings",
+    "side": "positive",
+    "event_scores": {
+      "dde63c575a8797dd6308aa11d2f404f2e84c22caa9eb6d526c200e0c7e870543": [
+        0.0003875183465424925,
+        0.9876353144645691,
+        0.011977222748100758
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "DoubleVerify Holdings",
+    "side": "negative",
+    "event_scores": {
+      "5eaa481085b17d0b1db967bd41b36a0b25f26811c1c674c426f5c66d48659768": [
+        0.0006697669741697609,
+        0.992741048336029,
+        0.006589306518435478
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Citius Pharmaceuticals",
+    "side": "positive",
+    "event_scores": {
+      "5990ead464a390eda91ae35a5d5fb2df6bea3c217990e0c9d24646a275b09a98": [
+        0.00386838149279356,
+        0.8487125635147095,
+        0.1474190205335617
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Citius Pharmaceuticals",
+    "side": "negative",
+    "event_scores": {
+      "7c21d7ad55b119939205b480e8b712a9456250643327cc0d96f4fe14b41e5f8f": [
+        0.004167200997471809,
+        0.9769962430000305,
+        0.01883661188185215
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Fortune Brands Innovations",
+    "side": "positive",
+    "event_scores": {
+      "73c282f54f11af67955bc2ae07814df1e66b3c59bbcc12a04406073783734e34": [
+        0.00030838471138849854,
+        0.9922381043434143,
+        0.007453537080436945
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Fortune Brands Innovations",
+    "side": "negative",
+    "event_scores": {
+      "c06b79e3a21b1cd0e8514b2818406567bb51a66b08b58c7d18b74c49da5a7b19": [
+        0.0006147021194919944,
+        0.9950960278511047,
+        0.004289276897907257
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "FirstSun Capital Bancorp",
+    "side": "positive",
+    "event_scores": {
+      "5607c6eb9eb7479dcd3e8eaf7e51dd745300c5f709a79186b134d6f9fe9b3c77": [
+        0.001366645097732544,
+        0.9365109801292419,
+        0.0621223971247673
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "FirstSun Capital Bancorp",
+    "side": "negative",
+    "event_scores": {
+      "d29ebd3de4eadb3aec34f5b83fb88e47d7cb9e37bbcf20fc50569ec7913c7c84": [
+        0.0019032162381336093,
+        0.9770312905311584,
+        0.02106548845767975
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Stem Holdings",
+    "side": "positive",
+    "event_scores": {
+      "7944e576e2a28b83ea14cd4d440b9d17bf8d8867541662d5840355b6adf0e1d7": [
+        0.0004327149654272944,
+        0.9634803533554077,
+        0.0360870435833931
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Stem Holdings",
+    "side": "negative",
+    "event_scores": {
+      "d2a47910f0eb2165397b0f9c87a86eb1c5af995eefdcadbe384073c8ce2638c1": [
+        0.0007017048774287105,
+        0.9849750399589539,
+        0.01432326715439558
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "ESAB",
+    "side": "positive",
+    "event_scores": {
+      "c7dab18fe081da9d222dcf62228f1230a98e9469ac08cb19c4e68013d1f99e17": [
+        0.00023291067918762565,
+        0.9695487022399902,
+        0.030218463391065598
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "ESAB",
+    "side": "negative",
+    "event_scores": {
+      "2da6d09a4d4001d9888b0baab3cd0001becf46f81399669fe8eb3b13e56c8396": [
+        0.0025627457071095705,
+        0.9851272702217102,
+        0.012310044839978218
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Peoples Bancorp",
+    "side": "positive",
+    "event_scores": {
+      "21f5c4d8bbe9a693bfa0e331929da9e2a08b6d8b8950a1b7c12034f609a72971": [
+        0.0011188519420102239,
+        0.8020334839820862,
+        0.19684764742851257
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Peoples Bancorp",
+    "side": "negative",
+    "event_scores": {
+      "4af1cd1322af0e0d9deee8435c443df9f82fa1bb9120e550167204b16f0870bf": [
+        0.0012312113540247083,
+        0.9782556891441345,
+        0.020513108000159264
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "GSI Technology",
+    "side": "positive",
+    "event_scores": {
+      "d9b478cf9ab18b3b5b8c335a78110cba849c1a8bed08e3575ca34a1ef097b14c": [
+        0.0005759475170634687,
+        0.9901756644248962,
+        0.009248350746929646
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "GSI Technology",
+    "side": "negative",
+    "event_scores": {
+      "94374d63961863f6d010570976d47c3fb9a020dbe3eb344e2bb94c2262aa5e7a": [
+        0.002066904678940773,
+        0.9922732710838318,
+        0.005659863352775574
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Enbridge",
+    "side": "positive",
+    "event_scores": {
+      "d261132f21ba94194ae79bdf9ffe0a33b8e4e4ec478c79129636147edb6fd9b6": [
+        0.0010580201633274555,
+        0.9658598899841309,
+        0.03308210149407387
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Enbridge",
+    "side": "negative",
+    "event_scores": {
+      "7a8a73ece9db75eb391d7a5b678a6899e203b429a417112f6f71fad9a78cfb86": [
+        0.0018192061688750982,
+        0.9842239618301392,
+        0.013956808485090733
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "FAT Brands",
+    "side": "positive",
+    "event_scores": {
+      "d610bcca9e1c5da989a4bb706674976b6e7936ecf94f0a4f1e1d0fd0c5a1705b": [
+        0.00019463736680336297,
+        0.9851089715957642,
+        0.014696436002850533
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "FAT Brands",
+    "side": "negative",
+    "event_scores": {
+      "ed8743e502d7e98866a7fe14bad9a4168c7dcdbae7d21a5698f11e3206066a9d": [
+        0.0002428872394375503,
+        0.9931702613830566,
+        0.006586866918951273
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Clarus",
+    "side": "positive",
+    "event_scores": {
+      "3348325f275a4db09054e6bc87098a878505f7b2bb48c823bbb6069185c46562": [
+        0.0008596203988417983,
+        0.9587143659591675,
+        0.04042593017220497
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Clarus",
+    "side": "negative",
+    "event_scores": {
+      "33d1981ee49769304e6916325ec2fffdb0be715e39f22f5d5ee499669c6cfe84": [
+        0.0016952126752585173,
+        0.9866132140159607,
+        0.011691637337207794
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "SPS Commerce",
+    "side": "positive",
+    "event_scores": {
+      "efbdefafc6b419fda69143443b26cd082946e90e6c33e977888d6916b841c01b": [
+        0.00027094242977909744,
+        0.9674636125564575,
+        0.03226545825600624
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "SPS Commerce",
+    "side": "negative",
+    "event_scores": {
+      "a0bdd2a663b6adb90d559ea6f8584eca1a5a46ff5bf2520122079a9c39e42a94": [
+        0.0006148846005089581,
+        0.9878892302513123,
+        0.011495957151055336
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  }
+]

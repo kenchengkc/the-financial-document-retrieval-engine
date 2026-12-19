@@ -1,0 +1,36 @@
+{
+  "issuers": 32,
+  "total": 448,
+  "pairs": 320,
+  "methods": [
+    {
+      "name": "Current hybrid",
+      "both_dates": 31,
+      "at_filing": 62,
+      "correct": 442,
+      "paired": 308,
+      "answered": 186,
+      "wrong": 0,
+      "partnership": 64,
+      "earlier": 31,
+      "reversals": 0,
+      "early_answers": 0
+    },
+    {
+      "name": "Seller check",
+      "both_dates": 31,
+      "at_filing": 62,
+      "correct": 442,
+      "paired": 308,
+      "answered": 186,
+      "wrong": 0,
+      "partnership": 64,
+      "earlier": 31,
+      "reversals": 0,
+      "early_answers": 0
+    }
+  ],
+  "direction_only": 0,
+  "scoped_only": 0,
+  "p_value": 1.0
+}

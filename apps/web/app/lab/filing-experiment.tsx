@@ -3,6 +3,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import comparison from "./comparison.json";
+import direction from "./direction.json";
 import grammar from "./grammar.json";
 import hybrid from "./hybrid.json";
 import report from "./report.json";
@@ -381,11 +382,54 @@ export function FilingExperiment() {
         </ComparisonTable>
         <p>
           A separate test used 12 fictional pairs. Both readers passed four pairs,
-          and both mistook “acquired from” for “acquired by.” We kept the current reader.
+          and both mistook “acquired from” for “acquired by.” We left the parser out.
         </p>
         <p>
           <a className={styles.link} href="https://github.com/kenchengkc/the-financial-document-retrieval-engine/blob/main/docs/evaluations/acquisition_grammar.md">
             Inspect the errors and rerun the grammar test <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        </p>
+      </section>
+      <section className={styles.results} aria-labelledby="acquisition-direction">
+        <h2 id="acquisition-direction">Did the filing name the buyer or the seller?</h2>
+        <p>
+          “Orbit was acquired <strong>by</strong> Summit” makes Summit the buyer.
+          “Orbit was acquired <strong>from</strong> Summit” makes it the seller.
+          The model used to accept both sentences as proof that Summit bought Orbit.
+          The reader now checks who sold the business before asking the model.
+        </p>
+        <p>
+          We wrote one pair like this for each of {direction.issuers} new buyers.
+          To pass, the reader had to confirm the purchase in the first sentence and
+          withhold an answer in the second. We also tried 24 fictional pairs with
+          more varied wording.
+        </p>
+        <table className={styles.comparisonTable} aria-labelledby="acquisition-direction">
+          <thead>
+            <tr><th scope="col">Test</th><th scope="col">Before</th><th scope="col">After</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">One-word pairs passed</th><td>0/32</td><td>32/32</td></tr>
+            <tr><th scope="row">Varied pairs passed</th><td>2/24</td><td>7/24</td></tr>
+            <tr>
+              <th scope="row">Real filings with both dates correct</th>
+              {direction.methods.map((m) => <td key={m.name}>{m.both_dates}/{direction.issuers}</td>)}
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          In the varied pairs, false confirmations fell from six to one. Both versions
+          recognized only eight of the 24 purchases. The remaining error involved a
+          company that received payment while someone else bought the business.
+        </p>
+        <p>
+          Both versions gave the same answers on all {direction.total} filing trials.
+          Neither answered before disclosure or changed yes to no when we moved the
+          closing earlier.
+        </p>
+        <p>
+          <a className={styles.link} href="https://github.com/kenchengkc/the-financial-document-retrieval-engine/blob/main/docs/evaluations/acquisition_direction.md">
+            Review the examples and rerun the seller check <ArrowUpRight size={14} aria-hidden="true" />
           </a>
         </p>
       </section>

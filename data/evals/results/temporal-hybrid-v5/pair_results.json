@@ -1,0 +1,428 @@
+[
+  {
+    "buyer": "Eldrovan Foods",
+    "side": "positive",
+    "event_scores": {
+      "30dfb7fd097ea48082f53a264512e87676fc66fbb419fb949bc7d68af5e5882b": [
+        0.00015276273188646883,
+        0.9629591703414917,
+        0.0368880033493042
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Eldrovan Foods",
+    "side": "negative",
+    "event_scores": {
+      "7d9e73eb449a736ecc90b0b376972bc3e1f26f5264e0a8c308ef2ccea6947101": [
+        0.0009462194866500795,
+        0.9916257858276367,
+        0.0074279820546507835
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Trennock Works",
+    "side": "positive",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Trennock Works",
+    "side": "negative",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Lammorel Materials",
+    "side": "positive",
+    "event_scores": {
+      "bfb7e6ff6a27eb6996c5c9ca6e670531ca4c60ed559f30585a98b4caed049daa": [
+        0.00039947836194187403,
+        0.9900409579277039,
+        0.0095595121383667
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Lammorel Materials",
+    "side": "negative",
+    "event_scores": {
+      "15fd8ed3ae8e704ad2bb441675d62dbcd5555656f74d1fc0865bcc1f65da05d7": [
+        0.0007285064784809947,
+        0.9916663765907288,
+        0.0076050409115850925
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Feradale Foods",
+    "side": "positive",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Feradale Foods",
+    "side": "negative",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Tallumbrie Group",
+    "side": "positive",
+    "event_scores": {
+      "485937703023b962b15ed411dc78e68d22f81df75e81f8c170cd7452d24864a8": [
+        0.00038800828042440116,
+        0.9948033690452576,
+        0.004808543249964714
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Tallumbrie Group",
+    "side": "negative",
+    "event_scores": {
+      "c480f0845f66b8bd540b7367bd5c623921dd03dbb8a096dec067503a2ef3b8ca": [
+        0.000304035929730162,
+        0.996446430683136,
+        0.0032494659535586834
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Rellmark Electric",
+    "side": "positive",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Rellmark Electric",
+    "side": "negative",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Ashkelver Freight",
+    "side": "positive",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Ashkelver Freight",
+    "side": "negative",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Bremstow Castings",
+    "side": "positive",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Bremstow Castings",
+    "side": "negative",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Lindvoss Fiber",
+    "side": "positive",
+    "event_scores": {
+      "5a666fa5052d47d64d2611eefaaefb7be176c24f60c956078635e34b3621a083": [
+        0.00020585152378771454,
+        0.9963381290435791,
+        0.0034560991916805506
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Lindvoss Fiber",
+    "side": "negative",
+    "event_scores": {
+      "417af75230da7a7d4d08080afa4c41d69d5596dc3bfa0b7002ccc8c231ea0fd7": [
+        0.00035288219805806875,
+        0.9962009787559509,
+        0.0034462143667042255
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Erveldon Systems",
+    "side": "positive",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Erveldon Systems",
+    "side": "negative",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Nemorrow Group",
+    "side": "positive",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Nemorrow Group",
+    "side": "negative",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Belmorren Rail",
+    "side": "positive",
+    "event_scores": {
+      "8238a4338776397e2dc590bee1eadf2028701c6021c4b82ba9931e0ed59f79fd": [
+        0.00027474164380691946,
+        0.9967998266220093,
+        0.002925461856648326
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Belmorren Rail",
+    "side": "negative",
+    "event_scores": {
+      "ffffc16c7fe23eba2f52d99ea459e1e3298bd6cca9ad30ba6302a3160fc8d370": [
+        0.002938084537163377,
+        0.9931586384773254,
+        0.00390331051312387
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Ambrithen Water",
+    "side": "positive",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Ambrithen Water",
+    "side": "negative",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Pelroth Electric",
+    "side": "positive",
+    "event_scores": {
+      "e76fa2e01f80e8d8c7d52e2abf2721b66bfde949918422bb62ee2f9deb2d685e": [
+        0.0016325896140187979,
+        0.994207501411438,
+        0.004159857053309679
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Pelroth Electric",
+    "side": "negative",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Cordrith Chemicals",
+    "side": "positive",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Cordrith Chemicals",
+    "side": "negative",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Velsenn Engineering",
+    "side": "positive",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Velsenn Engineering",
+    "side": "negative",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Torvessa Foundry",
+    "side": "positive",
+    "event_scores": {
+      "817ec845ffd62387f2182632e01284f9a54c8317729e2cb999710aa6ff24ced4": [
+        0.00028817003476433456,
+        0.9487157464027405,
+        0.050996098667383194
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Torvessa Foundry",
+    "side": "negative",
+    "event_scores": {
+      "7548d57821cd39c8df95caecf2af2eb12edb32962366e90c1f0081240cf1c856": [
+        0.016722049564123154,
+        0.9505355954170227,
+        0.032742373645305634
+      ]
+    },
+    "scoped": "yes",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Porthallan Power",
+    "side": "positive",
+    "event_scores": {
+      "2d314347eed172dc8301c1b1dbc640176e1e08350bd2c6d066ce6a7d77e2dc97": [
+        0.000735360779799521,
+        0.9125301837921143,
+        0.08673448115587234
+      ]
+    },
+    "scoped": "yes",
+    "direction": "yes"
+  },
+  {
+    "buyer": "Porthallan Power",
+    "side": "negative",
+    "event_scores": {
+      "70f9908af6762f74ef763b46ac5afc298ca71717ab65e4af139f3963cdac94e9": [
+        0.9693292379379272,
+        0.012084199115633965,
+        0.018586579710245132
+      ]
+    },
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Drevonnell Transit",
+    "side": "positive",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Drevonnell Transit",
+    "side": "negative",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Eckravel Instruments",
+    "side": "positive",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Eckravel Instruments",
+    "side": "negative",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Kelmure Components",
+    "side": "positive",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Kelmure Components",
+    "side": "negative",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Horvannic Paper",
+    "side": "positive",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Horvannic Paper",
+    "side": "negative",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Turroden Works",
+    "side": "positive",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Turroden Works",
+    "side": "negative",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Praevett Group",
+    "side": "positive",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  },
+  {
+    "buyer": "Praevett Group",
+    "side": "negative",
+    "event_scores": {},
+    "scoped": "unknown",
+    "direction": "unknown"
+  }
+]

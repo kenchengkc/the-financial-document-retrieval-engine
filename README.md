@@ -132,6 +132,13 @@ dates right for 30. The grammar version got 28. Neither reversed a correct answe
 when the closing moved earlier. We kept the existing reader.
 [See the two extra misses and rerun the test](docs/evaluations/acquisition_grammar.md)
 
+[Did the filing name the buyer or the seller?](https://thefdre.com/lab#acquisition-direction)
+Changing “acquired by” to “acquired from” fooled the model on all 32 new company
+names. A short check for the seller caught all 32 errors in those test sentences.
+On 24 fictional examples with more varied wording, false confirmations fell
+from six to one. Both readers gave identical answers on the 448 filing trials.
+[Inspect the examples and rerun the comparison](docs/evaluations/acquisition_direction.md)
+
 In the [filing evidence lab](https://thefdre.com/lab), ask whether Microsoft had acquired
 Activision Blizzard by October 13, 2023. Move the cutoff back one second to hide the
 quarterly report, or replace the closing notice with a plan. You can see what changed the

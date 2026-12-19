@@ -152,6 +152,14 @@ def test_exact_test_counts_companies_once(tmp_path: Path) -> None:
     assert result["p_value"] == 2 / 64
 
 
+def check_manifest(directory: Path) -> None:
+    manifest = json.loads((directory / "manifest.json").read_text())
+    assert (manifest["model"], manifest["model_revision"]) == (MODEL, REVISION)
+    assert manifest["probability_order"] == list(LABELS)
+    for name, digest in manifest["sha256"].items():
+        assert hashlib.sha256((directory / name).read_bytes()).hexdigest() == digest
+
+
 @pytest.mark.parametrize(
     ("version", "record_type", "summary", "direct_yes", "direct_reversals"),
     [
@@ -169,11 +177,7 @@ def test_frozen_run_replays_without_model_packages(
     direct_reversals: int,
 ) -> None:
     directory = DATA / "results" / version
-    manifest = json.loads((directory / "manifest.json").read_text())
-    assert (manifest["model"], manifest["model_revision"]) == (MODEL, REVISION)
-    assert manifest["probability_order"] == list(LABELS)
-    for name, digest in manifest["sha256"].items():
-        assert hashlib.sha256((directory / name).read_bytes()).hexdigest() == digest
+    check_manifest(directory)
 
     saved = [
         record_type.model_validate_json(line)
@@ -498,11 +502,7 @@ def test_grammar_benchmark_shares_masked_inputs_and_scores_between_readers(tmp_p
 
 def test_frozen_grammar_comparison_replays_without_model_or_parser_packages() -> None:
     directory = DATA / "results/temporal-hybrid-v4"
-    manifest = json.loads((directory / "manifest.json").read_text())
-    assert (manifest["model"], manifest["model_revision"]) == (MODEL, REVISION)
-    assert manifest["probability_order"] == list(LABELS)
-    for name, digest in manifest["sha256"].items():
-        assert hashlib.sha256((directory / name).read_bytes()).hexdigest() == digest
+    check_manifest(directory)
 
     saved = [
         GrammarPrediction.model_validate_json(line)
@@ -578,3 +578,63 @@ def test_seller_check_shares_the_positive_model_score_and_preserves_the_baseline
         "Summit: Effective that date, Orbit was acquired by Summit.",
         "Summit: Effective that date, Orbit was acquired from Summit.",
     ]
+
+
+def test_frozen_seller_check_keeps_every_filing_answer_and_corrects_direction() -> None:
+    directory = DATA / "results/temporal-hybrid-v5"
+    check_manifest(directory)
+
+    saved = [
+        DirectionPrediction.model_validate_json(line)
+        for line in (directory / "first_run.jsonl").read_text().splitlines()
+    ]
+    scores = {k: v for row in saved for k, v in row.event_scores.items()}
+
+    def replay(premise: str, claim: str) -> Probabilities:
+        return scores[input_digest(premise, claim)]
+
+    rows = compare_paired(directory, replay)
+    assert rows == saved
+    assert summarize(rows) == json.loads(Path("apps/web/app/lab/direction.json").read_text())
+    assert len(rows) == 448
+    for row in saved:
+        assert (row.direction, row.direction_date, row.direction_citation) == (
+            row.scoped,
+            row.scoped_date,
+            row.scoped_citation,
+        )
+        if row.direction == "unknown":
+            assert row.direction_date is None and row.direction_citation is None
+        else:
+            assert row.direction == row.expected and row.direction_date is not None
+            assert (row.direction == "yes") == (row.direction_date <= row.by)
+            assert row.direction_citation == (
+                row.accessions[-1] if row.variant == "original" else None
+            )
+
+    for filename, count, positives, errors, passed in [
+        ("control_results.json", 32, 32, (32, 0), (0, 32)),
+        ("pair_results.json", 24, 8, (6, 1), (2, 7)),
+    ]:
+        frozen = json.loads((directory / filename).read_text())
+        scores = {k: tuple(v) for r in frozen for k, v in r["event_scores"].items()}
+        results = (
+            direction_controls(directory, replay)
+            if filename == "control_results.json"
+            else contrast_predictions(directory / "pairs.json", replay, direction=True)
+        )
+        assert json.loads(json.dumps(results)) == frozen
+        good, bad = results[::2], results[1::2]
+        assert len(good) == len(bad) == count
+        assert all(r["direction"] == r["scoped"] for r in good)
+        assert sum(r["direction"] == "yes" for r in good) == positives
+        assert all(r["direction"] == "unknown" or r["direction"] == r["scoped"] for r in bad)
+        for method, wrong, correct in zip(("scoped", "direction"), errors, passed, strict=True):
+            assert sum(r[method] == "yes" for r in bad) == wrong
+            assert (
+                sum(
+                    a[method] == "yes" and b[method] == "unknown"
+                    for a, b in zip(good, bad, strict=True)
+                )
+                == correct
+            )

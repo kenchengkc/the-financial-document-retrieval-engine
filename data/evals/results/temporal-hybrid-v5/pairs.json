@@ -1,0 +1,170 @@
+[
+  {
+    "category": "passive",
+    "buyer": "Eldrovan Foods",
+    "target": "Kaswick Mills",
+    "positive": "On October 13, 2023, Kaswick Mills was acquired by Eldrovan Foods.",
+    "negative": "On October 13, 2023, Kaswick Mills was acquired from Eldrovan Foods."
+  },
+  {
+    "category": "passive",
+    "buyer": "Trennock Works",
+    "target": "Viremont Motors",
+    "positive": "Viremont Motors was sold to Trennock Works effective October 13, 2023.",
+    "negative": "Viremont Motors was sold by Trennock Works effective October 13, 2023."
+  },
+  {
+    "category": "passive",
+    "buyer": "Lammorel Materials",
+    "target": "Orvetch Glass",
+    "positive": "All outstanding shares of Orvetch Glass were bought by Lammorel Materials on October 13, 2023.",
+    "negative": "All outstanding shares of Orvetch Glass were bought from Lammorel Materials on October 13, 2023."
+  },
+  {
+    "category": "passive",
+    "buyer": "Feradale Foods",
+    "target": "Myrkett Oats",
+    "positive": "Ownership of Myrkett Oats passed to Feradale Foods when the company was sold on October 13, 2023.",
+    "negative": "Ownership of Myrkett Oats passed from Feradale Foods when the company was sold on October 13, 2023."
+  },
+  {
+    "category": "passive",
+    "buyer": "Tallumbrie Group",
+    "target": "Paddreth Tools",
+    "positive": "The acquisition of Paddreth Tools by Tallumbrie Group was completed on October 13, 2023.",
+    "negative": "The acquisition of Paddreth Tools from Tallumbrie Group was completed on October 13, 2023."
+  },
+  {
+    "category": "passive",
+    "buyer": "Rellmark Electric",
+    "target": "Norswade Fuses",
+    "positive": "Effective October 13, 2023, Norswade Fuses was purchased for cash by Rellmark Electric.",
+    "negative": "Effective October 13, 2023, Norswade Fuses was purchased for cash from Rellmark Electric."
+  },
+  {
+    "category": "passive",
+    "buyer": "Ashkelver Freight",
+    "target": "Istrenn Cargo",
+    "positive": "At closing on October 13, 2023, all shares in Istrenn Cargo were conveyed to purchaser Ashkelver Freight.",
+    "negative": "At closing on October 13, 2023, all shares in Istrenn Cargo were conveyed by seller Ashkelver Freight."
+  },
+  {
+    "category": "passive",
+    "buyer": "Bremstow Castings",
+    "target": "Nolwick Taps",
+    "positive": "Bremstow Castings was recorded as purchaser in the completed October 13, 2023 sale of Nolwick Taps.",
+    "negative": "Bremstow Castings was recorded as seller in the completed October 13, 2023 sale of Nolwick Taps."
+  },
+  {
+    "category": "active",
+    "buyer": "Lindvoss Fiber",
+    "target": "Cadrill Looms",
+    "positive": "Lindvoss Fiber bought Cadrill Looms from Tharnbeck Textiles on October 13, 2023.",
+    "negative": "Tharnbeck Textiles bought Cadrill Looms from Lindvoss Fiber on October 13, 2023."
+  },
+  {
+    "category": "active",
+    "buyer": "Erveldon Systems",
+    "target": "Salmere Gauges",
+    "positive": "On October 13, 2023, Dravelle Industries sold Salmere Gauges to Erveldon Systems for cash.",
+    "negative": "On October 13, 2023, Erveldon Systems sold Salmere Gauges to Dravelle Industries for cash."
+  },
+  {
+    "category": "active",
+    "buyer": "Nemorrow Group",
+    "target": "Tacvyn Copper",
+    "positive": "At the October 13, 2023 closing, Nemorrow Group purchased Kelfrann Mining’s wholly owned subsidiary Tacvyn Copper.",
+    "negative": "At the October 13, 2023 closing, Kelfrann Mining purchased Nemorrow Group’s wholly owned subsidiary Tacvyn Copper."
+  },
+  {
+    "category": "active",
+    "buyer": "Belmorren Rail",
+    "target": "Tarnoss Axles",
+    "positive": "Carvellan Forge received payment in full when Belmorren Rail bought Tarnoss Axles on October 13, 2023.",
+    "negative": "Belmorren Rail received payment in full when Carvellan Forge bought Tarnoss Axles on October 13, 2023."
+  },
+  {
+    "category": "active",
+    "buyer": "Ambrithen Water",
+    "target": "Jorrell Filtration",
+    "positive": "Ambrithen Water completed its purchase of Jorrell Filtration from Dulveran Works effective October 13, 2023.",
+    "negative": "Dulveran Works completed its purchase of Jorrell Filtration from Ambrithen Water effective October 13, 2023."
+  },
+  {
+    "category": "active",
+    "buyer": "Pelroth Electric",
+    "target": "Thalverne Cables",
+    "positive": "For cash and a promissory note, Pelroth Electric acquired Thalverne Cables from Estwellan Group on October 13, 2023.",
+    "negative": "For cash and a promissory note, Pelroth Electric sold Thalverne Cables to Estwellan Group on October 13, 2023."
+  },
+  {
+    "category": "active",
+    "buyer": "Cordrith Chemicals",
+    "target": "Fenweld Resins",
+    "positive": "Cordrith Chemicals took ownership of Fenweld Resins on October 13, 2023, buying the company outright from Varmorel Holdings.",
+    "negative": "Varmorel Holdings took ownership of Fenweld Resins on October 13, 2023, buying the company outright from Cordrith Chemicals."
+  },
+  {
+    "category": "active",
+    "buyer": "Velsenn Engineering",
+    "target": "Kessanridge Fans",
+    "positive": "On October 13, 2023, former owner Trenlatt Air delivered all Kessanridge Fans shares to purchaser Velsenn Engineering against payment.",
+    "negative": "On October 13, 2023, former owner Velsenn Engineering delivered all Kessanridge Fans shares to purchaser Trenlatt Air against payment."
+  },
+  {
+    "category": "mixed",
+    "buyer": "Torvessa Foundry",
+    "target": "Keldraven Alloys",
+    "positive": "Keldraven Alloys was acquired from Werriton Group by Torvessa Foundry on October 13, 2023.",
+    "negative": "Keldraven Alloys was acquired from Torvessa Foundry by Werriton Group on October 13, 2023."
+  },
+  {
+    "category": "mixed",
+    "buyer": "Porthallan Power",
+    "target": "Orrenthel Drives",
+    "positive": "On October 13, 2023, Orrenthel Drives was acquired by Porthallan Power from its former parent, Elmbraden Supply.",
+    "negative": "On October 13, 2023, Orrenthel Drives was acquired by Elmbraden Supply from its former parent, Porthallan Power."
+  },
+  {
+    "category": "mixed",
+    "buyer": "Drevonnell Transit",
+    "target": "Sarkeith Coaches",
+    "positive": "Cash paid by Drevonnell Transit on October 13, 2023 completed its purchase of Sarkeith Coaches from Ulverran Transport.",
+    "negative": "Cash paid by Ulverran Transport on October 13, 2023 completed its purchase of Sarkeith Coaches from Drevonnell Transit."
+  },
+  {
+    "category": "mixed",
+    "buyer": "Eckravel Instruments",
+    "target": "Pevrinn Optics",
+    "positive": "The sale of Pevrinn Optics by Harrivolt Group closed on October 13, 2023, with Eckravel Instruments as the purchaser.",
+    "negative": "The sale of Pevrinn Optics by Eckravel Instruments closed on October 13, 2023, with Harrivolt Group as the purchaser."
+  },
+  {
+    "category": "mixed",
+    "buyer": "Kelmure Components",
+    "target": "Ferrisdane Switches",
+    "positive": "All Ferrisdane Switches stock changed hands on October 13, 2023, moving from Adravell Capital to Kelmure Components in a cash sale.",
+    "negative": "All Ferrisdane Switches stock changed hands on October 13, 2023, moving from Kelmure Components to Adravell Capital in a cash sale."
+  },
+  {
+    "category": "mixed",
+    "buyer": "Horvannic Paper",
+    "target": "Lettwill Cartons",
+    "positive": "In the October 13, 2023 sale of Lettwill Cartons, purchaser Horvannic Paper paid former owner Cressovan Materials in full.",
+    "negative": "In the October 13, 2023 sale of Lettwill Cartons, purchaser Cressovan Materials paid former owner Horvannic Paper in full."
+  },
+  {
+    "category": "mixed",
+    "buyer": "Turroden Works",
+    "target": "Neldavon Pumps",
+    "positive": "The consideration received by Lenverran Machinery from Turroden Works on October 13, 2023 settled the sale of Neldavon Pumps to Turroden Works.",
+    "negative": "The consideration received by Turroden Works from Lenverran Machinery on October 13, 2023 settled the sale of Neldavon Pumps to Lenverran Machinery."
+  },
+  {
+    "category": "mixed",
+    "buyer": "Praevett Group",
+    "target": "Corristen Controls",
+    "positive": "The deal closed on October 13, 2023. Praevett Group acquired Corristen Controls, and Belladorn Holdings disposed of its subsidiary.",
+    "negative": "The deal closed on October 13, 2023. Belladorn Holdings acquired Corristen Controls, and Praevett Group disposed of its subsidiary."
+  }
+]
