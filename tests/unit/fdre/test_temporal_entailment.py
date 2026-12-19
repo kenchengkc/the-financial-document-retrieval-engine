@@ -333,3 +333,78 @@ def test_scoped_reader_never_confirms_a_deal_on_its_own() -> None:
     assert result.verdict == "unknown" and result.citation is None
     with pytest.raises(ValueError, match="classifier"):
         verify_acquisition("Orbit", CLOSED, FILED, [passage], scoped_buyer="Summit")
+
+
+@pytest.mark.parametrize(
+    "clause",
+    [
+        "Orbit was acquired from Summit.",
+        "Delta acquired Orbit from Summit for $2 million.",
+        "Orbit was acquired by Delta from Summit.",
+        "Orbit was acquired from Summit by Delta.",
+        "Delta acquired from Summit all the shares of Orbit.",
+        "Delta completed its acquisition of Orbit from Summit.",
+        "Orbit was bought from us.",
+        "Orbit was acquired from the Company.",
+        "Delta acquired Orbit FROM SUMMIT, Inc.",
+        "Orbit was acquired directly from Summit.",
+        "Orbit was acquired from Summit LLC for cash.",
+        "Delta acquired Orbit, Inc. from Summit.",
+        "Orbit was acquired from Summit pursuant to a stock purchase agreement.",
+        "Delta acquired all shares of Orbit from Summit.",
+    ],
+)
+def test_seller_cannot_establish_a_purchase_even_if_the_model_would_agree(clause: str) -> None:
+    passage = Passage(f"Effective October 13, 2023, {clause}", FILED, "filing")
+    for by in (BEFORE, CLOSED):
+        result = verify_acquisition(
+            "Orbit",
+            by,
+            FILED,
+            [passage],
+            scoped_buyer="Summit",
+            confirm_completion=lambda _: pytest.fail("seller reached the model"),
+        )
+        assert (result.verdict, result.citation, result.event_date) == ("unknown", None, None)
+
+
+@pytest.mark.parametrize(
+    "clause",
+    [
+        "we acquired Orbit from Delta.",
+        "Summit acquired Orbit from Summit Energy.",
+        "Orbit was acquired by Summit from Delta.",
+        "Orbit was acquired from Delta by Summit.",
+        "we acquired from Delta all the shares of Orbit.",
+        "we acquired Orbit with financing from Summit.",
+        "we acquired Orbit from US Holdings.",
+        "we acquired Orbit from Summit and Partners.",
+        "we acquired Orbit from Summit Orbit Holdings.",
+        "we acquired Orbit and received funding for Orbit from Summit.",
+    ],
+)
+def test_other_sellers_and_unrelated_sources_do_not_block_a_purchase(clause: str) -> None:
+    assert scoped(f"On October 13, 2023, {clause}") == "yes"
+
+
+def test_acquired_by_and_from_preserve_the_filing_and_closing_boundaries() -> None:
+    def report(role: str) -> Passage:
+        text = f"Effective October 13, 2023, Prasswick Valves was acquired {role} Cemlorn Group."
+        return Passage(text, FILED, role)
+
+    for cutoff, deadline, expected in [
+        (FILED - timedelta(seconds=1), CLOSED, "unknown"),
+        (FILED, BEFORE, "no"),
+        (FILED, CLOSED, "yes"),
+    ]:
+        result = verify_acquisition(
+            "Prasswick Valves",
+            deadline,
+            cutoff,
+            [report("from"), report("by")],
+            scoped_buyer="Cemlorn Group",
+            confirm_completion=lambda _: True,
+        )
+        assert result.verdict == expected
+        assert result.citation == (None if expected == "unknown" else "by")
+        assert result.event_date == (None if expected == "unknown" else CLOSED)

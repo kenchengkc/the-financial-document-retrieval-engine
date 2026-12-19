@@ -182,6 +182,23 @@ def _scoped_closing(masked: str, target: str, buyer: str) -> bool:
     return False
 
 
+def _buyer_is_seller(masked: str, target: str, buyer: str) -> bool:
+    """Tie 'from' to the purchase, not to a phrase such as 'financing from'."""
+    if " from " not in masked.casefold():
+        return False
+    suffix = r"(?:,? (?:Inc|Corp|LLC|Ltd|Limited|Corporation|Incorporated)\.?)?"
+    shares = r"(?:(?:all |the |remaining |outstanding )*(?:shares|stock|interests) (?:of|in) )?"
+    asset = rf"{shares}{re.escape(target)}{suffix}"
+    verb = rf"(?:acquired|bought|purchased)(?: {asset})?"
+    transfer = rf"\b(?:{verb}|(?:acquisition|purchase) of {asset})"
+    party = r"(?-i:[A-Z0-9][\w&'\u2019.,-]*|&|of|the|and)"
+    agent = rf"(?: by (?:us|the company|{party}(?: {party})*))?"
+    seller = rf"(?:{re.escape(buyer)}{suffix}|the company|us)"
+    # A longer name (Summit Energy) need not refer to the issuer (Summit).
+    end = r"(?=$|[.,;:()]| (?:by|for|on|in|at|as|under|pursuant to|all|the|was|closed)\b)"
+    return bool(re.search(rf"{transfer}{agent},? (?:directly )?from {seller}{end}", masked, re.I))
+
+
 def _extract(
     source: Passage,
     target: str,
@@ -190,6 +207,7 @@ def _extract(
     expanded: bool,
     scoped_buyer: str | None,
     parse: Parser | None,
+    check_seller: bool,
 ) -> tuple[date, str] | None:
     text = " ".join(source.text.casefold().split())
     dates = list(_DATE.finditer(text))
@@ -207,6 +225,8 @@ def _extract(
         return event, "date only"
     if confirm_completion is not None:
         masked = _DATE.sub("that date", " ".join(source.text.split()))
+        if scoped_buyer and check_seller and _buyer_is_seller(masked, target, scoped_buyer):
+            return None
         if scoped_buyer and parse is not None:
             # Approximate prices do not qualify the closing date.
             scope = re.sub(r"\b(?:around|approximately) (?=[$£€]\s*\d)", "", masked, flags=re.I)
@@ -269,6 +289,7 @@ def verify_acquisition(
     expanded: bool = False,
     scoped_buyer: str | None = None,
     parse: Parser | None = None,
+    check_seller: bool = True,
 ) -> Decision:
     """Compare an inclusive event date with evidence available at an inclusive instant."""
     if cutoff.utcoffset() is None:
@@ -297,7 +318,14 @@ def verify_acquisition(
     matches = []
     for source in available:
         if found := _extract(
-            source, target, date_only, confirm_completion, expanded, scoped_buyer, parse
+            source,
+            target,
+            date_only,
+            confirm_completion,
+            expanded,
+            scoped_buyer,
+            parse,
+            check_seller,
         ):
             matches.append((*found, source.accession))
     if not matches:

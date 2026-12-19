@@ -8,6 +8,7 @@ from fdre.evals.local_nli import (
     LABELS,
     MODEL,
     REVISION,
+    DirectionPrediction,
     GrammarPrediction,
     HybridPrediction,
     Prediction,
@@ -16,8 +17,9 @@ from fdre.evals.local_nli import (
     ScopedPrediction,
     _event_check,
     compare,
-    compare_grammar,
+    compare_paired,
     contrast_predictions,
+    direction_controls,
     input_digest,
     summarize,
 )
@@ -443,7 +445,7 @@ def test_grammar_study_excludes_all_previous_buyers_before_parsing(tmp_path: Pat
     previous = DATA / "results/temporal-hybrid-v3/temporal_acquisitions.json"
     (tmp_path / previous.name).write_bytes(previous.read_bytes())
     with pytest.raises(ValueError, match="overlap"):
-        compare_grammar(
+        compare_paired(
             tmp_path,
             lambda *_: pytest.fail("scored an earlier buyer"),
             lambda _: pytest.fail("parsed an earlier buyer"),
@@ -476,12 +478,15 @@ def test_grammar_benchmark_shares_masked_inputs_and_scores_between_readers(tmp_p
         calls.append(premise)
         return (0.05, 0.9, 0.05)
 
-    rows = compare_grammar(tmp_path, predict, parse)
+    rows = compare_paired(tmp_path, predict, parse)
     assert len(parses) == 4  # Original, plan, paraphrase and partnership.
     assert calls == [
         "Summit: On that date Summit purchased Orbit.",
         "Summit: The acquisition of Orbit by Summit closed on that date.",
     ]
+    assert isinstance(rows[0], GrammarPrediction)
+    assert isinstance(rows[1], GrammarPrediction)
+    assert isinstance(rows[5], GrammarPrediction)
     assert not rows[0].trees and not rows[0].event_scores
     assert rows[1].trees == rows[5].trees
     assert rows[1].scoped == "unknown" and rows[1].grammar == "no"
@@ -509,10 +514,11 @@ def test_frozen_grammar_comparison_replays_without_model_or_parser_packages() ->
     def replay(premise: str, claim: str) -> Probabilities:
         return scores[input_digest(premise, claim)]
 
-    rows = compare_grammar(directory, replay, trees.__getitem__)
+    rows = compare_paired(directory, replay, trees.__getitem__)
     assert rows == saved
     assert summarize(rows) == json.loads(Path("apps/web/app/lab/grammar.json").read_text())
     for row in rows:
+        assert isinstance(row, GrammarPrediction)
         for verdict, event_date, citation in [
             (row.scoped, row.scoped_date, row.scoped_citation),
             (row.grammar, row.grammar_date, row.grammar_citation),
@@ -539,3 +545,36 @@ def test_frozen_grammar_comparison_replays_without_model_or_parser_packages() ->
             )
             == 4
         )
+
+
+def test_direction_study_rejects_previous_grammar_buyers(tmp_path: Path) -> None:
+    write_cases(tmp_path)
+    previous = DATA / "results/temporal-hybrid-v4/temporal_acquisitions.json"
+    (tmp_path / previous.name).write_bytes(previous.read_bytes())
+    with pytest.raises(ValueError, match="overlap"):
+        compare_paired(tmp_path, lambda *_: pytest.fail("scored an earlier buyer"))
+
+
+def test_seller_check_shares_the_positive_model_score_and_preserves_the_baseline(
+    tmp_path: Path,
+) -> None:
+    write_cases(tmp_path)
+    inputs = []
+
+    def predict(premise: str, claim: str) -> Probabilities:
+        inputs.append(premise)
+        return (0.01, 0.98, 0.01)
+
+    rows = compare_paired(tmp_path, predict)
+    for row in rows:
+        assert isinstance(row, DirectionPrediction)
+        assert row.direction == row.scoped == row.expected
+    assert len(inputs) == 2
+    assert summarize(rows)["direction_only"] == 0
+    inputs.clear()
+    pairs = direction_controls(tmp_path, predict)
+    assert [(r["scoped"], r["direction"]) for r in pairs] == [("yes", "yes"), ("yes", "unknown")]
+    assert inputs == [
+        "Summit: Effective that date, Orbit was acquired by Summit.",
+        "Summit: Effective that date, Orbit was acquired from Summit.",
+    ]

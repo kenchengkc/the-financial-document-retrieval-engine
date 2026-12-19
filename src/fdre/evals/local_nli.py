@@ -68,7 +68,7 @@ class ScopedPrediction(RevisedPrediction):
     scoped_date: date | None
 
 
-class GrammarPrediction(BaseModel):
+class PairedPrediction(BaseModel):
     """Head-to-head run. No direct-model or superseded hybrid calls."""
 
     deal_id: str
@@ -80,6 +80,16 @@ class GrammarPrediction(BaseModel):
     scoped: Verdict
     scoped_citation: str | None
     scoped_date: date | None
+
+
+class DirectionPrediction(PairedPrediction):
+    direction: Verdict
+    direction_citation: str | None
+    direction_date: date | None
+    event_scores: dict[str, Probabilities]
+
+
+class GrammarPrediction(PairedPrediction):
     grammar: Verdict
     grammar_citation: str | None
     grammar_date: date | None
@@ -143,12 +153,37 @@ def _record_parser(parse: Parser, trees: dict[str, Tree]) -> Parser:
 
 
 def contrast_predictions(
-    path: Path, predict: Predictor, *, parse: Parser | None = None
+    path: Path, predict: Predictor, *, parse: Parser | None = None, direction: bool = False
 ) -> list[dict[str, Any]]:
     """Score both sides of independent fictional pairs, separate from the SEC sample."""
+    if parse is not None and direction:
+        raise ValueError("Select one comparison")
+    return _score_pairs(json.loads(path.read_text()), predict, parse=parse, direction=direction)
+
+
+def direction_controls(directory: Path, predict: Predictor) -> list[dict[str, Any]]:
+    """Change just one word for each real pair of names. Both sentences are synthetic."""
+    deals, _ = load_excerpts(directory)
+    pairs = []
+    for deal in deals:
+        prefix = f"Effective October 13, 2023, {deal.target} was acquired"
+        pairs.append(
+            {
+                "buyer": deal.issuer,
+                "target": deal.target,
+                "positive": f"{prefix} by {deal.issuer}.",
+                "negative": f"{prefix} from {deal.issuer}.",
+            }
+        )
+    return _score_pairs(pairs, predict, parse=None, direction=True)
+
+
+def _score_pairs(
+    pairs: list[dict[str, str]], predict: Predictor, *, parse: Parser | None, direction: bool
+) -> list[dict[str, Any]]:
     results = []
     cutoff = datetime(2023, 10, 24, tzinfo=UTC)
-    for pair in json.loads(path.read_text()):
+    for pair in pairs:
         buyer, target = pair["buyer"], pair["target"]
         for side in ("positive", "negative"):
             source = Passage(pair[side], cutoff, None)
@@ -156,7 +191,9 @@ def contrast_predictions(
             confirm = _event_check(buyer, target, lru_cache(maxsize=1)(predict), scores)
             row: dict[str, Any] = {"buyer": buyer, "side": side, "event_scores": scores}
             methods: dict[str, Parser | None] = {"revised": None, "scoped": None}
-            if parse is not None:
+            if direction:
+                methods = {"scoped": None, "direction": None}
+            elif parse is not None:
                 row["trees"] = {}
                 methods = {"scoped": None, "grammar": _record_parser(parse, row["trees"])}
             for method, parser in methods.items():
@@ -169,6 +206,7 @@ def contrast_predictions(
                     expanded=True,
                     scoped_buyer=None if method == "revised" else buyer,
                     parse=parser,
+                    check_seller=method == "direction",
                 )
                 row[method] = decision.verdict
             results.append(row)
@@ -222,7 +260,13 @@ def _with_hybrid(
     if not scoped:
         return revision
     decision = verify_acquisition(
-        target, row.by, row.cutoff, evidence, confirm_completion=passive, scoped_buyer=issuer
+        target,
+        row.by,
+        row.cutoff,
+        evidence,
+        confirm_completion=passive,
+        scoped_buyer=issuer,
+        check_seller=False,
     )
     return ScopedPrediction(
         **revision.model_dump(exclude={"event_scores"}),
@@ -255,43 +299,65 @@ _COHORTS = (
 )
 
 
-def compare_grammar(directory: Path, predict: Predictor, parse: Parser) -> list[GrammarPrediction]:
-    deals, prior = _fresh_cohort(directory, _COHORTS)
-    parse = lru_cache(maxsize=512)(parse)
-    rows = []
+def compare_paired(
+    directory: Path, predict: Predictor, parse: Parser | None = None
+) -> list[GrammarPrediction | DirectionPrediction]:
+    """Compare the frozen clause reader with either grammar or the seller check."""
+    previous = _COHORTS if parse is not None else (*_COHORTS, DATA / "results/temporal-hybrid-v4")
+    deals, prior = _fresh_cohort(directory, previous)
+    if parse is not None:
+        parse = lru_cache(maxsize=512)(parse)
+    rows: list[GrammarPrediction | DirectionPrediction] = []
     for deal in deals:
         predict_event = lru_cache(maxsize=16)(predict)
         for trial in acquisition_trials(deal, prior.get(deal.id), partnership=True):
-            scores_by_input: dict[str, Probabilities] = {}
+            scores: dict[str, Probabilities] = {}
             trees: dict[str, Tree] = {}
-            check = _event_check(deal.issuer, deal.target, predict_event, scores_by_input)
+            check = _event_check(deal.issuer, deal.target, predict_event, scores)
             args = (deal.target, trial.by, trial.cutoff, trial.evidence)
-            current = verify_acquisition(*args, confirm_completion=check, scoped_buyer=deal.issuer)
-            grammar = verify_acquisition(
+            current = verify_acquisition(
+                *args, confirm_completion=check, scoped_buyer=deal.issuer, check_seller=False
+            )
+            candidate = verify_acquisition(
                 *args,
                 confirm_completion=check,
                 scoped_buyer=deal.issuer,
-                parse=_record_parser(parse, trees),
+                parse=_record_parser(parse, trees) if parse is not None else None,
+                check_seller=parse is None,
             )
-            rows.append(
-                GrammarPrediction(
-                    deal_id=deal.id,
-                    by=trial.by,
-                    cutoff=trial.cutoff,
-                    variant=trial.variant,
-                    expected=trial.expected,
-                    accessions=[p.accession for p in trial.evidence if p.accession],
-                    scoped=current.verdict,
-                    scoped_citation=current.citation,
-                    scoped_date=current.event_date,
-                    grammar=grammar.verdict,
-                    grammar_citation=grammar.citation,
-                    grammar_date=grammar.event_date,
-                    cue=grammar.cue,
-                    event_scores=scores_by_input,
-                    trees=trees,
+            common = PairedPrediction(
+                deal_id=deal.id,
+                by=trial.by,
+                cutoff=trial.cutoff,
+                variant=trial.variant,
+                expected=trial.expected,
+                accessions=[p.accession for p in trial.evidence if p.accession],
+                scoped=current.verdict,
+                scoped_citation=current.citation,
+                scoped_date=current.event_date,
+            )
+            if parse is None:
+                rows.append(
+                    DirectionPrediction(
+                        **common.model_dump(),
+                        direction=candidate.verdict,
+                        direction_citation=candidate.citation,
+                        direction_date=candidate.event_date,
+                        event_scores=scores,
+                    )
                 )
-            )
+            else:
+                rows.append(
+                    GrammarPrediction(
+                        **common.model_dump(),
+                        grammar=candidate.verdict,
+                        grammar_citation=candidate.citation,
+                        grammar_date=candidate.event_date,
+                        cue=candidate.cue,
+                        event_scores=scores,
+                        trees=trees,
+                    )
+                )
     return rows
 
 
@@ -348,20 +414,21 @@ def compare(
     return rows
 
 
-def summarize(rows: Sequence[Prediction | GrammarPrediction]) -> dict[str, Any]:
-    by_buyer: dict[str, list[Prediction | GrammarPrediction]] = defaultdict(list)
+def summarize(rows: Sequence[Prediction | PairedPrediction]) -> dict[str, Any]:
+    by_buyer: dict[str, list[Prediction | PairedPrediction]] = defaultdict(list)
     for row in rows:
         by_buyer[row.deal_id].append(row)
     if not by_buyer:
         raise ValueError("Incomplete evaluation")
-    grammar = isinstance(rows[0], GrammarPrediction)
+    paired = isinstance(rows[0], PairedPrediction)
+    direction = isinstance(rows[0], DirectionPrediction)
     hybrid = isinstance(rows[0], HybridPrediction)
     revised = isinstance(rows[0], RevisedPrediction)
     scoped = isinstance(rows[0], ScopedPrediction)
     if any(type(r) is not type(rows[0]) for r in rows):
         raise ValueError("Mixed benchmark versions")
     variants = {"original", "removed", "planned", "paraphrase", "earlier"}
-    if hybrid or grammar:
+    if hybrid or paired:
         variants.add("partnership")
     for group in by_buyer.values():
         keys = {(r.by, r.cutoff, r.variant) for r in group}
@@ -397,7 +464,9 @@ def summarize(rows: Sequence[Prediction | GrammarPrediction]) -> dict[str, Any]:
         readers.update(expanded_only="Expanded filters", revised="Revised hybrid")
     if scoped:
         readers["scoped"] = "Clause-aware hybrid"
-    if grammar:
+    if direction:
+        readers = {"scoped": "Current hybrid", "direction": "Seller check"}
+    elif paired:
         readers = {"scoped": "Current hybrid", "grammar": "Grammar hybrid"}
     winners = {}
     results: dict[str, dict[str, Any]] = {}
@@ -415,7 +484,7 @@ def summarize(rows: Sequence[Prediction | GrammarPrediction]) -> dict[str, Any]:
             "answered": len(answers) - answers.count("unknown"),
             "wrong": sum(a != "unknown" and not ok for a, ok in zip(answers, correct, strict=True)),
         }
-        if hybrid or grammar:
+        if hybrid or paired:
             results[field]["partnership"] = sum(
                 correct[i] for i, r in enumerate(rows) if r.variant == "partnership"
             )
@@ -425,14 +494,14 @@ def summarize(rows: Sequence[Prediction | GrammarPrediction]) -> dict[str, Any]:
                 if rows[edited].variant == "earlier" and rows[original].expected == "yes"
             )
 
-        if revised or grammar:
+        if revised or paired:
             results[field]["reversals"] = sum(
                 answers[a] == "yes" and answers[b] == "no"
                 for a, b in pairs
                 if rows[b].variant == "earlier" and rows[a].expected == "yes"
             )
 
-        if scoped or grammar:
+        if scoped or paired:
             results[field]["early_answers"] = sum(
                 a != "unknown" and r.variant == "original" and r.expected == "unknown"
                 for a, r in zip(answers, rows, strict=True)
@@ -444,8 +513,8 @@ def summarize(rows: Sequence[Prediction | GrammarPrediction]) -> dict[str, Any]:
         challenger, reference = "revised", "hybrid"
     if scoped:
         challenger, reference = "scoped", "revised"
-    if grammar:
-        challenger, reference = "grammar", "scoped"
+    if paired:
+        challenger, reference = ("direction" if direction else "grammar"), "scoped"
     wins = len(winners[challenger] - winners[reference])
     losses = len(winners[reference] - winners[challenger])
     n = wins + losses
