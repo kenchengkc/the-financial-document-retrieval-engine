@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import comparison from "../app/lab/comparison.json";
+import hybrid from "../app/lab/hybrid.json";
 
 test("checks the claim date independently of the evidence cutoff", async ({ page }) => {
   await page.goto("/lab");
@@ -83,5 +84,23 @@ test("compares both closing dates per buyer on a separate set of companies", asy
   await threshold.press("End");
   await expect(primary.getByRole("cell")).toHaveText(counts);
   await page.setViewportSize({ width: 320, height: 720 });
+  expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
+});
+
+test("shows all four readers on the same earlier-close trials at 320px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/lab#hybrid-comparison");
+  const section = page.getByRole("region", { name: /leave the dates to code/ });
+  const table = section.getByRole("table");
+  const headers = table.getByRole("columnheader");
+  await expect(headers).toHaveCount(5);
+  for (const name of ["Text rule", "Date only", "DeBERTa v3 small", "Hybrid"]) {
+    await expect(table.getByRole("columnheader", { name, exact: true })).toBeVisible();
+  }
+  const earlier = table.getByRole("row", { name: /Earlier close correctly answered yes/ });
+  await expect(earlier.getByRole("cell")).toHaveText(
+    hybrid.methods.map((method) => `${method.earlier}/${hybrid.issuers}`),
+  );
+  await expect(section.getByRole("link")).toHaveAttribute("href", /\/docs\/evaluations\/hybrid_nli\.md$/);
   expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
 });

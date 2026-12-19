@@ -8,9 +8,11 @@ from fdre.evals.local_nli import (
     LABELS,
     MODEL,
     REVISION,
+    HybridPrediction,
     Prediction,
     Probabilities,
     compare,
+    input_digest,
     summarize,
 )
 from fdre.evals.temporal_entailment import DATA
@@ -140,26 +142,35 @@ def test_exact_test_counts_companies_once(tmp_path: Path) -> None:
     assert result["p_value"] == 2 / 64
 
 
-def test_frozen_run_replays_without_model_packages() -> None:
-    directory = DATA / "results/temporal-nli-v1"
+@pytest.mark.parametrize("hybrid", [False, True])
+def test_frozen_run_replays_without_model_packages(hybrid: bool) -> None:
+    version = "temporal-hybrid-v1" if hybrid else "temporal-nli-v1"
+    directory = DATA / "results" / version
     manifest = json.loads((directory / "manifest.json").read_text())
     assert (manifest["model"], manifest["model_revision"]) == (MODEL, REVISION)
     assert manifest["probability_order"] == list(LABELS)
     for name, digest in manifest["sha256"].items():
         assert hashlib.sha256((directory / name).read_bytes()).hexdigest() == digest
 
+    record_type = HybridPrediction if hybrid else Prediction
     saved = [
-        Prediction.model_validate_json(line)
+        record_type.model_validate_json(line)
         for line in (directory / "first_run.jsonl").read_text().splitlines()
     ]
-    scores = iter(row.probabilities for row in saved if row.probabilities is not None)
+    scores = {}
+    for row in saved:
+        if row.input_sha256 and row.probabilities:
+            scores[row.input_sha256] = row.probabilities
+        if isinstance(row, HybridPrediction):
+            scores.update(row.event_scores)
 
-    def replay(_premise: str, _hypothesis: str) -> Probabilities:
-        return next(scores)
+    def replay(premise: str, hypothesis: str) -> Probabilities:
+        return scores[input_digest(premise, hypothesis)]
 
-    rows = compare(directory, replay)
+    rows = compare(directory, replay, hybrid=hybrid)
     assert rows == saved
-    assert summarize(rows) == json.loads(Path("apps/web/app/lab/comparison.json").read_text())
+    summary = "hybrid.json" if hybrid else "comparison.json"
+    assert summarize(rows) == json.loads((Path("apps/web/app/lab") / summary).read_text())
     # A deal closed a day earlier still meets the original deadline.
     on_close = {
         (r.deal_id, r.by)
@@ -167,12 +178,19 @@ def test_frozen_run_replays_without_model_packages() -> None:
         if r.variant == "original" and r.expected == "yes" and r.nli == "yes"
     }
     assert len(on_close) == 32
-    assert (
-        sum(
-            r.variant == "earlier" and (r.deal_id, r.by) in on_close and r.nli == "no" for r in rows
-        )
-        == 28
-    )
+    assert sum(
+        r.variant == "earlier" and (r.deal_id, r.by) in on_close and r.nli == "no" for r in rows
+    ) == (30 if hybrid else 28)
+    if hybrid:
+        for row in rows:
+            assert isinstance(row, HybridPrediction)
+            if row.hybrid_citation:
+                assert row.variant == "original" and row.hybrid_citation in row.accessions
+            if row.variant == "earlier" and (row.deal_id, row.by) in on_close:
+                assert row.hybrid in ("yes", "unknown")
+            if row.hybrid != "unknown":
+                assert row.event_date is not None
+                assert (row.hybrid == "yes") == (row.event_date <= row.by)
 
 
 def test_hybrid_uses_one_undated_event_judgment_for_both_dates_and_edits(tmp_path: Path) -> None:

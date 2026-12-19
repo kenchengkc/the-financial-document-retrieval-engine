@@ -1,5 +1,61 @@
 # Separating event recognition from date comparison
 
+[See the comparison](https://thefdre.com/lab#hybrid-comparison) ·
+[Inspect the predictions](../../data/evals/results/temporal-hybrid-v1/first_run.jsonl) ·
+[Reproduce the run](#reproduce-the-run)
+
+**The hybrid avoided the date reversals but fell short on the primary test.**
+Given an actual closing disclosure, direct DeBERTa answered both date questions
+correctly for 27 buyers. The hybrid did so for 24. Only the hybrid passed for five
+buyers and only direct DeBERTa passed for eight. The paired test gave p = 0.581.
+The difference is inconclusive. We kept the live research panel unchanged.
+
+## What changed when the closing moved earlier?
+
+Take [Ciena's purchase of Nubis Communications](https://www.sec.gov/Archives/edgar/data/936395/000162828025056698/cien-20251101.htm).
+The report gives October 7, 2025 as the closing date. Both readers said yes when
+asked if Ciena had bought Nubis by October 7. We then changed the passage to say
+October 6 and asked the same question. Direct DeBERTa switched to no. The hybrid
+reused the same event judgment and compared October 6 with October 7, so it kept yes.
+
+This edit made direct DeBERTa switch from yes to no for 30 of 32 buyers. The
+hybrid kept 24 correct yes answers and withheld the other eight both times.
+A reversal is impossible by design when the only change is the date and the
+same passage still qualifies. The question is how often the system can identify
+the event in the first place.
+
+| Measure | Text rule | Date only | Direct DeBERTa | Hybrid |
+| --- | ---: | ---: | ---: | ---: |
+| Both dates correct on original evidence | 15/32 | 24/32 | 27/32 | 24/32 |
+| Individual dates correct at filing | 30/64 | 48/64 | 59/64 | 48/64 |
+| Correct yes after moving closing earlier | 15/32 | 24/32 | 2/32 | 24/32 |
+| Correctly withheld on simulated partnerships | 64/64 | 16/64 | 30/64 | 64/64 |
+| Correct across all trials | 380/448 | 272/448 | 263/448 | 414/448 |
+| Both original and edit correct | 150/320 | 144/320 | 151/320 | 240/320 |
+| Wrong answers among yes or no responses | 0/124 | 128/272 | 185/334 | 0/158 |
+
+The hybrid answered 158 of 192 answerable questions. Its 34 misses were all
+decisions to withhold. The other 256 questions required insufficient evidence,
+including 76 with no available passage. Overall accuracy gives credit for those
+decisions. It also gives substantial weight to the repeated editing templates.
+
+## What did the model add?
+
+We ran the same date code and filters with the model check removed. That version
+got both dates right for 27 buyers but treated 62 of 64 partnership examples as
+evidence of a closing. The hybrid rejected all 64. Without the partnership
+examples, the filters alone got 362 of 384 trials right and the hybrid got 350.
+Much of the hybrid's advantage here depends on a single artificial control.
+
+Of the eight real closings the hybrid missed, five never reached the model.
+For example, [Huntington](https://www.sec.gov/Archives/edgar/data/49196/000004919626000066/hban-20260630.htm)
+used “Effective” to introduce the date. The filter requires “on”. The model
+missed the other three, including [Analog Devices](https://www.sec.gov/Archives/edgar/data/6281/000000628126000073/adi-20260801.htm),
+which described acquiring all voting interests. The filters are deliberately
+conservative and can mistake an abbreviation for a sentence boundary. A stronger
+test would include real, dated disclosures of other events and more varied
+closing language.
+
 ## Protocol fixed before the first run
 
 The [previous experiment](local_nli.md) found that a model often changed its answer
@@ -77,3 +133,38 @@ and pairs where both the original and edited response are correct. Also count co
 yes answers after moving the closing one day earlier while keeping the deadline fixed
 at the original date. These edits share evidence and templates. The sample size for
 the main comparison is 32 buyers, even though there are 448 trials and 320 pairs.
+
+## Reproduce the run
+
+The [frozen revision](https://github.com/kenchengkc/the-financial-document-retrieval-engine/tree/0fb756c055dde7bf0e828c3fdbf053cc2cca1a5b)
+records the protocol, code and input hashes before scoring. The [published files](../../data/evals/results/temporal-hybrid-v1/)
+include the two excerpt sets, first predictions and environment manifest. These
+buyers are now public benchmark cases. Future evaluations on them are reruns.
+
+After [setting up the project](../../CONTRIBUTING.md#python-environment), verify the
+saved scores and the website table without installing model packages.
+
+```sh
+uv run --no-sync pytest -q tests/unit/fdre/test_local_nli.py
+```
+
+For actual inference, follow the [one-time model download](local_nli.md#reproduce-the-results)
+if the weights are missing. From the repository root, choose a new output file.
+
+```sh
+HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false uv run --no-sync \
+  --with torch==2.9.1 --with transformers==4.57.6 \
+  python -m scripts.benchmarks.local_nli --hybrid \
+  --input data/evals/results/temporal-hybrid-v1 --output /tmp/fdre-hybrid-rerun.jsonl
+```
+
+Each output row records eligible accessions, the direct reader's input hash and
+scores, the hybrid's masked input hashes and scores, the extracted date and the
+decision with the model check removed. The original report stays intact if you
+try to reuse an output path.
+
+The comparison took about 15 seconds on an Apple silicon Mac with cached weights.
+The direct reader ran 372 times. The hybrid needed 89 distinct calls because it
+reused event judgments within a buyer. A second local run matched the original
+predictions and summary byte for byte. Other hardware can produce slightly
+different scores. The website loads only the [saved counts](../../apps/web/app/lab/hybrid.json).

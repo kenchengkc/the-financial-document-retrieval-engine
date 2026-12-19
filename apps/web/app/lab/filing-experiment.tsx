@@ -1,8 +1,9 @@
 "use client";
 
 import { ArrowUpRight } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import comparison from "./comparison.json";
+import hybrid from "./hybrid.json";
 import report from "./report.json";
 import styles from "./lab.module.css";
 
@@ -22,12 +23,6 @@ const timeFormat = new Intl.DateTimeFormat("en-GB", {
 });
 const pct = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 });
 const scorePct = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 2 });
-const comparisonMeasures = [
-  ["Buyers with both dates correct", "both_dates", comparison.issuers],
-  ["Individual dates correct at filing", "at_filing", 2 * comparison.issuers],
-  ["Correct across all trials", "correct", comparison.total],
-  ["Original and edit both correct", "paired", comparison.pairs],
-] as const;
 const dateLabel = (value: string) => dateFormat.format(new Date(value));
 const timestamp = (value: string) => `${dateLabel(value)} · ${timeFormat.format(new Date(value))} UTC`;
 const answerLabel = (value: string) => value === "yes" ? "Yes" : value === "no" ? "No" : "Insufficient evidence";
@@ -35,6 +30,44 @@ const allTrials = report.deals.flatMap((deal) => deal.trials);
 const originals = allTrials.filter((trial) => trial.variant === "original");
 const originalCorrect = originals.filter((trial) => trial.verdict === trial.expected).length;
 const originalBaselineCorrect = originals.filter((trial) => trial.baseline === trial.expected).length;
+
+function ComparisonTable({ study, heading, children }: {
+  study: typeof comparison | typeof hybrid;
+  heading: string;
+  children?: ReactNode;
+}) {
+  const measures = [
+    ["Buyers with both dates correct", "both_dates", study.issuers],
+    ["Individual dates correct at filing", "at_filing", 2 * study.issuers],
+    ["Correct across all trials", "correct", study.total],
+    ["Original and edit both correct", "paired", study.pairs],
+  ] as const;
+  return (
+    <table className={styles.comparisonTable} aria-labelledby={heading}>
+      <thead>
+        <tr>
+          <th scope="col">Measure</th>
+          {study.methods.map((method) => <th key={method.name} scope="col">{method.name}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {measures.map(([label, field, denominator]) => (
+          <tr key={field}>
+            <th scope="row">{label}</th>
+            {study.methods.map((method) => <td key={method.name}>{method[field]}/<wbr />{denominator}</td>)}
+          </tr>
+        ))}
+        {children}
+        <tr>
+          <th scope="row">Wrong yes or no answers</th>
+          {study.methods.map((method) => (
+            <td key={method.name}>{method.answered ? <>{method.wrong}/<wbr />{method.answered}</> : "No calls"}</td>
+          ))}
+        </tr>
+      </tbody>
+    </table>
+  );
+}
 
 export function FilingExperiment() {
   const [dealId, setDealId] = useState(report.deals[0].id);
@@ -206,28 +239,7 @@ export function FilingExperiment() {
           To count a buyer as correct on the main test, a method must use the original filing to
           answer “no” for the day before closing and “yes” for the closing date.
         </p>
-        <table className={styles.comparisonTable} aria-labelledby="model-comparison">
-          <thead>
-            <tr>
-              <th scope="col">Measure</th>
-              {comparison.methods.map((method) => <th key={method.name} scope="col">{method.name}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {comparisonMeasures.map(([label, field, denominator]) => (
-              <tr key={field}>
-                <th scope="row">{label}</th>
-                {comparison.methods.map((method) => <td key={method.name}>{method[field]}/{denominator}</td>)}
-              </tr>
-            ))}
-            <tr>
-              <th scope="row">Wrong yes or no answers</th>
-              {comparison.methods.map((method) => (
-                <td key={method.name}>{method.answered ? `${method.wrong}/${method.answered}` : "No calls"}</td>
-              ))}
-            </tr>
-          </tbody>
-        </table>
+        <ComparisonTable study={comparison} heading="model-comparison" />
         <p>
           <strong>Moving the closing date earlier exposed a problem.</strong> We kept the
           deadline fixed and moved the closing back one day in the passage. The answer
@@ -236,6 +248,40 @@ export function FilingExperiment() {
         <p>
           <a className={styles.link} href="https://github.com/kenchengkc/the-financial-document-retrieval-engine/blob/main/docs/evaluations/local_nli.md">
             Read the findings and reproduce the test <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        </p>
+      </section>
+      <section className={styles.results} aria-labelledby="hybrid-comparison">
+        <h2 id="hybrid-comparison">Can the model recognize a closing and leave the dates to code?</h2>
+        <p>
+          The hybrid checks for uncertain wording and hides the date before asking DeBERTa
+          whether the buyer completed the deal. If the model confirms it, code compares
+          the date with the deadline. We tested all four methods on {hybrid.issuers} new buyers.
+        </p>
+        <p>
+          We moved each closing one day earlier and kept the deadline fixed. The answer
+          should still be yes. In a separate test we replaced the deal with a distribution
+          partnership. That leaves too little evidence to answer.
+        </p>
+        <ComparisonTable study={hybrid} heading="hybrid-comparison">
+          <tr>
+            <th scope="row">Earlier close correctly answered yes</th>
+            {hybrid.methods.map((method) => <td key={method.name}>{method.earlier}/{hybrid.issuers}</td>)}
+          </tr>
+          <tr>
+            <th scope="row">Correctly withheld on partnerships</th>
+            {hybrid.methods.map((method) => <td key={method.name}>{method.partnership}/{2 * hybrid.issuers}</td>)}
+          </tr>
+        </ComparisonTable>
+        <p>
+          <strong>The hybrid avoided all 30 date reversals.</strong> It answered yes for
+          24 earlier closings and withheld eight answers. On the original filings, direct
+          DeBERTa got both dates right for three more buyers. The hybrid fell short on
+          that main test.
+        </p>
+        <p>
+          <a className={styles.link} href="https://github.com/kenchengkc/the-financial-document-retrieval-engine/blob/main/docs/evaluations/hybrid_nli.md">
+            Read the results and reproduce the test <ArrowUpRight size={14} aria-hidden="true" />
           </a>
         </p>
       </section>

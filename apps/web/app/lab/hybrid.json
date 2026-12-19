@@ -1,0 +1,65 @@
+{
+  "issuers": 32,
+  "total": 448,
+  "pairs": 320,
+  "methods": [
+    {
+      "name": "Text rule",
+      "both_dates": 15,
+      "at_filing": 30,
+      "correct": 380,
+      "paired": 150,
+      "answered": 124,
+      "wrong": 0,
+      "partnership": 64,
+      "earlier": 15
+    },
+    {
+      "name": "Date only",
+      "both_dates": 24,
+      "at_filing": 48,
+      "correct": 272,
+      "paired": 144,
+      "answered": 272,
+      "wrong": 128,
+      "partnership": 16,
+      "earlier": 24
+    },
+    {
+      "name": "DeBERTa v3 small",
+      "both_dates": 27,
+      "at_filing": 59,
+      "correct": 263,
+      "paired": 151,
+      "answered": 334,
+      "wrong": 185,
+      "partnership": 30,
+      "earlier": 2
+    },
+    {
+      "name": "Hybrid",
+      "both_dates": 24,
+      "at_filing": 48,
+      "correct": 414,
+      "paired": 240,
+      "answered": 158,
+      "wrong": 0,
+      "partnership": 64,
+      "earlier": 24
+    }
+  ],
+  "guards_only": {
+    "name": "Guards only",
+    "both_dates": 27,
+    "at_filing": 54,
+    "correct": 364,
+    "paired": 216,
+    "answered": 232,
+    "wrong": 62,
+    "partnership": 2,
+    "earlier": 27
+  },
+  "hybrid_only": 5,
+  "nli_only": 8,
+  "p_value": 0.5810546875
+}

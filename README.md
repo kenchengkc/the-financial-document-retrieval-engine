@@ -118,11 +118,12 @@ charge for individual searches. [Cost policy](docs/operations/cost_budget.md)
 
 ## Research results
 
-[Can a small language model tell when a deal closed?](https://thefdre.com/lab#model-comparison)
-We tested DeBERTa and two rules on filings from 32 new buyers. The model got both dates
-right for 22 buyers. When we moved the closing date one day earlier and kept the deadline
-fixed, it changed a correct yes to no for 28 buyers.
-[Results and reproducible benchmark](docs/evaluations/local_nli.md)
+[What happens when code compares dates for the model?](https://thefdre.com/lab#hybrid-comparison)
+In our [first model test](docs/evaluations/local_nli.md), moving a closing date earlier
+often turned a correct yes into a wrong no. We tried a different approach on 32 new buyers.
+DeBERTa reads the passage with the date hidden and checks whether the acquisition happened.
+Python compares the closing date with the deadline. This avoided the reversals but missed
+some real deals. [Read the results and rerun the experiment](docs/evaluations/hybrid_nli.md)
 
 In the [filing evidence lab](https://thefdre.com/lab), ask whether Microsoft had acquired
 Activision Blizzard by October 13, 2023. Move the cutoff back one second to hide the
