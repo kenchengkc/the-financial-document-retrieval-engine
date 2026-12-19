@@ -1,5 +1,53 @@
 # Which sentence dates the purchase?
 
+**The first change recovered 14 of 21 missed purchases, but it barely helped
+on new examples.** We kept that result, revised how the reader identifies
+what changed hands, and reserved a [second sample](acquisition_ownership.md)
+for the revised reader.
+
+## First results
+
+| Measure | Previous hybrid | Dated transfers |
+| --- | ---: | ---: |
+| Earlier fictional pairs passed | 3/24 | 17/24 |
+| New fictional pairs passed | 4/32 | 5/32 |
+| New purchases recognized | 9/32 | 10/32 |
+| False confirmations on new pairs | 6/32 | 6/32 |
+| Both dates correct on new filings | 21/32 | 21/32 |
+| Answerable filing questions answered | 146/192 | 146/192 |
+| Wrong filing answers | 0/146 | 0/146 |
+| Answers before disclosure | 0/64 | 0/64 |
+| Reversals after moving the closing earlier | 0/21 | 0/21 |
+| Original and edited question both correct | 208/320 | 208/320 |
+| Correct across all filing trials | 402/448 | 402/448 |
+
+The [development results](../../data/evals/results/temporal-hybrid-v7/development_results.json)
+include active purchases, sales to the proposed buyer and passages with
+a separate payment. Seven missed purchases remained. For example, a
+payment followed by a reference to a purchase can leave the buyer unclear.
+In another example, the model rejected a sale even though it named the buyer.
+
+On the [new fictional pairs](../../data/evals/results/temporal-hybrid-v7/pairs.json)
+the only gain came from a refund after a purchase. The readers passed four
+active pairs each. The new reader passed one additional payment pair.
+Neither passed a passive or timing pair. The [saved answers](../../data/evals/results/temporal-hybrid-v7/pair_results.json)
+changed consistently with the deadline for every purchase the readers
+recognized. That can happen even with the wrong event. Both used the date
+of a later installment as the closing date. Other false confirmations
+involved presses, trademarks, bonds, an option and pledged collateral.
+
+Both readers returned the same [filing decisions, dates and citations](../../data/evals/results/temporal-hybrid-v7/first_run.jsonl)
+(p = 1). Eleven deals went unanswered. Several filings used longer
+descriptions of equity or added a legal name or price after the target.
+The sample also includes asset purchases, so its labels cover a broader
+range of transactions than whole-company transfers.
+
+The [frozen revision](https://github.com/kenchengkc/the-financial-document-retrieval-engine/tree/937461cd7058fe793580e33cfab22316776f6c5b)
+and [manifest](../../data/evals/results/temporal-hybrid-v7/manifest.json)
+identify the first run. The model had access to neither deadline
+when reading the masked passage. The first sample became development
+data after scoring. [Replay both comparisons](acquisition_ownership.md#reproduce-the-results).
+
 ## Protocol fixed before scoring
 
 The [payment check](acquisition_payments.md) recognized three purchases

@@ -47,6 +47,11 @@ def main() -> None:
         action="store_true",
         help="Compare dated ownership transfers with the payment-aware hybrid",
     )
+    study.add_argument(
+        "--ownership",
+        action="store_true",
+        help="Compare ownership recognition with the payment-aware hybrid on a separate sample",
+    )
     args = parser.parse_args()
     if args.output.exists():
         parser.error("The output must be a new file")
@@ -58,8 +63,9 @@ def main() -> None:
             local_parser() if args.grammar else None,
             payment=args.payment,
             transfer=args.transfer,
+            ownership=args.ownership,
         )
-        if args.grammar or args.direction or args.payment or args.transfer
+        if args.grammar or args.direction or args.payment or args.transfer or args.ownership
         else compare(
             args.input, predict, hybrid=args.hybrid, revised=args.revised, scoped=args.scoped
         )

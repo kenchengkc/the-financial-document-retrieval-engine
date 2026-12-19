@@ -629,3 +629,65 @@ def test_dated_transfer_cannot_override_the_model_or_conflicting_evidence(
         confirm_completion=lambda _: supported,
     )
     assert result.verdict == "unknown" and result.citation is None
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "all the outstanding equity interests in Orbit",
+        "all of the outstanding shares of capital stock of Orbit",
+        "all of the issued and outstanding capital stock of Orbit, Inc.",
+        "all membership interests of Orbit LLC for approximately $8 million",
+        "all outstanding equity securities of Orbit",
+        "all the common shares of Orbit, Ltd. (“Orbit”)",
+        "100% of the equity of Orbit plc",
+        "all outstanding stock of Orbit, a Delaware corporation",
+        "Orbit, a privately held company",
+    ],
+)
+def test_complete_equity_purchases_keep_the_price_and_name_for_the_model(phrase: str) -> None:
+    assert scoped(f"On October 13, 2023, we purchased {phrase}.") == "yes"
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "the machinery of Orbit",
+        "the issued bonds of Orbit",
+        "all the issued bonds of Orbit",
+        "all the debt securities of Orbit",
+        "the working capital of Orbit",
+        "all of the patents of Orbit",
+        "the patents of Orbit",
+        "an option to acquire all the stock of Orbit",
+        "an option on the remaining interests in Orbit",
+        "the outstanding warrants of Orbit",
+    ],
+)
+def test_buying_property_or_rights_is_not_buying_the_company(phrase: str) -> None:
+    assert scoped(f"On October 13, 2023, Summit bought {phrase}.") == "unknown"
+
+
+def test_installment_date_cannot_replace_the_purchase_date() -> None:
+    payment = "Summit acquired Orbit and later paid the balance on October 13, 2023."
+    acquisition = "Summit acquired Orbit on October 13, 2023 and later paid the balance."
+    assert scoped(payment) == "unknown"
+    assert (
+        scoped(
+            "Summit acquired all issued and outstanding shares of Orbit "
+            "and later paid the balance on October 13, 2023."
+        )
+        == "unknown"
+    )
+    assert scoped(acquisition) == "yes"
+
+
+def test_option_veto_is_local_to_the_purchase_object() -> None:
+    assert (
+        scoped("On October 13, 2023, Summit acquired Orbit and purchased an option to buy Delta.")
+        == "yes"
+    )
+    assert (
+        scoped("On October 13, 2023, Summit acquired Option Systems.", target="Option Systems")
+        == "yes"
+    )

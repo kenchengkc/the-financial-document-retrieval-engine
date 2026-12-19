@@ -80,11 +80,22 @@ class PairedPrediction(BaseModel):
     accessions: list[str]
 
 
-class TransferPrediction(PairedPrediction):
-    readers = {"payment": "Payment check", "transfer": "Dated transfers"}
+class PaymentComparison(PairedPrediction):
     payment: Verdict
     payment_citation: str | None
     payment_date: date | None
+
+
+class OwnershipPrediction(PaymentComparison):
+    readers = {"payment": "Payment check", "ownership": "Ownership transfers"}
+    ownership: Verdict
+    ownership_citation: str | None
+    ownership_date: date | None
+    event_scores: dict[str, Probabilities]
+
+
+class TransferPrediction(PaymentComparison):
+    readers = {"payment": "Payment check", "transfer": "Dated transfers"}
     transfer: Verdict
     transfer_citation: str | None
     transfer_date: date | None
@@ -133,6 +144,7 @@ _BUYER_CHECKS = {
     "direction": BuyerCheck.SELLER,
     "payment": BuyerCheck.PAYMENT,
     "transfer": BuyerCheck.TRANSFER,
+    "ownership": BuyerCheck.OWNERSHIP,
 }
 
 
@@ -198,12 +210,15 @@ def contrast_predictions(
     direction: bool = False,
     payment: bool = False,
     transfer: bool = False,
+    ownership: bool = False,
 ) -> list[dict[str, Any]]:
     """Score both sides of independent fictional pairs, separate from the SEC sample."""
-    if sum((parse is not None, direction, payment, transfer)) > 1:
+    if sum((parse is not None, direction, payment, transfer, ownership)) > 1:
         raise ValueError("Select one comparison")
     methods: Collection[str] = ("revised", "scoped")
-    if transfer:
+    if ownership:
+        methods = OwnershipPrediction.readers
+    elif transfer:
         methods = TransferPrediction.readers
     elif payment:
         methods = PaymentPrediction.readers
@@ -265,7 +280,7 @@ def _score_pairs(
         for side in ("positive", "negative"):
             source = Passage(pair[side], cutoff, None)
             trials = {"": (deadline, cutoff, source)}
-            if "transfer" in methods:
+            if "transfer" in methods or "ownership" in methods:
                 if source.text.count(written_date(deadline)) != 1:
                     raise ValueError("Each transfer example needs one benchmark date")
                 before = deadline - timedelta(days=1)
@@ -386,6 +401,7 @@ _COHORTS = (
     DATA / "results/temporal-hybrid-v4",
     DATA / "results/temporal-hybrid-v5",
     DATA / "results/temporal-hybrid-v6",
+    DATA / "results/temporal-hybrid-v7",
 )
 
 
@@ -396,14 +412,17 @@ def compare_paired(
     *,
     payment: bool = False,
     transfer: bool = False,
+    ownership: bool = False,
 ) -> list[PairedPrediction]:
     """Run each experiment against the reader in use when it was frozen."""
-    if sum((parse is not None, payment, transfer)) > 1:
+    if sum((parse is not None, payment, transfer, ownership)) > 1:
         raise ValueError("Select one comparison")
     record: type[PairedPrediction]
     previous: Sequence[Path]
-    if transfer:
-        record, previous = TransferPrediction, _COHORTS
+    if ownership:
+        record, previous = OwnershipPrediction, _COHORTS
+    elif transfer:
+        record, previous = TransferPrediction, _COHORTS[:8]
     elif payment:
         record, previous = PaymentPrediction, _COHORTS[:7]
     elif parse is not None:

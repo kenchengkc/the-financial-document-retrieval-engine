@@ -53,6 +53,7 @@ class BuyerCheck(Enum):
     SELLER = "seller"
     PAYMENT = "payment"
     TRANSFER = "transfer"
+    OWNERSHIP = "ownership"
 
 
 @dataclass(frozen=True)
@@ -298,12 +299,71 @@ def _payment_detail(text: str) -> bool:
     )
 
 
-def _dated_transfer(masked: str, target: str, buyer: str) -> bool:
-    """Bind the date to an explicit transfer before admitting surrounding payment details."""
-    if _ambiguous_date_or_scope(masked):
-        return False
+# Keep the quantity tied to the equity, e.g. "all shares of capital stock of X".
+_FULL_EQUITY = re.compile(
+    r"\b(?:all|100(?:%| percent)) (?:of )?(?:the )?(?:(?:issued and )?outstanding )?"
+    r"(?:(?:common |capital )?(?:stock|shares)(?: of (?:common |capital )?stock)?|"
+    r"(?:ownership|membership|equity)(?: interests?)?|equity securities|share capital) "
+    r"(?:of|in) TargetCo\b",
+    re.I,
+)
+_TARGET_DESCRIPTION = re.compile(
+    rf"\bTargetCo{_LEGAL_SUFFIX}(?: plc)?(?: \([“\"][\w& .'-]+[”\"]\))?"
+    r"(?:, an? (?:[\w-]+ ){0,3}(?:corporation|company)(?: \([“\"][\w& .'-]+[”\"]\))?)?",
+    re.I,
+)
+
+
+def _other_asset_or_payment_date(masked: str, target: str, buyer: str) -> bool:
+    """Check what was bought and which action a trailing date modifies."""
     text = parse_input(masked, buyer, target)
-    if text is None or _SEPARATE_TIMING.search(text):
+    if text is None:
+        return True
+    if re.search(r"\b(?:TargetCo|interests? in TargetCo) was pledged\b", text, re.I):
+        return True
+    # A quantity alone says nothing about ownership. Buying all the bonds
+    # of a company is different from buying all its stock.
+    obj = re.search(rf"\b{_PURCHASE} ([\w -]+?) (?:of|in) TargetCo\b", text, re.I)
+    if (
+        obj
+        and "TargetCo" not in obj[1]
+        and not re.search(
+            r"\b(?:stock|shares?|equity(?: securities)?|interests?|share capital|control|"
+            r"ownership|investment|all|percent)$",
+            obj[1],
+            re.I,
+        )
+    ):
+        return True
+    if re.search(
+        rf"\b{_PURCHASE} (?:an? |the )?option (?:on|to|for) [^,;.]*?\bTargetCo\b", text, re.I
+    ):
+        return True
+    if text.casefold().rstrip(".").endswith("on that date"):
+        purchase = re.search(rf"\b{_PURCHASE} .*?\bTargetCo\b", text, re.I)
+        if purchase:
+            tail = text[purchase.end() :]
+            links = re.finditer(r" (?:and|then|before) (?:later |then )?", tail, re.I)
+            return any(_PAYMENT_ACTION.match(tail, link.end()) for link in links)
+    return False
+
+
+def _normalize_equity(text: str) -> str:
+    """Simplify the object for matching only. Preserve the filing for the classifier."""
+    text = _FULL_EQUITY.sub("all shares of TargetCo", text)
+    text = _TARGET_DESCRIPTION.sub("TargetCo", text)
+    text = re.sub(r"\b(?:around|approximately) (?=[$£€]\s*\d)", "", text, flags=re.I)
+    return re.sub(r"(on that date,? and) (?:later|then) (?=paid\b)", r"\1 ", text, flags=re.I)
+
+
+def _dated_transfer(masked: str, target: str, buyer: str, *, ownership: bool) -> bool:
+    """Bind the date to an explicit transfer before admitting surrounding payment details."""
+    text = parse_input(masked, buyer, target)
+    if text is None:
+        return False
+    if ownership:
+        text = _normalize_equity(text)
+    if _ambiguous_date_or_scope(text if ownership else masked) or _SEPARATE_TIMING.search(text):
         return False
     text = text.rstrip(".")
     lead = re.match(
@@ -373,7 +433,11 @@ def _extract(
         if scoped_buyer and buyer_check is not BuyerCheck.CLAUSE:
             if _buyer_is_seller(masked, target, scoped_buyer):
                 return None
-            if buyer_check in (BuyerCheck.PAYMENT, BuyerCheck.TRANSFER) and _payment_recipient_only(
+            if buyer_check is not BuyerCheck.SELLER and _payment_recipient_only(
+                masked, target, scoped_buyer
+            ):
+                return None
+            if buyer_check is BuyerCheck.OWNERSHIP and _other_asset_or_payment_date(
                 masked, target, scoped_buyer
             ):
                 return None
@@ -418,8 +482,10 @@ def _extract(
             return (event, "nli") if confirm_completion(masked) else None
         if (
             scoped_buyer
-            and buyer_check is BuyerCheck.TRANSFER
-            and _dated_transfer(masked, target, scoped_buyer)
+            and buyer_check in (BuyerCheck.TRANSFER, BuyerCheck.OWNERSHIP)
+            and _dated_transfer(
+                masked, target, scoped_buyer, ownership=buyer_check is BuyerCheck.OWNERSHIP
+            )
         ):
             return (event, "transfer") if confirm_completion(masked) else None
         return None
@@ -449,7 +515,7 @@ def verify_acquisition(
     expanded: bool = False,
     scoped_buyer: str | None = None,
     parse: Parser | None = None,
-    buyer_check: BuyerCheck = BuyerCheck.TRANSFER,
+    buyer_check: BuyerCheck = BuyerCheck.OWNERSHIP,
 ) -> Decision:
     """Compare an inclusive event date with evidence available at an inclusive instant."""
     if cutoff.utcoffset() is None:

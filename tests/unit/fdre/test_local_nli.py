@@ -807,3 +807,22 @@ def test_transfer_study_compares_the_payment_reader_and_checks_dates(tmp_path: P
     assert positive["transfer_before"] == "no"
     assert positive["transfer_unavailable"] == "unknown"
     assert negative["transfer_before"] == negative["transfer_earlier"] == "unknown"
+
+
+def test_ownership_study_rejects_the_first_transfer_sample_and_keeps_its_baseline(
+    tmp_path: Path,
+) -> None:
+    def predict(_: str, __: str) -> Probabilities:
+        return (0.01, 0.98, 0.01)
+
+    with pytest.raises(ValueError, match="overlap"):
+        compare_paired(DATA / "results/temporal-hybrid-v7", predict, ownership=True)
+    with pytest.raises(ValueError, match="Select one"):
+        compare_paired(tmp_path, predict, ownership=True, transfer=True)
+    write_cases(tmp_path)
+    case = {**EXAMPLE, "text": "On August 1, 2025, Summit purchased all equity interests in Orbit."}
+    (tmp_path / "temporal_acquisitions.json").write_text(json.dumps([case]))
+    rows = compare_paired(tmp_path, predict, ownership=True)
+    summary = summarize(rows)
+    assert (summary["ownership_only"], summary["payment_only"]) == (1, 0)
+    assert summary["methods"][1]["correct"] == 14
