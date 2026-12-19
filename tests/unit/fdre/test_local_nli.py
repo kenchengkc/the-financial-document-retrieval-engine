@@ -16,6 +16,7 @@ from fdre.evals.local_nli import (
     Probabilities,
     RevisedPrediction,
     ScopedPrediction,
+    TransferPrediction,
     _event_check,
     compare,
     compare_paired,
@@ -762,3 +763,47 @@ def test_payment_controls_rotate_the_other_party_without_changing_the_target(
                 f"{buyer}: {a} received payment in full when {b} bought {target} on that date."
             )
             assert calls[2 * i + offset] == (premise, claim)
+
+
+def test_transfer_study_excludes_all_previous_payment_buyers() -> None:
+    previous = DATA / "results/temporal-hybrid-v6"
+    with pytest.raises(ValueError, match="overlap"):
+        compare_paired(previous, lambda *_: pytest.fail("scored an earlier buyer"), transfer=True)
+
+
+def test_transfer_study_compares_the_payment_reader_and_checks_dates(tmp_path: Path) -> None:
+    write_cases(tmp_path)
+    case = {**EXAMPLE, "text": "On August 1, 2025, Summit purchased Orbit."}
+    (tmp_path / "temporal_acquisitions.json").write_text(json.dumps([case]))
+    inputs = []
+
+    def predict(premise: str, claim: str) -> Probabilities:
+        inputs.append(premise)
+        return (0.01, 0.98, 0.01)
+
+    rows = compare_paired(tmp_path, predict, transfer=True)
+    assert len(inputs) == 2
+    assert summarize(rows)["transfer_only"] == 1
+    for row in rows:
+        assert isinstance(row, TransferPrediction)
+        assert row.transfer == row.expected
+        if row.variant == "original" and row.expected != "unknown":
+            assert row.payment == "unknown"
+            assert row.transfer_citation == EXAMPLE["accession"]
+            assert str(row.transfer_date) == EXAMPLE["completed_on"]
+
+    pair = {
+        "buyer": "Summit",
+        "target": "Orbit",
+        "positive": "Delta sold Orbit to Summit on October 13, 2023.",
+        "negative": "Summit received cash when Delta bought Orbit on October 13, 2023.",
+    }
+    path = tmp_path / "pairs.json"
+    path.write_text(json.dumps([pair]))
+    positive, negative = contrast_predictions(path, predict, transfer=True)
+    assert inputs[2:] == ["Summit: Delta sold Orbit to Summit on that date."]
+    assert positive["payment"] == negative["payment"] == negative["transfer"] == "unknown"
+    assert positive["transfer"] == positive["transfer_earlier"] == "yes"
+    assert positive["transfer_before"] == "no"
+    assert positive["transfer_unavailable"] == "unknown"
+    assert negative["transfer_before"] == negative["transfer_earlier"] == "unknown"

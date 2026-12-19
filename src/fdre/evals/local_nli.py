@@ -7,7 +7,7 @@ import json
 import math
 from collections import defaultdict
 from collections.abc import Callable, Collection, Sequence
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, ClassVar
@@ -80,6 +80,17 @@ class PairedPrediction(BaseModel):
     accessions: list[str]
 
 
+class TransferPrediction(PairedPrediction):
+    readers = {"payment": "Payment check", "transfer": "Dated transfers"}
+    payment: Verdict
+    payment_citation: str | None
+    payment_date: date | None
+    transfer: Verdict
+    transfer_citation: str | None
+    transfer_date: date | None
+    event_scores: dict[str, Probabilities]
+
+
 class PaymentPrediction(PairedPrediction):
     readers = {"direction": "Seller check", "payment": "Payment check"}
     direction: Verdict
@@ -121,6 +132,7 @@ _BUYER_CHECKS = {
     "grammar": BuyerCheck.CLAUSE,
     "direction": BuyerCheck.SELLER,
     "payment": BuyerCheck.PAYMENT,
+    "transfer": BuyerCheck.TRANSFER,
 }
 
 
@@ -185,12 +197,15 @@ def contrast_predictions(
     parse: Parser | None = None,
     direction: bool = False,
     payment: bool = False,
+    transfer: bool = False,
 ) -> list[dict[str, Any]]:
     """Score both sides of independent fictional pairs, separate from the SEC sample."""
-    if sum((parse is not None, direction, payment)) > 1:
+    if sum((parse is not None, direction, payment, transfer)) > 1:
         raise ValueError("Select one comparison")
     methods: Collection[str] = ("revised", "scoped")
-    if payment:
+    if transfer:
+        methods = TransferPrediction.readers
+    elif payment:
         methods = PaymentPrediction.readers
     elif direction:
         methods = DirectionPrediction.readers
@@ -244,10 +259,22 @@ def _score_pairs(
 ) -> list[dict[str, Any]]:
     results = []
     cutoff = datetime(2023, 10, 24, tzinfo=UTC)
+    deadline = date(2023, 10, 13)
     for pair in pairs:
         buyer, target = pair["buyer"], pair["target"]
         for side in ("positive", "negative"):
             source = Passage(pair[side], cutoff, None)
+            trials = {"": (deadline, cutoff, source)}
+            if "transfer" in methods:
+                if source.text.count(written_date(deadline)) != 1:
+                    raise ValueError("Each transfer example needs one benchmark date")
+                before = deadline - timedelta(days=1)
+                earlier = source.text.replace(written_date(deadline), written_date(before))
+                trials.update(
+                    _before=(before, cutoff, source),
+                    _earlier=(before, cutoff, Passage(earlier, cutoff, None)),
+                    _unavailable=(deadline, cutoff - timedelta(seconds=1), source),
+                )
             scores: dict[str, Probabilities] = {}
             confirm = _event_check(buyer, target, lru_cache(maxsize=1)(predict), scores)
             row: dict[str, Any] = {"buyer": buyer, "side": side, "event_scores": scores}
@@ -256,18 +283,19 @@ def _score_pairs(
                 if method == "grammar" and parse is not None:
                     row["trees"] = {}
                     parser = _record_parser(parse, row["trees"])
-                decision = verify_acquisition(
-                    target,
-                    date(2023, 10, 13),
-                    cutoff,
-                    [source],
-                    confirm_completion=confirm,
-                    expanded=True,
-                    scoped_buyer=None if method == "revised" else buyer,
-                    parse=parser,
-                    buyer_check=_BUYER_CHECKS[method],
-                )
-                row[method] = decision.verdict
+                for suffix, (by, as_of, evidence) in trials.items():
+                    decision = verify_acquisition(
+                        target,
+                        by,
+                        as_of,
+                        [evidence],
+                        confirm_completion=confirm,
+                        expanded=True,
+                        scoped_buyer=None if method == "revised" else buyer,
+                        parse=parser,
+                        buyer_check=_BUYER_CHECKS[method],
+                    )
+                    row[method + suffix] = decision.verdict
             results.append(row)
     return results
 
@@ -357,19 +385,27 @@ _COHORTS = (
     DATA / "results/temporal-hybrid-v3",
     DATA / "results/temporal-hybrid-v4",
     DATA / "results/temporal-hybrid-v5",
+    DATA / "results/temporal-hybrid-v6",
 )
 
 
 def compare_paired(
-    directory: Path, predict: Predictor, parse: Parser | None = None, *, payment: bool = False
+    directory: Path,
+    predict: Predictor,
+    parse: Parser | None = None,
+    *,
+    payment: bool = False,
+    transfer: bool = False,
 ) -> list[PairedPrediction]:
     """Run each experiment against the reader in use when it was frozen."""
-    if parse is not None and payment:
+    if sum((parse is not None, payment, transfer)) > 1:
         raise ValueError("Select one comparison")
     record: type[PairedPrediction]
     previous: Sequence[Path]
-    if payment:
-        record, previous = PaymentPrediction, _COHORTS
+    if transfer:
+        record, previous = TransferPrediction, _COHORTS
+    elif payment:
+        record, previous = PaymentPrediction, _COHORTS[:7]
     elif parse is not None:
         record, previous = GrammarPrediction, _COHORTS[:5]
         parse = lru_cache(maxsize=512)(parse)

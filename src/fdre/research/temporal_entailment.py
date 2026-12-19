@@ -52,6 +52,7 @@ class BuyerCheck(Enum):
     CLAUSE = "clause"
     SELLER = "seller"
     PAYMENT = "payment"
+    TRANSFER = "transfer"
 
 
 @dataclass(frozen=True)
@@ -249,6 +250,100 @@ def _payment_recipient_only(masked: str, target: str, buyer: str) -> bool:
     return not re.search(rf"{active}|{passive}", masked, re.I)
 
 
+# Only whole-company transfers qualify. Bare "shares of" has no quantity.
+_WHOLE = (
+    r"(?:all (?:of )?(?:the )?(?:(?:issued and )?outstanding )?"
+    r"(?:shares|stock|share capital|interests) (?:of|in) |every share of |100% of )"
+)
+_BUSINESS = rf"(?:{_WHOLE})?TargetCo{_LEGAL_SUFFIX}"
+_BUYER = rf"(?:BuyerCo{_LEGAL_SUFFIX}|the company)"
+_OTHER_PARTY = (
+    r"(?!BuyerCo\b|TargetCo\b|the company\b|we\b|us\b)"
+    r"(?:the seller|(?-i:[A-Z0-9][\w.,'&-]*(?: (?:[A-Z0-9][\w.,'&-]*|&|of))*))"
+)
+_PURCHASE = r"(?:acquired|bought|purchased)"
+_TRANSFER = re.compile(
+    rf"(?:we|{_BUYER}) (?:{_PURCHASE}|took ownership of) {_BUSINESS}(?: from {_OTHER_PARTY})?"
+    rf"|{_BUSINESS} (?:was|were) {_PURCHASE}(?: from {_OTHER_PARTY})? by (?:us|{_BUYER})"
+    rf"|(?:ownership of TargetCo|{_WHOLE}TargetCo) (?:was|were) (?:transferred|conveyed)"
+    rf" to (?:purchaser )?(?:us|{_BUYER})"
+    rf"|the (?:acquisition|purchase) of {_BUSINESS} by (?:us|{_BUYER}) (?:closed|was completed)",
+    re.I,
+)
+_SALE = re.compile(
+    rf"(?:{_OTHER_PARTY} sold {_BUSINESS}|{_BUSINESS} (?:was|were) sold(?: by {_OTHER_PARTY})?)"
+    rf" to (?:us|{_BUYER})",
+    re.I,
+)
+_PAYMENT_ACTION = re.compile(
+    rf"(?:(?:(?:seller )?{_OTHER_PARTY}|we|{_BUYER}|"
+    r"(?:the|its|our) (?:[\w-]+ )?(?:owner|company|seller|agent|shareholders?)|"
+    r"(?:the )?(?:cash |final |purchase )?(?:price|proceeds|payment|cash|consideration|installment)"
+    r") (?:was |were )?)?"
+    r"(?:paid|wired|remitted|reimbursed|disbursed|received|collected|released)\b",
+    re.I,
+)
+_PRICE = r",? for (?:cash|[$£€]\d[\d,.]*(?: (?:million|billion))?(?: in cash)?)$"
+_SEPARATE_TIMING = re.compile(
+    r"\b(?:after|before|earlier|later|since|until|prior|following|deferred|delayed|"
+    r"next|last|during|option|(?:19|20)\d{2}|" + "|".join(MONTHS) + r")\b",
+    re.I,
+)
+
+
+def _payment_detail(text: str) -> bool:
+    """Only set aside one payment clause, never another purchase or co-buyer."""
+    return bool(_PAYMENT_ACTION.match(text)) and not re.search(
+        r"\b(?:and|purchased|bought|acquired|sold|transferred|conveyed|closed)\b", text, re.I
+    )
+
+
+def _dated_transfer(masked: str, target: str, buyer: str) -> bool:
+    """Bind the date to an explicit transfer before admitting surrounding payment details."""
+    if _ambiguous_date_or_scope(masked):
+        return False
+    text = parse_input(masked, buyer, target)
+    if text is None or _SEPARATE_TIMING.search(text):
+        return False
+    text = text.rstrip(".")
+    lead = re.match(
+        r"(?:(?:on|effective) that date,?|at the that date closing,?|"
+        r"the (?:deal|transaction) closed on that date when) ",
+        text,
+        re.I,
+    )
+    if lead:
+        clause = text[lead.end() :]
+    else:
+        # A trailing date must follow the transfer, not a payment for it.
+        date_match = re.search(r" (?:on|effective) that date\b", text, re.I)
+        if not date_match:
+            return False
+        clause, tail = text[: date_match.start()], text[date_match.end() :]
+        detail = re.fullmatch(r",? (?:and|with) (.+)", tail, re.I)
+        if (
+            tail
+            and not re.fullmatch(_PRICE, tail, re.I)
+            and not (detail and _payment_detail(detail[1]))
+        ):
+            return False
+
+    prefix = re.match(r"(.+?) (?:when|and) (.+)", clause, re.I)
+    if prefix and _payment_detail(prefix[1]):
+        clause = prefix[2]
+    if lead:
+        tail_match = re.search(r",? (?:and|with) (.+)$", clause, re.I)
+        if tail_match and _payment_detail(tail_match[1]):
+            clause = clause[: tail_match.start()]
+    clause = re.sub(_PRICE, "", clause, flags=re.I)
+    if _SALE.fullmatch(clause):
+        # Only this explicitly directed sale may pass the disposal veto.
+        masked = re.sub(r"\bsold\b", "", masked, count=1, flags=re.I)
+    elif not _TRANSFER.fullmatch(clause):
+        return False
+    return _eligible_closing(masked, target)
+
+
 def _extract(
     source: Passage,
     target: str,
@@ -278,7 +373,7 @@ def _extract(
         if scoped_buyer and buyer_check is not BuyerCheck.CLAUSE:
             if _buyer_is_seller(masked, target, scoped_buyer):
                 return None
-            if buyer_check is BuyerCheck.PAYMENT and _payment_recipient_only(
+            if buyer_check in (BuyerCheck.PAYMENT, BuyerCheck.TRANSFER) and _payment_recipient_only(
                 masked, target, scoped_buyer
             ):
                 return None
@@ -312,16 +407,26 @@ def _extract(
     ):
         clause = before[:-4]
     else:
+        clause = None
+    if confirm_completion is not None and expanded:
+        if (
+            clause is not None
+            and _COMPLETED.search(clause)
+            and re.search(rf"(?<!\w){re.escape(target)}(?!\w)", clause)
+            and _eligible_closing(masked, target)
+        ):
+            return (event, "nli") if confirm_completion(masked) else None
+        if (
+            scoped_buyer
+            and buyer_check is BuyerCheck.TRANSFER
+            and _dated_transfer(masked, target, scoped_buyer)
+        ):
+            return (event, "transfer") if confirm_completion(masked) else None
+        return None
+    if clause is None:
         return None
     if confirm_completion is not None:
-        if expanded:
-            if (
-                not _COMPLETED.search(clause)
-                or not re.search(rf"(?<!\w){re.escape(target)}(?!\w)", clause)
-                or not _eligible_closing(masked, target)
-            ):
-                return None
-        elif (
+        if (
             _UNRESOLVED.search(clause)
             or _OTHER_EVENT.search(clause)
             or re.search(r"\. [A-Z]", masked)
@@ -344,7 +449,7 @@ def verify_acquisition(
     expanded: bool = False,
     scoped_buyer: str | None = None,
     parse: Parser | None = None,
-    buyer_check: BuyerCheck = BuyerCheck.PAYMENT,
+    buyer_check: BuyerCheck = BuyerCheck.TRANSFER,
 ) -> Decision:
     """Compare an inclusive event date with evidence available at an inclusive instant."""
     if cutoff.utcoffset() is None:

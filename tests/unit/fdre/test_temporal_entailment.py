@@ -508,3 +508,124 @@ def test_payment_recipient_cannot_supply_or_displace_the_closing_date() -> None:
 
 def test_date_on_purchase_can_precede_the_payment_date() -> None:
     assert scoped("We received cash after we acquired Orbit on October 13, 2023.") == "yes"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "On October 13, 2023, we purchased Orbit.",
+        "The Company purchased Orbit on October 13, 2023.",
+        "Effective October 13, 2023, Summit purchased all of the shares of Orbit.",
+        "On October 13, 2023, Summit took ownership of Orbit.",
+        "At the October 13, 2023 closing, Summit purchased Orbit and paid Delta.",
+        "The company purchased Orbit for cash on October 13, 2023.",
+        "On October 13, 2023, we purchased Orbit for $8 million.",
+        "We purchased Orbit on October 13, 2023 for $5.5 million in cash.",
+        "On October 13, 2023, Summit purchased all of the issued and outstanding shares of Orbit.",
+        "Summit acquired Orbit effective October 13, 2023, and the seller received cash.",
+        "On October 13, 2023, Delta sold Orbit to Summit.",
+        "Delta sold Orbit to Summit on October 13, 2023.",
+        "Orbit was sold by Delta to Summit on October 13, 2023.",
+        "Every share of Orbit was sold to us on October 13, 2023.",
+        "On October 13, 2023, Orbit was sold to us and the former owner received cash.",
+        "Orbit was purchased by Summit on October 13, 2023 and its agent wired the funds.",
+        "All shares of Orbit were transferred to the Company on October 13, 2023.",
+        "Ownership of Orbit was conveyed to Summit on October 13, 2023.",
+        "Orbit was purchased from Delta by Summit on October 13, 2023.",
+        "The acquisition of Orbit by Summit closed on October 13, 2023, with cash paid to Delta.",
+        "Delta received cash when Summit purchased Orbit on October 13, 2023.",
+        "Orbit was acquired by Summit on October 13, 2023 and Delta collected the proceeds.",
+    ],
+)
+def test_dated_ownership_transfer_keeps_the_whole_model_input_and_date_order(text: str) -> None:
+    seen = []
+
+    def confirm(masked: str) -> bool:
+        seen.append(masked)
+        return True
+
+    for by, cutoff, day, expected in [
+        (CLOSED, FILED - timedelta(seconds=1), CLOSED, "unknown"),
+        (BEFORE, FILED, CLOSED, "no"),
+        (CLOSED, FILED, CLOSED, "yes"),
+        (BEFORE, FILED, BEFORE, "yes"),
+    ]:
+        passage = Passage(text.replace("13,", f"{day.day},"), FILED, "source")
+        decision = verify_acquisition(
+            "Orbit", by, cutoff, [passage], confirm_completion=confirm, scoped_buyer="Summit"
+        )
+        assert decision.verdict == expected
+        assert decision.citation == (None if expected == "unknown" else "source")
+        assert decision.event_date == (None if expected == "unknown" else day)
+    assert seen == [text.replace("October 13, 2023", "that date")] * 3
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "On October 13, 2023, Summit sold Orbit to Delta.",
+        "Orbit was sold by Summit to Delta on October 13, 2023.",
+        "Delta sold Orbit to Summit Energy on October 13, 2023.",
+        "We sold Orbit to Summit on October 13, 2023.",
+        "On October 13, 2023, Delta purchased Orbit and paid Summit.",
+        "Orbit was purchased from Summit by Delta on October 13, 2023.",
+        "Ownership of Orbit was transferred to Summit's subsidiary on October 13, 2023.",
+        "North Summit purchased Orbit on October 13, 2023.",
+        "Summit purchased Orbit Energy on October 13, 2023.",
+        "On October 13, 2023, Summit purchased Orbit shares.",
+        "Summit purchased some of the shares of Orbit on October 13, 2023.",
+        "Shares of Orbit were sold to Summit on October 13, 2023.",
+        "On October 13, 2023, we purchased 30% of Orbit.",
+        "We purchased Orbit by October 13, 2023.",
+        "On October 13, 2023, we paid for Orbit, which we purchased in March.",
+        "We purchased Orbit and paid Delta on October 13, 2023.",
+        "We purchased Orbit last year when Delta received cash on October 13, 2023.",
+        "Summit purchased Orbit on October 13, 2023, subject to regulatory approval.",
+        "Summit purchased Orbit on October 13, 2023 or the next day.",
+        "On October 13, 2023, Delta released cash held since 2020 when Summit purchased Orbit.",
+        "On October 13, 2023, Summit purchased Orbit and Delta bonds for cash.",
+        "On October 13, 2023, Summit purchased Orbit and Delta shares with proceeds received.",
+        "On October 13, 2023, Delta released funds deposited in March when Summit purchased Orbit.",
+        "Summit purchased Orbit on October 13, 2023, with cash and title deferred until next year.",
+        "On October 13, 2023, Summit purchased Orbit after Delta received cash.",
+        "We purchased Orbit and the seller was paid on October 13, 2023.",
+        "On October 13, 2023, Summit purchased Orbit and paid Delta for a minority stake.",
+        "Summit purchased Orbit on October 13, 2023 and paid for an option to acquire it later.",
+        "On October 13, 2023, Summit purchased Orbit and Delta bonds and paid in cash.",
+        "On October 13, 2023, Delta sold Orbit to Summit and Partners and received payment.",
+        "On October 13, 2023, Delta said it sold Orbit to Summit.",
+        "On October 13, 2023, Delta sold Orbit to Summit if its board approved.",
+        "A planned closing occurred when Summit purchased Orbit on October 13, 2023.",
+        "The Company did not purchase Orbit on October 13, 2023.",
+        "Summit signed an agreement to purchase Orbit on October 13, 2023.",
+    ],
+)
+def test_transfer_requires_a_dated_whole_purchase_by_the_named_buyer(text: str) -> None:
+    result = verify_acquisition(
+        "Orbit",
+        CLOSED,
+        FILED,
+        [Passage(text, FILED, "report")],
+        scoped_buyer="Summit",
+        confirm_completion=lambda _: pytest.fail("unverified transfer reached the model"),
+    )
+    assert (result.verdict, result.event_date, result.citation) == ("unknown", None, None)
+
+
+@pytest.mark.parametrize(("count", "supported"), [(1, False), (2, True)])
+def test_dated_transfer_cannot_override_the_model_or_conflicting_evidence(
+    count: int, supported: bool
+) -> None:
+    sales = [
+        Passage(f"Delta sold Orbit to Summit on October {day}, 2023.", FILED, str(day))
+        for day in (12, 13)
+    ]
+    result = verify_acquisition(
+        "Orbit",
+        CLOSED,
+        FILED,
+        sales[:count],
+        scoped_buyer="Summit",
+        confirm_completion=lambda _: supported,
+    )
+    assert result.verdict == "unknown" and result.citation is None
