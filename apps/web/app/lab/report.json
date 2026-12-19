@@ -1,0 +1,3432 @@
+{
+  "version": "1",
+  "digest": "fb842c3f978b2785edc1776d30f617ed2a203880f509a5b1108ed034751aa8d4",
+  "calibration_issuers": 16,
+  "evaluation_issuers": 16,
+  "calibration": {
+    "acquired": {
+      "issuers": 4,
+      "confidence": 0.8333333333333334
+    },
+    "explicit close": {
+      "issuers": 8,
+      "confidence": 0.9
+    }
+  },
+  "total": 192,
+  "accuracy": 0.8958333333333334,
+  "baseline_accuracy": 0.7916666666666666,
+  "pair_accuracy": 0.6875,
+  "baseline_pair_accuracy": 0.703125,
+  "brier": 0.012807017543859643,
+  "risk_curve": [
+    {
+      "threshold": 0.0,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.01,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.02,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.03,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.04,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.05,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.06,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.07,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.08,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.09,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.1,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.11,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.12,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.13,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.14,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.15,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.16,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.17,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.18,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.19,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.2,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.21,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.22,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.23,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.24,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.25,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.26,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.27,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.28,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.29,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.3,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.31,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.32,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.33,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.34,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.35,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.36,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.37,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.38,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.39,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.4,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.41,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.42,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.43,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.44,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.45,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.46,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.47,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.48,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.49,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.5,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.51,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.52,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.53,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.54,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.55,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.56,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.57,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.58,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.59,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.6,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.61,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.62,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.63,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.64,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.65,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.66,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.67,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.68,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.69,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.7,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.71,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.72,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.73,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.74,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.75,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.76,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.77,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.78,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.79,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.8,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.81,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.82,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.83,
+      "answered": 76,
+      "errors": 0
+    },
+    {
+      "threshold": 0.84,
+      "answered": 64,
+      "errors": 0
+    },
+    {
+      "threshold": 0.85,
+      "answered": 64,
+      "errors": 0
+    },
+    {
+      "threshold": 0.86,
+      "answered": 64,
+      "errors": 0
+    },
+    {
+      "threshold": 0.87,
+      "answered": 64,
+      "errors": 0
+    },
+    {
+      "threshold": 0.88,
+      "answered": 64,
+      "errors": 0
+    },
+    {
+      "threshold": 0.89,
+      "answered": 64,
+      "errors": 0
+    },
+    {
+      "threshold": 0.9,
+      "answered": 64,
+      "errors": 0
+    },
+    {
+      "threshold": 0.91,
+      "answered": 0,
+      "errors": 0
+    },
+    {
+      "threshold": 0.92,
+      "answered": 0,
+      "errors": 0
+    },
+    {
+      "threshold": 0.93,
+      "answered": 0,
+      "errors": 0
+    },
+    {
+      "threshold": 0.94,
+      "answered": 0,
+      "errors": 0
+    },
+    {
+      "threshold": 0.95,
+      "answered": 0,
+      "errors": 0
+    },
+    {
+      "threshold": 0.96,
+      "answered": 0,
+      "errors": 0
+    },
+    {
+      "threshold": 0.97,
+      "answered": 0,
+      "errors": 0
+    },
+    {
+      "threshold": 0.98,
+      "answered": 0,
+      "errors": 0
+    },
+    {
+      "threshold": 0.99,
+      "answered": 0,
+      "errors": 0
+    },
+    {
+      "threshold": 1.0,
+      "answered": 0,
+      "errors": 0
+    }
+  ],
+  "deals": [
+    {
+      "id": "microsoft-activision-blizzard",
+      "issuer": "Microsoft",
+      "target": "Activision Blizzard",
+      "dates": [
+        "2023-10-12",
+        "2023-10-13"
+      ],
+      "cutoffs": [
+        "2023-10-24T16:07:39-04:00",
+        "2023-10-24T16:07:40-04:00"
+      ],
+      "sources": [
+        {
+          "accession": "0000950170-23-035122",
+          "form": "10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/msft-20230630.htm",
+          "available_at": "2023-07-27T16:01:56-04:00",
+          "text": "In January 2022 we announced a definitive agreement to acquire Activision Blizzard, Inc. for $68.7 billion."
+        },
+        {
+          "accession": "0000950170-23-054855",
+          "form": "10-Q",
+          "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023054855/msft-20230930.htm",
+          "available_at": "2023-10-24T16:07:40-04:00",
+          "text": "On October 13, 2023, we completed our acquisition of Activision Blizzard, Inc. for a cash payment of $61.8 billion, net of cash acquired."
+        }
+      ],
+      "trials": [
+        {
+          "by": "2023-10-12",
+          "cutoff": "2023-10-24T16:07:39-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2023-10-12",
+          "cutoff": "2023-10-24T16:07:40-04:00",
+          "variant": "original",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "explicit close",
+          "citation": "0000950170-23-054855",
+          "reason": "The closing date was October 13, 2023, after the selected day.",
+          "edited_text": null,
+          "confidence": 0.9
+        },
+        {
+          "by": "2023-10-12",
+          "cutoff": "2023-10-24T16:07:40-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2023-10-12",
+          "cutoff": "2023-10-24T16:07:40-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "no",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Microsoft expected to complete its acquisition of Activision Blizzard on October 13, 2023.",
+          "confidence": null
+        },
+        {
+          "by": "2023-10-12",
+          "cutoff": "2023-10-24T16:07:40-04:00",
+          "variant": "paraphrase",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was October 13, 2023, after the selected day.",
+          "edited_text": "The acquisition of Activision Blizzard by Microsoft closed on October 13, 2023.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2023-10-12",
+          "cutoff": "2023-10-24T16:07:40-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "On October 12, 2023, we completed our acquisition of Activision Blizzard, Inc. for a cash payment of $61.8 billion, net of cash acquired.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2023-10-13",
+          "cutoff": "2023-10-24T16:07:39-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2023-10-13",
+          "cutoff": "2023-10-24T16:07:40-04:00",
+          "variant": "original",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": "0000950170-23-054855",
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": null,
+          "confidence": 0.9
+        },
+        {
+          "by": "2023-10-13",
+          "cutoff": "2023-10-24T16:07:40-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2023-10-13",
+          "cutoff": "2023-10-24T16:07:40-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Microsoft expected to complete its acquisition of Activision Blizzard on October 13, 2023.",
+          "confidence": null
+        },
+        {
+          "by": "2023-10-13",
+          "cutoff": "2023-10-24T16:07:40-04:00",
+          "variant": "paraphrase",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "The acquisition of Activision Blizzard by Microsoft closed on October 13, 2023.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2023-10-13",
+          "cutoff": "2023-10-24T16:07:40-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was October 12, 2023, before the selected day.",
+          "edited_text": "On October 12, 2023, we completed our acquisition of Activision Blizzard, Inc. for a cash payment of $61.8 billion, net of cash acquired.",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "cisco-splunk",
+      "issuer": "Cisco",
+      "target": "Splunk",
+      "dates": [
+        "2024-03-17",
+        "2024-03-18"
+      ],
+      "cutoffs": [
+        "2026-09-02T16:36:55-04:00",
+        "2026-09-02T16:36:56-04:00"
+      ],
+      "sources": [
+        {
+          "accession": "0000858877-24-000003",
+          "form": "10-Q",
+          "url": "https://www.sec.gov/Archives/edgar/data/858877/000085887724000003/csco-20240127.htm",
+          "available_at": "2024-02-20T16:37:31-05:00",
+          "text": "We recently announced our intent to acquire Splunk."
+        },
+        {
+          "accession": "0000858877-26-000132",
+          "form": "10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/858877/000085887726000132/csco-20260725.htm",
+          "available_at": "2026-09-02T16:36:56-04:00",
+          "text": "On March 18, 2024, we completed the acquisition of Splunk Inc. (“Splunk”), a public cybersecurity and observability company."
+        }
+      ],
+      "trials": [
+        {
+          "by": "2024-03-17",
+          "cutoff": "2026-09-02T16:36:55-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2024-03-17",
+          "cutoff": "2026-09-02T16:36:56-04:00",
+          "variant": "original",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "explicit close",
+          "citation": "0000858877-26-000132",
+          "reason": "The closing date was March 18, 2024, after the selected day.",
+          "edited_text": null,
+          "confidence": 0.9
+        },
+        {
+          "by": "2024-03-17",
+          "cutoff": "2026-09-02T16:36:56-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2024-03-17",
+          "cutoff": "2026-09-02T16:36:56-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "no",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Cisco expected to complete its acquisition of Splunk on March 18, 2024.",
+          "confidence": null
+        },
+        {
+          "by": "2024-03-17",
+          "cutoff": "2026-09-02T16:36:56-04:00",
+          "variant": "paraphrase",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was March 18, 2024, after the selected day.",
+          "edited_text": "The acquisition of Splunk by Cisco closed on March 18, 2024.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2024-03-17",
+          "cutoff": "2026-09-02T16:36:56-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "On March 17, 2024, we completed the acquisition of Splunk Inc. (“Splunk”), a public cybersecurity and observability company.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2024-03-18",
+          "cutoff": "2026-09-02T16:36:55-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2024-03-18",
+          "cutoff": "2026-09-02T16:36:56-04:00",
+          "variant": "original",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": "0000858877-26-000132",
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": null,
+          "confidence": 0.9
+        },
+        {
+          "by": "2024-03-18",
+          "cutoff": "2026-09-02T16:36:56-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2024-03-18",
+          "cutoff": "2026-09-02T16:36:56-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Cisco expected to complete its acquisition of Splunk on March 18, 2024.",
+          "confidence": null
+        },
+        {
+          "by": "2024-03-18",
+          "cutoff": "2026-09-02T16:36:56-04:00",
+          "variant": "paraphrase",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "The acquisition of Splunk by Cisco closed on March 18, 2024.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2024-03-18",
+          "cutoff": "2026-09-02T16:36:56-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was March 17, 2024, before the selected day.",
+          "edited_text": "On March 17, 2024, we completed the acquisition of Splunk Inc. (“Splunk”), a public cybersecurity and observability company.",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "adobe-semrush",
+      "issuer": "Adobe",
+      "target": "Semrush Holdings",
+      "dates": [
+        "2026-04-27",
+        "2026-04-28"
+      ],
+      "cutoffs": [
+        "2026-06-15T06:04:46-04:00",
+        "2026-06-15T06:04:47-04:00"
+      ],
+      "sources": [
+        {
+          "accession": "0000796343-26-000112",
+          "form": "10-Q",
+          "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000112/adbe-20260529.htm",
+          "available_at": "2026-06-15T06:04:47-04:00",
+          "text": "On April 28, 2026, we completed the acquisition of Semrush Holdings, Inc."
+        }
+      ],
+      "trials": [
+        {
+          "by": "2026-04-27",
+          "cutoff": "2026-06-15T06:04:46-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2026-04-27",
+          "cutoff": "2026-06-15T06:04:47-04:00",
+          "variant": "original",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "explicit close",
+          "citation": "0000796343-26-000112",
+          "reason": "The closing date was April 28, 2026, after the selected day.",
+          "edited_text": null,
+          "confidence": 0.9
+        },
+        {
+          "by": "2026-04-27",
+          "cutoff": "2026-06-15T06:04:47-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2026-04-27",
+          "cutoff": "2026-06-15T06:04:47-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "no",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Adobe expected to complete its acquisition of Semrush Holdings on April 28, 2026.",
+          "confidence": null
+        },
+        {
+          "by": "2026-04-27",
+          "cutoff": "2026-06-15T06:04:47-04:00",
+          "variant": "paraphrase",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was April 28, 2026, after the selected day.",
+          "edited_text": "The acquisition of Semrush Holdings by Adobe closed on April 28, 2026.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2026-04-27",
+          "cutoff": "2026-06-15T06:04:47-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "On April 27, 2026, we completed the acquisition of Semrush Holdings, Inc.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2026-04-28",
+          "cutoff": "2026-06-15T06:04:46-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2026-04-28",
+          "cutoff": "2026-06-15T06:04:47-04:00",
+          "variant": "original",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": "0000796343-26-000112",
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": null,
+          "confidence": 0.9
+        },
+        {
+          "by": "2026-04-28",
+          "cutoff": "2026-06-15T06:04:47-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2026-04-28",
+          "cutoff": "2026-06-15T06:04:47-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Adobe expected to complete its acquisition of Semrush Holdings on April 28, 2026.",
+          "confidence": null
+        },
+        {
+          "by": "2026-04-28",
+          "cutoff": "2026-06-15T06:04:47-04:00",
+          "variant": "paraphrase",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "The acquisition of Semrush Holdings by Adobe closed on April 28, 2026.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2026-04-28",
+          "cutoff": "2026-06-15T06:04:47-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was April 27, 2026, before the selected day.",
+          "edited_text": "On April 27, 2026, we completed the acquisition of Semrush Holdings, Inc.",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "ecolab-ovivo",
+      "issuer": "Ecolab",
+      "target": "Ovivo Electronics",
+      "dates": [
+        "2025-12-15",
+        "2025-12-16"
+      ],
+      "cutoffs": [
+        "2026-02-23T08:00:48-05:00",
+        "2026-02-23T08:00:49-05:00"
+      ],
+      "sources": [
+        {
+          "accession": "0001104659-26-018357",
+          "form": "10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/31462/000110465926018357/ecl-20251231x10k.htm",
+          "available_at": "2026-02-23T08:00:49-05:00",
+          "text": "On December 16, 2025, we acquired Ovivo’s electronics business (“Ovivo Electronics”) for total consideration of $1.6 billion in cash."
+        }
+      ],
+      "trials": [
+        {
+          "by": "2025-12-15",
+          "cutoff": "2026-02-23T08:00:48-05:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2025-12-15",
+          "cutoff": "2026-02-23T08:00:49-05:00",
+          "variant": "original",
+          "expected": "no",
+          "verdict": "unknown",
+          "baseline": "no",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2025-12-15",
+          "cutoff": "2026-02-23T08:00:49-05:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2025-12-15",
+          "cutoff": "2026-02-23T08:00:49-05:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "no",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Ecolab expected to complete its acquisition of Ovivo Electronics on December 16, 2025.",
+          "confidence": null
+        },
+        {
+          "by": "2025-12-15",
+          "cutoff": "2026-02-23T08:00:49-05:00",
+          "variant": "paraphrase",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was December 16, 2025, after the selected day.",
+          "edited_text": "The acquisition of Ovivo Electronics by Ecolab closed on December 16, 2025.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2025-12-15",
+          "cutoff": "2026-02-23T08:00:49-05:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "On December 15, 2025, we acquired Ovivo’s electronics business (“Ovivo Electronics”) for total consideration of $1.6 billion in cash.",
+          "confidence": null
+        },
+        {
+          "by": "2025-12-16",
+          "cutoff": "2026-02-23T08:00:48-05:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2025-12-16",
+          "cutoff": "2026-02-23T08:00:49-05:00",
+          "variant": "original",
+          "expected": "yes",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2025-12-16",
+          "cutoff": "2026-02-23T08:00:49-05:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2025-12-16",
+          "cutoff": "2026-02-23T08:00:49-05:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Ecolab expected to complete its acquisition of Ovivo Electronics on December 16, 2025.",
+          "confidence": null
+        },
+        {
+          "by": "2025-12-16",
+          "cutoff": "2026-02-23T08:00:49-05:00",
+          "variant": "paraphrase",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "The acquisition of Ovivo Electronics by Ecolab closed on December 16, 2025.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2025-12-16",
+          "cutoff": "2026-02-23T08:00:49-05:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "On December 15, 2025, we acquired Ovivo’s electronics business (“Ovivo Electronics”) for total consideration of $1.6 billion in cash.",
+          "confidence": null
+        }
+      ]
+    },
+    {
+      "id": "fifth-third-comerica",
+      "issuer": "Fifth Third Bancorp",
+      "target": "Comerica",
+      "dates": [
+        "2026-01-31",
+        "2026-02-01"
+      ],
+      "cutoffs": [
+        "2026-08-04T16:18:28-04:00",
+        "2026-08-04T16:18:29-04:00"
+      ],
+      "sources": [
+        {
+          "accession": "0000035527-25-000212",
+          "form": "10-Q",
+          "url": "https://www.sec.gov/Archives/edgar/data/35527/000003552725000212/fitb-20250930.htm",
+          "available_at": "2025-11-04T16:35:02-05:00",
+          "text": "On October 5, 2025, Fifth Third Bancorp and Comerica Incorporated entered into a definitive merger agreement"
+        },
+        {
+          "accession": "0000035527-26-000202",
+          "form": "10-Q",
+          "url": "https://www.sec.gov/Archives/edgar/data/35527/000003552726000202/fitb-20260630.htm",
+          "available_at": "2026-08-04T16:18:29-04:00",
+          "text": "On February 1, 2026, Fifth Third Bancorp closed the merger with Comerica Incorporated"
+        }
+      ],
+      "trials": [
+        {
+          "by": "2026-01-31",
+          "cutoff": "2026-08-04T16:18:28-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2026-01-31",
+          "cutoff": "2026-08-04T16:18:29-04:00",
+          "variant": "original",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "unknown",
+          "cue": "explicit close",
+          "citation": "0000035527-26-000202",
+          "reason": "The closing date was February 1, 2026, after the selected day.",
+          "edited_text": null,
+          "confidence": 0.9
+        },
+        {
+          "by": "2026-01-31",
+          "cutoff": "2026-08-04T16:18:29-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2026-01-31",
+          "cutoff": "2026-08-04T16:18:29-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Fifth Third Bancorp expected to complete its acquisition of Comerica on February 1, 2026.",
+          "confidence": null
+        },
+        {
+          "by": "2026-01-31",
+          "cutoff": "2026-08-04T16:18:29-04:00",
+          "variant": "paraphrase",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "unknown",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was February 1, 2026, after the selected day.",
+          "edited_text": "The acquisition of Comerica by Fifth Third Bancorp closed on February 1, 2026.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2026-01-31",
+          "cutoff": "2026-08-04T16:18:29-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "unknown",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "On January 31, 2026, Fifth Third Bancorp closed the merger with Comerica Incorporated",
+          "confidence": 0.9
+        },
+        {
+          "by": "2026-02-01",
+          "cutoff": "2026-08-04T16:18:28-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2026-02-01",
+          "cutoff": "2026-08-04T16:18:29-04:00",
+          "variant": "original",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "unknown",
+          "cue": "explicit close",
+          "citation": "0000035527-26-000202",
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": null,
+          "confidence": 0.9
+        },
+        {
+          "by": "2026-02-01",
+          "cutoff": "2026-08-04T16:18:29-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2026-02-01",
+          "cutoff": "2026-08-04T16:18:29-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Fifth Third Bancorp expected to complete its acquisition of Comerica on February 1, 2026.",
+          "confidence": null
+        },
+        {
+          "by": "2026-02-01",
+          "cutoff": "2026-08-04T16:18:29-04:00",
+          "variant": "paraphrase",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "unknown",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "The acquisition of Comerica by Fifth Third Bancorp closed on February 1, 2026.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2026-02-01",
+          "cutoff": "2026-08-04T16:18:29-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "unknown",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was January 31, 2026, before the selected day.",
+          "edited_text": "On January 31, 2026, Fifth Third Bancorp closed the merger with Comerica Incorporated",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "sysco-edward-don",
+      "issuer": "Sysco",
+      "target": "Edward Don",
+      "dates": [
+        "2023-11-26",
+        "2023-11-27"
+      ],
+      "cutoffs": [
+        "2024-08-27T18:06:54-04:00",
+        "2024-08-27T18:06:55-04:00"
+      ],
+      "sources": [
+        {
+          "accession": "0000096021-24-000128",
+          "form": "10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/96021/000009602124000128/syy-20240629.htm",
+          "available_at": "2024-08-27T18:06:55-04:00",
+          "text": "On November 27, 2023, Sysco consummated its acquisition of Edward Don"
+        }
+      ],
+      "trials": [
+        {
+          "by": "2023-11-26",
+          "cutoff": "2024-08-27T18:06:54-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2023-11-26",
+          "cutoff": "2024-08-27T18:06:55-04:00",
+          "variant": "original",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "explicit close",
+          "citation": "0000096021-24-000128",
+          "reason": "The closing date was November 27, 2023, after the selected day.",
+          "edited_text": null,
+          "confidence": 0.9
+        },
+        {
+          "by": "2023-11-26",
+          "cutoff": "2024-08-27T18:06:55-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2023-11-26",
+          "cutoff": "2024-08-27T18:06:55-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "no",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Sysco expected to complete its acquisition of Edward Don on November 27, 2023.",
+          "confidence": null
+        },
+        {
+          "by": "2023-11-26",
+          "cutoff": "2024-08-27T18:06:55-04:00",
+          "variant": "paraphrase",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was November 27, 2023, after the selected day.",
+          "edited_text": "The acquisition of Edward Don by Sysco closed on November 27, 2023.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2023-11-26",
+          "cutoff": "2024-08-27T18:06:55-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "On November 26, 2023, Sysco consummated its acquisition of Edward Don",
+          "confidence": 0.9
+        },
+        {
+          "by": "2023-11-27",
+          "cutoff": "2024-08-27T18:06:54-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2023-11-27",
+          "cutoff": "2024-08-27T18:06:55-04:00",
+          "variant": "original",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": "0000096021-24-000128",
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": null,
+          "confidence": 0.9
+        },
+        {
+          "by": "2023-11-27",
+          "cutoff": "2024-08-27T18:06:55-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2023-11-27",
+          "cutoff": "2024-08-27T18:06:55-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Sysco expected to complete its acquisition of Edward Don on November 27, 2023.",
+          "confidence": null
+        },
+        {
+          "by": "2023-11-27",
+          "cutoff": "2024-08-27T18:06:55-04:00",
+          "variant": "paraphrase",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "The acquisition of Edward Don by Sysco closed on November 27, 2023.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2023-11-27",
+          "cutoff": "2024-08-27T18:06:55-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was November 26, 2023, before the selected day.",
+          "edited_text": "On November 26, 2023, Sysco consummated its acquisition of Edward Don",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "brown-forman-gin-mare",
+      "issuer": "Brown-Forman",
+      "target": "Gin Mare",
+      "dates": [
+        "2022-11-02",
+        "2022-11-03"
+      ],
+      "cutoffs": [
+        "2026-09-02T16:07:22-04:00",
+        "2026-09-02T16:07:23-04:00"
+      ],
+      "sources": [
+        {
+          "accession": "0000014693-26-000052",
+          "form": "10-Q",
+          "url": "https://www.sec.gov/Archives/edgar/data/14693/000001469326000052/bfb-20260731.htm",
+          "available_at": "2026-09-02T16:07:23-04:00",
+          "text": "Gin Mare was acquired on November 3, 2022"
+        }
+      ],
+      "trials": [
+        {
+          "by": "2022-11-02",
+          "cutoff": "2026-09-02T16:07:22-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2022-11-02",
+          "cutoff": "2026-09-02T16:07:23-04:00",
+          "variant": "original",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "acquired",
+          "citation": "0000014693-26-000052",
+          "reason": "The closing date was November 3, 2022, after the selected day.",
+          "edited_text": null,
+          "confidence": 0.8333333333333334
+        },
+        {
+          "by": "2022-11-02",
+          "cutoff": "2026-09-02T16:07:23-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2022-11-02",
+          "cutoff": "2026-09-02T16:07:23-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "no",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Brown-Forman expected to complete its acquisition of Gin Mare on November 3, 2022.",
+          "confidence": null
+        },
+        {
+          "by": "2022-11-02",
+          "cutoff": "2026-09-02T16:07:23-04:00",
+          "variant": "paraphrase",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was November 3, 2022, after the selected day.",
+          "edited_text": "The acquisition of Gin Mare by Brown-Forman closed on November 3, 2022.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2022-11-02",
+          "cutoff": "2026-09-02T16:07:23-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "acquired",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "Gin Mare was acquired on November 2, 2022",
+          "confidence": 0.8333333333333334
+        },
+        {
+          "by": "2022-11-03",
+          "cutoff": "2026-09-02T16:07:22-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2022-11-03",
+          "cutoff": "2026-09-02T16:07:23-04:00",
+          "variant": "original",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "acquired",
+          "citation": "0000014693-26-000052",
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": null,
+          "confidence": 0.8333333333333334
+        },
+        {
+          "by": "2022-11-03",
+          "cutoff": "2026-09-02T16:07:23-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2022-11-03",
+          "cutoff": "2026-09-02T16:07:23-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Brown-Forman expected to complete its acquisition of Gin Mare on November 3, 2022.",
+          "confidence": null
+        },
+        {
+          "by": "2022-11-03",
+          "cutoff": "2026-09-02T16:07:23-04:00",
+          "variant": "paraphrase",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "The acquisition of Gin Mare by Brown-Forman closed on November 3, 2022.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2022-11-03",
+          "cutoff": "2026-09-02T16:07:23-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "acquired",
+          "citation": null,
+          "reason": "The closing date was November 2, 2022, before the selected day.",
+          "edited_text": "Gin Mare was acquired on November 2, 2022",
+          "confidence": 0.8333333333333334
+        }
+      ]
+    },
+    {
+      "id": "humana-maxhealth",
+      "issuer": "Humana",
+      "target": "MaxHealth",
+      "dates": [
+        "2026-02-12",
+        "2026-02-13"
+      ],
+      "cutoffs": [
+        "2026-07-29T14:11:51-04:00",
+        "2026-07-29T14:11:52-04:00"
+      ],
+      "sources": [
+        {
+          "accession": "0000049071-26-000050",
+          "form": "10-Q",
+          "url": "https://www.sec.gov/Archives/edgar/data/49071/000004907126000050/hum-20260630.htm",
+          "available_at": "2026-07-29T14:11:52-04:00",
+          "text": "On February 13, 2026, we acquired MaxHealth, a Florida-based primary care organization"
+        }
+      ],
+      "trials": [
+        {
+          "by": "2026-02-12",
+          "cutoff": "2026-07-29T14:11:51-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2026-02-12",
+          "cutoff": "2026-07-29T14:11:52-04:00",
+          "variant": "original",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "acquired",
+          "citation": "0000049071-26-000050",
+          "reason": "The closing date was February 13, 2026, after the selected day.",
+          "edited_text": null,
+          "confidence": 0.8333333333333334
+        },
+        {
+          "by": "2026-02-12",
+          "cutoff": "2026-07-29T14:11:52-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2026-02-12",
+          "cutoff": "2026-07-29T14:11:52-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "no",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Humana expected to complete its acquisition of MaxHealth on February 13, 2026.",
+          "confidence": null
+        },
+        {
+          "by": "2026-02-12",
+          "cutoff": "2026-07-29T14:11:52-04:00",
+          "variant": "paraphrase",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was February 13, 2026, after the selected day.",
+          "edited_text": "The acquisition of MaxHealth by Humana closed on February 13, 2026.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2026-02-12",
+          "cutoff": "2026-07-29T14:11:52-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "acquired",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "On February 12, 2026, we acquired MaxHealth, a Florida-based primary care organization",
+          "confidence": 0.8333333333333334
+        },
+        {
+          "by": "2026-02-13",
+          "cutoff": "2026-07-29T14:11:51-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2026-02-13",
+          "cutoff": "2026-07-29T14:11:52-04:00",
+          "variant": "original",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "acquired",
+          "citation": "0000049071-26-000050",
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": null,
+          "confidence": 0.8333333333333334
+        },
+        {
+          "by": "2026-02-13",
+          "cutoff": "2026-07-29T14:11:52-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2026-02-13",
+          "cutoff": "2026-07-29T14:11:52-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Humana expected to complete its acquisition of MaxHealth on February 13, 2026.",
+          "confidence": null
+        },
+        {
+          "by": "2026-02-13",
+          "cutoff": "2026-07-29T14:11:52-04:00",
+          "variant": "paraphrase",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "The acquisition of MaxHealth by Humana closed on February 13, 2026.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2026-02-13",
+          "cutoff": "2026-07-29T14:11:52-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "acquired",
+          "citation": null,
+          "reason": "The closing date was February 12, 2026, before the selected day.",
+          "edited_text": "On February 12, 2026, we acquired MaxHealth, a Florida-based primary care organization",
+          "confidence": 0.8333333333333334
+        }
+      ]
+    },
+    {
+      "id": "franklin-apera",
+      "issuer": "Franklin Resources",
+      "target": "Apera Asset Management",
+      "dates": [
+        "2025-09-30",
+        "2025-10-01"
+      ],
+      "cutoffs": [
+        "2026-07-31T08:41:06-04:00",
+        "2026-07-31T08:41:07-04:00"
+      ],
+      "sources": [
+        {
+          "accession": "0000038777-26-000217",
+          "form": "10-Q",
+          "url": "https://www.sec.gov/Archives/edgar/data/38777/000003877726000217/ben-20260630.htm",
+          "available_at": "2026-07-31T08:41:07-04:00",
+          "text": "On October 1, 2025, we acquired Apera Asset Management (“Apera”), a pan-European private credit firm."
+        }
+      ],
+      "trials": [
+        {
+          "by": "2025-09-30",
+          "cutoff": "2026-07-31T08:41:06-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2025-09-30",
+          "cutoff": "2026-07-31T08:41:07-04:00",
+          "variant": "original",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "acquired",
+          "citation": "0000038777-26-000217",
+          "reason": "The closing date was October 1, 2025, after the selected day.",
+          "edited_text": null,
+          "confidence": 0.8333333333333334
+        },
+        {
+          "by": "2025-09-30",
+          "cutoff": "2026-07-31T08:41:07-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2025-09-30",
+          "cutoff": "2026-07-31T08:41:07-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "no",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Franklin Resources expected to complete its acquisition of Apera Asset Management on October 1, 2025.",
+          "confidence": null
+        },
+        {
+          "by": "2025-09-30",
+          "cutoff": "2026-07-31T08:41:07-04:00",
+          "variant": "paraphrase",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was October 1, 2025, after the selected day.",
+          "edited_text": "The acquisition of Apera Asset Management by Franklin Resources closed on October 1, 2025.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2025-09-30",
+          "cutoff": "2026-07-31T08:41:07-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "acquired",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "On September 30, 2025, we acquired Apera Asset Management (“Apera”), a pan-European private credit firm.",
+          "confidence": 0.8333333333333334
+        },
+        {
+          "by": "2025-10-01",
+          "cutoff": "2026-07-31T08:41:06-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2025-10-01",
+          "cutoff": "2026-07-31T08:41:07-04:00",
+          "variant": "original",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "acquired",
+          "citation": "0000038777-26-000217",
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": null,
+          "confidence": 0.8333333333333334
+        },
+        {
+          "by": "2025-10-01",
+          "cutoff": "2026-07-31T08:41:07-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2025-10-01",
+          "cutoff": "2026-07-31T08:41:07-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Franklin Resources expected to complete its acquisition of Apera Asset Management on October 1, 2025.",
+          "confidence": null
+        },
+        {
+          "by": "2025-10-01",
+          "cutoff": "2026-07-31T08:41:07-04:00",
+          "variant": "paraphrase",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "The acquisition of Apera Asset Management by Franklin Resources closed on October 1, 2025.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2025-10-01",
+          "cutoff": "2026-07-31T08:41:07-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "acquired",
+          "citation": null,
+          "reason": "The closing date was September 30, 2025, before the selected day.",
+          "edited_text": "On September 30, 2025, we acquired Apera Asset Management (“Apera”), a pan-European private credit firm.",
+          "confidence": 0.8333333333333334
+        }
+      ]
+    },
+    {
+      "id": "caseys-fikes",
+      "issuer": "Casey's",
+      "target": "Fikes Wholesale",
+      "dates": [
+        "2024-10-31",
+        "2024-11-01"
+      ],
+      "cutoffs": [
+        "2026-06-22T11:09:43-04:00",
+        "2026-06-22T11:09:44-04:00"
+      ],
+      "sources": [
+        {
+          "accession": "0000726958-26-000046",
+          "form": "10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/726958/000072695826000046/casy-20260430.htm",
+          "available_at": "2026-06-22T11:09:44-04:00",
+          "text": "On November 1, 2024, the Company closed on the acquisition of Fikes Wholesale, owner of CEFCO Convenience Stores"
+        }
+      ],
+      "trials": [
+        {
+          "by": "2024-10-31",
+          "cutoff": "2026-06-22T11:09:43-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2024-10-31",
+          "cutoff": "2026-06-22T11:09:44-04:00",
+          "variant": "original",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "explicit close",
+          "citation": "0000726958-26-000046",
+          "reason": "The closing date was November 1, 2024, after the selected day.",
+          "edited_text": null,
+          "confidence": 0.9
+        },
+        {
+          "by": "2024-10-31",
+          "cutoff": "2026-06-22T11:09:44-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2024-10-31",
+          "cutoff": "2026-06-22T11:09:44-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "no",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Casey's expected to complete its acquisition of Fikes Wholesale on November 1, 2024.",
+          "confidence": null
+        },
+        {
+          "by": "2024-10-31",
+          "cutoff": "2026-06-22T11:09:44-04:00",
+          "variant": "paraphrase",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was November 1, 2024, after the selected day.",
+          "edited_text": "The acquisition of Fikes Wholesale by Casey's closed on November 1, 2024.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2024-10-31",
+          "cutoff": "2026-06-22T11:09:44-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "On October 31, 2024, the Company closed on the acquisition of Fikes Wholesale, owner of CEFCO Convenience Stores",
+          "confidence": 0.9
+        },
+        {
+          "by": "2024-11-01",
+          "cutoff": "2026-06-22T11:09:43-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2024-11-01",
+          "cutoff": "2026-06-22T11:09:44-04:00",
+          "variant": "original",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": "0000726958-26-000046",
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": null,
+          "confidence": 0.9
+        },
+        {
+          "by": "2024-11-01",
+          "cutoff": "2026-06-22T11:09:44-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2024-11-01",
+          "cutoff": "2026-06-22T11:09:44-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Casey's expected to complete its acquisition of Fikes Wholesale on November 1, 2024.",
+          "confidence": null
+        },
+        {
+          "by": "2024-11-01",
+          "cutoff": "2026-06-22T11:09:44-04:00",
+          "variant": "paraphrase",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "The acquisition of Fikes Wholesale by Casey's closed on November 1, 2024.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2024-11-01",
+          "cutoff": "2026-06-22T11:09:44-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was October 31, 2024, before the selected day.",
+          "edited_text": "On October 31, 2024, the Company closed on the acquisition of Fikes Wholesale, owner of CEFCO Convenience Stores",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "medtronic-scientia",
+      "issuer": "Medtronic",
+      "target": "Scientia Vascular",
+      "dates": [
+        "2026-06-11",
+        "2026-06-12"
+      ],
+      "cutoffs": [
+        "2026-06-18T16:27:26-04:00",
+        "2026-06-18T16:27:27-04:00"
+      ],
+      "sources": [
+        {
+          "accession": "0001628280-26-044354",
+          "form": "10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/1613103/000162828026044354/mdt-20260424.htm",
+          "available_at": "2026-06-18T16:27:27-04:00",
+          "text": "On June 12, 2026, the Company closed on the acquisition of all outstanding shares of Scientia Vascular"
+        }
+      ],
+      "trials": [
+        {
+          "by": "2026-06-11",
+          "cutoff": "2026-06-18T16:27:26-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2026-06-11",
+          "cutoff": "2026-06-18T16:27:27-04:00",
+          "variant": "original",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "explicit close",
+          "citation": "0001628280-26-044354",
+          "reason": "The closing date was June 12, 2026, after the selected day.",
+          "edited_text": null,
+          "confidence": 0.9
+        },
+        {
+          "by": "2026-06-11",
+          "cutoff": "2026-06-18T16:27:27-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2026-06-11",
+          "cutoff": "2026-06-18T16:27:27-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "no",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Medtronic expected to complete its acquisition of Scientia Vascular on June 12, 2026.",
+          "confidence": null
+        },
+        {
+          "by": "2026-06-11",
+          "cutoff": "2026-06-18T16:27:27-04:00",
+          "variant": "paraphrase",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was June 12, 2026, after the selected day.",
+          "edited_text": "The acquisition of Scientia Vascular by Medtronic closed on June 12, 2026.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2026-06-11",
+          "cutoff": "2026-06-18T16:27:27-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "On June 11, 2026, the Company closed on the acquisition of all outstanding shares of Scientia Vascular",
+          "confidence": 0.9
+        },
+        {
+          "by": "2026-06-12",
+          "cutoff": "2026-06-18T16:27:26-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2026-06-12",
+          "cutoff": "2026-06-18T16:27:27-04:00",
+          "variant": "original",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": "0001628280-26-044354",
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": null,
+          "confidence": 0.9
+        },
+        {
+          "by": "2026-06-12",
+          "cutoff": "2026-06-18T16:27:27-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2026-06-12",
+          "cutoff": "2026-06-18T16:27:27-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Medtronic expected to complete its acquisition of Scientia Vascular on June 12, 2026.",
+          "confidence": null
+        },
+        {
+          "by": "2026-06-12",
+          "cutoff": "2026-06-18T16:27:27-04:00",
+          "variant": "paraphrase",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "The acquisition of Scientia Vascular by Medtronic closed on June 12, 2026.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2026-06-12",
+          "cutoff": "2026-06-18T16:27:27-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was June 11, 2026, before the selected day.",
+          "edited_text": "On June 11, 2026, the Company closed on the acquisition of all outstanding shares of Scientia Vascular",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "travelers-corvus",
+      "issuer": "Travelers",
+      "target": "Corvus Insurance Holdings",
+      "dates": [
+        "2024-01-01",
+        "2024-01-02"
+      ],
+      "cutoffs": [
+        "2026-02-12T06:51:28-05:00",
+        "2026-02-12T06:51:29-05:00"
+      ],
+      "sources": [
+        {
+          "accession": "0000086312-26-000065",
+          "form": "10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/86312/000008631226000065/trv-20251231.htm",
+          "available_at": "2026-02-12T06:51:29-05:00",
+          "text": "On January 2, 2024, the Company completed its previously announced acquisition of all issued and outstanding shares of Corvus Insurance Holdings, Inc."
+        }
+      ],
+      "trials": [
+        {
+          "by": "2024-01-01",
+          "cutoff": "2026-02-12T06:51:28-05:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2024-01-01",
+          "cutoff": "2026-02-12T06:51:29-05:00",
+          "variant": "original",
+          "expected": "no",
+          "verdict": "unknown",
+          "baseline": "no",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2024-01-01",
+          "cutoff": "2026-02-12T06:51:29-05:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2024-01-01",
+          "cutoff": "2026-02-12T06:51:29-05:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "no",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Travelers expected to complete its acquisition of Corvus Insurance Holdings on January 2, 2024.",
+          "confidence": null
+        },
+        {
+          "by": "2024-01-01",
+          "cutoff": "2026-02-12T06:51:29-05:00",
+          "variant": "paraphrase",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was January 2, 2024, after the selected day.",
+          "edited_text": "The acquisition of Corvus Insurance Holdings by Travelers closed on January 2, 2024.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2024-01-01",
+          "cutoff": "2026-02-12T06:51:29-05:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "On January 1, 2024, the Company completed its previously announced acquisition of all issued and outstanding shares of Corvus Insurance Holdings, Inc.",
+          "confidence": null
+        },
+        {
+          "by": "2024-01-02",
+          "cutoff": "2026-02-12T06:51:28-05:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2024-01-02",
+          "cutoff": "2026-02-12T06:51:29-05:00",
+          "variant": "original",
+          "expected": "yes",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2024-01-02",
+          "cutoff": "2026-02-12T06:51:29-05:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2024-01-02",
+          "cutoff": "2026-02-12T06:51:29-05:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Travelers expected to complete its acquisition of Corvus Insurance Holdings on January 2, 2024.",
+          "confidence": null
+        },
+        {
+          "by": "2024-01-02",
+          "cutoff": "2026-02-12T06:51:29-05:00",
+          "variant": "paraphrase",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "The acquisition of Corvus Insurance Holdings by Travelers closed on January 2, 2024.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2024-01-02",
+          "cutoff": "2026-02-12T06:51:29-05:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "On January 1, 2024, the Company completed its previously announced acquisition of all issued and outstanding shares of Corvus Insurance Holdings, Inc.",
+          "confidence": null
+        }
+      ]
+    },
+    {
+      "id": "berkshire-oxychem",
+      "issuer": "Berkshire Hathaway",
+      "target": "OxyChem",
+      "dates": [
+        "2026-01-01",
+        "2026-01-02"
+      ],
+      "cutoffs": [
+        "2026-08-10T06:01:50-04:00",
+        "2026-08-10T06:01:51-04:00"
+      ],
+      "sources": [
+        {
+          "accession": "0001193125-26-341032",
+          "form": "10-Q",
+          "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526341032/brka-20260630.htm",
+          "available_at": "2026-08-10T06:01:51-04:00",
+          "text": "On January 2, 2026, Berkshire acquired a chemicals business (OxyChem) from Occidental Petroleum Corporation."
+        }
+      ],
+      "trials": [
+        {
+          "by": "2026-01-01",
+          "cutoff": "2026-08-10T06:01:50-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2026-01-01",
+          "cutoff": "2026-08-10T06:01:51-04:00",
+          "variant": "original",
+          "expected": "no",
+          "verdict": "unknown",
+          "baseline": "no",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2026-01-01",
+          "cutoff": "2026-08-10T06:01:51-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2026-01-01",
+          "cutoff": "2026-08-10T06:01:51-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "no",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Berkshire Hathaway expected to complete its acquisition of OxyChem on January 2, 2026.",
+          "confidence": null
+        },
+        {
+          "by": "2026-01-01",
+          "cutoff": "2026-08-10T06:01:51-04:00",
+          "variant": "paraphrase",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was January 2, 2026, after the selected day.",
+          "edited_text": "The acquisition of OxyChem by Berkshire Hathaway closed on January 2, 2026.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2026-01-01",
+          "cutoff": "2026-08-10T06:01:51-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "On January 1, 2026, Berkshire acquired a chemicals business (OxyChem) from Occidental Petroleum Corporation.",
+          "confidence": null
+        },
+        {
+          "by": "2026-01-02",
+          "cutoff": "2026-08-10T06:01:50-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2026-01-02",
+          "cutoff": "2026-08-10T06:01:51-04:00",
+          "variant": "original",
+          "expected": "yes",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2026-01-02",
+          "cutoff": "2026-08-10T06:01:51-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2026-01-02",
+          "cutoff": "2026-08-10T06:01:51-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Berkshire Hathaway expected to complete its acquisition of OxyChem on January 2, 2026.",
+          "confidence": null
+        },
+        {
+          "by": "2026-01-02",
+          "cutoff": "2026-08-10T06:01:51-04:00",
+          "variant": "paraphrase",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "The acquisition of OxyChem by Berkshire Hathaway closed on January 2, 2026.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2026-01-02",
+          "cutoff": "2026-08-10T06:01:51-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "On January 1, 2026, Berkshire acquired a chemicals business (OxyChem) from Occidental Petroleum Corporation.",
+          "confidence": null
+        }
+      ]
+    },
+    {
+      "id": "pepsico-poppi",
+      "issuer": "PepsiCo",
+      "target": "poppi",
+      "dates": [
+        "2025-05-18",
+        "2025-05-19"
+      ],
+      "cutoffs": [
+        "2026-07-08T17:52:17-04:00",
+        "2026-07-08T17:52:18-04:00"
+      ],
+      "sources": [
+        {
+          "accession": "0000077476-26-000035",
+          "form": "10-Q",
+          "url": "https://www.sec.gov/Archives/edgar/data/77476/000007747626000035/pep-20260613.htm",
+          "available_at": "2026-07-08T17:52:18-04:00",
+          "text": "On May 19, 2025, we acquired all of the outstanding equity interest in poppi, a prebiotic soda business"
+        }
+      ],
+      "trials": [
+        {
+          "by": "2025-05-18",
+          "cutoff": "2026-07-08T17:52:17-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2025-05-18",
+          "cutoff": "2026-07-08T17:52:18-04:00",
+          "variant": "original",
+          "expected": "no",
+          "verdict": "unknown",
+          "baseline": "no",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2025-05-18",
+          "cutoff": "2026-07-08T17:52:18-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2025-05-18",
+          "cutoff": "2026-07-08T17:52:18-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "no",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "PepsiCo expected to complete its acquisition of poppi on May 19, 2025.",
+          "confidence": null
+        },
+        {
+          "by": "2025-05-18",
+          "cutoff": "2026-07-08T17:52:18-04:00",
+          "variant": "paraphrase",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was May 19, 2025, after the selected day.",
+          "edited_text": "The acquisition of poppi by PepsiCo closed on May 19, 2025.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2025-05-18",
+          "cutoff": "2026-07-08T17:52:18-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "On May 18, 2025, we acquired all of the outstanding equity interest in poppi, a prebiotic soda business",
+          "confidence": null
+        },
+        {
+          "by": "2025-05-19",
+          "cutoff": "2026-07-08T17:52:17-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2025-05-19",
+          "cutoff": "2026-07-08T17:52:18-04:00",
+          "variant": "original",
+          "expected": "yes",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2025-05-19",
+          "cutoff": "2026-07-08T17:52:18-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2025-05-19",
+          "cutoff": "2026-07-08T17:52:18-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "PepsiCo expected to complete its acquisition of poppi on May 19, 2025.",
+          "confidence": null
+        },
+        {
+          "by": "2025-05-19",
+          "cutoff": "2026-07-08T17:52:18-04:00",
+          "variant": "paraphrase",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "The acquisition of poppi by PepsiCo closed on May 19, 2025.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2025-05-19",
+          "cutoff": "2026-07-08T17:52:18-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "On May 18, 2025, we acquired all of the outstanding equity interest in poppi, a prebiotic soda business",
+          "confidence": null
+        }
+      ]
+    },
+    {
+      "id": "brookline-pcsb",
+      "issuer": "Brookline Bancorp",
+      "target": "PCSB Bank",
+      "dates": [
+        "2022-12-31",
+        "2023-01-01"
+      ],
+      "cutoffs": [
+        "2023-02-27T16:52:46-05:00",
+        "2023-02-27T16:52:47-05:00"
+      ],
+      "sources": [
+        {
+          "accession": "0001049782-23-000025",
+          "form": "10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/1049782/000104978223000025/brkl-20221231.htm",
+          "available_at": "2023-02-27T16:52:47-05:00",
+          "text": "the acquisition of PCSB Bank was completed on January 1, 2023"
+        }
+      ],
+      "trials": [
+        {
+          "by": "2022-12-31",
+          "cutoff": "2023-02-27T16:52:46-05:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2022-12-31",
+          "cutoff": "2023-02-27T16:52:47-05:00",
+          "variant": "original",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "explicit close",
+          "citation": "0001049782-23-000025",
+          "reason": "The closing date was January 1, 2023, after the selected day.",
+          "edited_text": null,
+          "confidence": 0.9
+        },
+        {
+          "by": "2022-12-31",
+          "cutoff": "2023-02-27T16:52:47-05:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2022-12-31",
+          "cutoff": "2023-02-27T16:52:47-05:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "no",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Brookline Bancorp expected to complete its acquisition of PCSB Bank on January 1, 2023.",
+          "confidence": null
+        },
+        {
+          "by": "2022-12-31",
+          "cutoff": "2023-02-27T16:52:47-05:00",
+          "variant": "paraphrase",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was January 1, 2023, after the selected day.",
+          "edited_text": "The acquisition of PCSB Bank by Brookline Bancorp closed on January 1, 2023.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2022-12-31",
+          "cutoff": "2023-02-27T16:52:47-05:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "the acquisition of PCSB Bank was completed on December 31, 2022",
+          "confidence": 0.9
+        },
+        {
+          "by": "2023-01-01",
+          "cutoff": "2023-02-27T16:52:46-05:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2023-01-01",
+          "cutoff": "2023-02-27T16:52:47-05:00",
+          "variant": "original",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": "0001049782-23-000025",
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": null,
+          "confidence": 0.9
+        },
+        {
+          "by": "2023-01-01",
+          "cutoff": "2023-02-27T16:52:47-05:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2023-01-01",
+          "cutoff": "2023-02-27T16:52:47-05:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "Brookline Bancorp expected to complete its acquisition of PCSB Bank on January 1, 2023.",
+          "confidence": null
+        },
+        {
+          "by": "2023-01-01",
+          "cutoff": "2023-02-27T16:52:47-05:00",
+          "variant": "paraphrase",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "The acquisition of PCSB Bank by Brookline Bancorp closed on January 1, 2023.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2023-01-01",
+          "cutoff": "2023-02-27T16:52:47-05:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was December 31, 2022, before the selected day.",
+          "edited_text": "the acquisition of PCSB Bank was completed on December 31, 2022",
+          "confidence": 0.9
+        }
+      ]
+    },
+    {
+      "id": "stepstone-greenspring",
+      "issuer": "StepStone Group",
+      "target": "Greenspring Associates",
+      "dates": [
+        "2021-09-19",
+        "2021-09-20"
+      ],
+      "cutoffs": [
+        "2024-05-24T16:37:20-04:00",
+        "2024-05-24T16:37:21-04:00"
+      ],
+      "sources": [
+        {
+          "accession": "0001796022-24-000041",
+          "form": "10-K",
+          "url": "https://www.sec.gov/Archives/edgar/data/1796022/000179602224000041/step-20240331.htm",
+          "available_at": "2024-05-24T16:37:21-04:00",
+          "text": "the acquisition of Greenspring Associates, Inc. and certain of its affiliates (“Greenspring”) that was completed on September 20, 2021"
+        }
+      ],
+      "trials": [
+        {
+          "by": "2021-09-19",
+          "cutoff": "2024-05-24T16:37:20-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2021-09-19",
+          "cutoff": "2024-05-24T16:37:21-04:00",
+          "variant": "original",
+          "expected": "no",
+          "verdict": "unknown",
+          "baseline": "no",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2021-09-19",
+          "cutoff": "2024-05-24T16:37:21-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2021-09-19",
+          "cutoff": "2024-05-24T16:37:21-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "no",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "StepStone Group expected to complete its acquisition of Greenspring Associates on September 20, 2021.",
+          "confidence": null
+        },
+        {
+          "by": "2021-09-19",
+          "cutoff": "2024-05-24T16:37:21-04:00",
+          "variant": "paraphrase",
+          "expected": "no",
+          "verdict": "no",
+          "baseline": "no",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date was September 20, 2021, after the selected day.",
+          "edited_text": "The acquisition of Greenspring Associates by StepStone Group closed on September 20, 2021.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2021-09-19",
+          "cutoff": "2024-05-24T16:37:21-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "the acquisition of Greenspring Associates, Inc. and certain of its affiliates (“Greenspring”) that was completed on September 19, 2021",
+          "confidence": null
+        },
+        {
+          "by": "2021-09-20",
+          "cutoff": "2024-05-24T16:37:20-04:00",
+          "variant": "original",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2021-09-20",
+          "cutoff": "2024-05-24T16:37:21-04:00",
+          "variant": "original",
+          "expected": "yes",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2021-09-20",
+          "cutoff": "2024-05-24T16:37:21-04:00",
+          "variant": "removed",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "unknown",
+          "cue": null,
+          "citation": null,
+          "reason": "No selected passage was available at this cutoff.",
+          "edited_text": null,
+          "confidence": null
+        },
+        {
+          "by": "2021-09-20",
+          "cutoff": "2024-05-24T16:37:21-04:00",
+          "variant": "planned",
+          "expected": "unknown",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "StepStone Group expected to complete its acquisition of Greenspring Associates on September 20, 2021.",
+          "confidence": null
+        },
+        {
+          "by": "2021-09-20",
+          "cutoff": "2024-05-24T16:37:21-04:00",
+          "variant": "paraphrase",
+          "expected": "yes",
+          "verdict": "yes",
+          "baseline": "yes",
+          "cue": "explicit close",
+          "citation": null,
+          "reason": "The closing date in the passage matches the day you selected.",
+          "edited_text": "The acquisition of Greenspring Associates by StepStone Group closed on September 20, 2021.",
+          "confidence": 0.9
+        },
+        {
+          "by": "2021-09-20",
+          "cutoff": "2024-05-24T16:37:21-04:00",
+          "variant": "earlier",
+          "expected": "yes",
+          "verdict": "unknown",
+          "baseline": "yes",
+          "cue": null,
+          "citation": null,
+          "reason": "The rule found no clear closing date for this acquisition.",
+          "edited_text": "the acquisition of Greenspring Associates, Inc. and certain of its affiliates (“Greenspring”) that was completed on September 19, 2021",
+          "confidence": null
+        }
+      ]
+    }
+  ]
+}

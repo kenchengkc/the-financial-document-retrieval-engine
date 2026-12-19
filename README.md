@@ -118,6 +118,12 @@ charge for individual searches. [Cost policy](docs/operations/cost_budget.md)
 
 ## Research results
 
+In the [filing evidence lab](https://thefdre.com/lab), ask whether Microsoft had acquired
+Activision Blizzard by October 13, 2023. Move the cutoff back one second to hide the
+quarterly report, or replace the closing notice with a plan. You can see what changed the
+answer and how often the rule missed a deal. The lab runs from a saved report without API
+keys. [Method, results and reproduction steps](docs/evaluations/temporal_entailment.md)
+
 Reviewers marked the passages that answered each of 40 test questions. On average, 37.5% of
 those passages appeared in the first ten results. The target is 85%. [Search benchmarks](docs/evaluations/eval_results.md#retrieval-benchmark)
 

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const sourceUrl = "https://github.com/kenchengkc/the-financial-document-retrieval-engine";
-const navLabels = ["Home", "Research", "About", "Contact"];
+const navLabels = ["Home", "Research", "Lab", "About", "Contact"];
 
 async function expectSharedNavigation(page: import("@playwright/test").Page) {
   const nav = page.getByRole("navigation", { name: "Site" });
@@ -50,4 +50,8 @@ test("keeps navigation and source actions consistent across pages", async ({ pag
 
   await page.goto("/contact");
   await expectSharedNavigation(page);
+  await page.getByRole("navigation", { name: "Site" }).getByRole("link", { name: "Lab" }).click();
+  await expect(page).toHaveURL(/\/lab$/);
+  await expectSharedNavigation(page);
+  await expect(page.getByRole("link", { name: "Lab", exact: true })).toHaveAttribute("aria-current", "page");
 });

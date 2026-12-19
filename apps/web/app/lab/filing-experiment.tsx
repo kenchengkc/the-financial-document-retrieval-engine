@@ -1,0 +1,193 @@
+"use client";
+
+import { ArrowUpRight } from "lucide-react";
+import { useState } from "react";
+import report from "./report.json";
+import styles from "./lab.module.css";
+
+const variants = [
+  ["original", "Use the original filing"],
+  ["removed", "Remove the closing passage"],
+  ["planned", "Change completed to planned"],
+  ["paraphrase", "Reword the closing passage"],
+  ["earlier", "Move the closing date one day earlier"],
+] as const;
+
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+});
+const timeFormat = new Intl.DateTimeFormat("en-GB", {
+  hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", timeZone: "UTC",
+});
+const pct = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 1 });
+const scorePct = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 2 });
+const dateLabel = (value: string) => dateFormat.format(new Date(value));
+const timestamp = (value: string) => `${dateLabel(value)} · ${timeFormat.format(new Date(value))} UTC`;
+const answerLabel = (value: string) => value === "yes" ? "Yes" : value === "no" ? "No" : "Insufficient evidence";
+const allTrials = report.deals.flatMap((deal) => deal.trials);
+const originals = allTrials.filter((trial) => trial.variant === "original");
+const originalCorrect = originals.filter((trial) => trial.verdict === trial.expected).length;
+const originalBaselineCorrect = originals.filter((trial) => trial.baseline === trial.expected).length;
+
+export function FilingExperiment() {
+  const [dealId, setDealId] = useState(report.deals[0].id);
+  const [dateIndex, setDateIndex] = useState(1);
+  const [cutoffIndex, setCutoffIndex] = useState(1);
+  const [variant, setVariant] = useState("original");
+  const [thresholdIndex, setThresholdIndex] = useState(50);
+
+  const deal = report.deals.find((item) => item.id === dealId)!;
+  const by = deal.dates[dateIndex];
+  const cutoff = deal.cutoffs[cutoffIndex];
+  const trial = deal.trials.find((item) => item.by === by && item.cutoff === cutoff && item.variant === variant)!;
+  const point = report.risk_curve[thresholdIndex];
+  const cueCalibration = Object.entries(report.calibration).find(([cue]) => cue === trial.cue)?.[1];
+  const missedAnswers = allTrials.filter((item) => item.expected !== "unknown" &&
+    (item.verdict === "unknown" || item.confidence === null || item.confidence < point.threshold)).length;
+  const withheld = trial.verdict !== "unknown" && (trial.confidence === null || trial.confidence < point.threshold);
+  const verdict = withheld ? "Answer withheld" : answerLabel(trial.verdict);
+  const closing = deal.sources[deal.sources.length - 1].accession;
+  const sources = deal.sources.filter((source) => Date.parse(source.available_at) <= Date.parse(cutoff)
+    && (source.accession !== closing || variant !== "removed")).toReversed();
+
+  return (
+    <>
+      <div className={styles.workspace}>
+        <section className={styles.controls} aria-label="Experiment controls">
+          <label className={styles.field}>
+            Acquisition
+            <select value={dealId} onChange={(event) => { setDealId(event.target.value); setVariant("original"); }}>
+              {report.deals.map((item) => <option key={item.id} value={item.id}>{item.issuer} / {item.target}</option>)}
+            </select>
+          </label>
+          <fieldset className={styles.fieldset}>
+            <legend>Closed by</legend>
+            <div className={styles.choices}>
+              {deal.dates.map((value, index) => (
+                <label key={value}>
+                  <input type="radio" name="by" checked={dateIndex === index} onChange={() => setDateIndex(index)} />
+                  {dateLabel(value)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className={styles.fieldset}>
+            <legend>Evidence cutoff</legend>
+            <div className={styles.choices}>
+              {deal.cutoffs.map((value, index) => (
+                <label key={value}>
+                  <input type="radio" name="cutoff" checked={cutoffIndex === index}
+                    onChange={() => { setCutoffIndex(index); setVariant("original"); }} />
+                  <span>{index === 0 ? "Just before filing" : "At filing"}<small>{timestamp(value)}</small></span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <label className={styles.field}>
+            Change the evidence
+            <select value={variant} disabled={cutoffIndex === 0} onChange={(event) => setVariant(event.target.value)}>
+              {variants.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+            </select>
+          </label>
+          {cutoffIndex === 0 && <p className={styles.hint}>The closing passage becomes available at filing.</p>}
+        </section>
+        <div className={styles.study}>
+          <section className={styles.decision} aria-labelledby="claim">
+            <h2 id="claim">Had {deal.issuer} acquired {deal.target} by {dateLabel(by)}?</h2>
+            <div className={styles.finding} aria-live="polite">
+              {variant !== "original" && <span className={styles.simulatedVerdict}>Simulated result</span>}
+              <strong className={styles.verdict}>{verdict}</strong>
+              <p>{withheld
+                ? `The rule returned “${answerLabel(trial.verdict)}” but did not meet the ${pct.format(point.threshold)} confidence requirement.`
+                : trial.reason}</p>
+              {trial.verdict !== trial.expected && <p>Expected answer for this trial: <b>{answerLabel(trial.expected)}</b>.</p>}
+            </div>
+            <div className={styles.comparison}>
+              <span>Date-only baseline <b>{answerLabel(trial.baseline)}</b></span>
+              {trial.confidence !== null && <span>Rule confidence <b>{pct.format(trial.confidence)}</b>
+                {cueCalibration && <>({cueCalibration.issuers} issuers with similar wording)</>}
+              </span>}
+            </div>
+          </section>
+          <section className={styles.evidence} aria-labelledby="passages">
+            <h3 id="passages">Evidence at the cutoff</h3>
+            {sources.length === 0 && <p className={styles.empty}>No eligible passage is available for this deal at the selected cutoff.</p>}
+            {sources.map((source) => {
+              const edited = source.accession === closing && trial.edited_text !== null;
+              return (
+                <article key={source.accession} className={edited ? styles.simulation : styles.source}>
+                  {edited ? (
+                    <>
+                      <h4>Simulated passage</h4>
+                      <p>{trial.edited_text}</p>
+                    </>
+                  ) : (
+                    <>
+                      <h4>{trial.citation === source.accession ? "Cited passage" : "Available passage"} <span>· {source.form}</span></h4>
+                      <blockquote>{source.text}</blockquote>
+                      <a href={source.url} className={styles.link} target="_blank" rel="noreferrer">
+                        SEC filing {source.accession} <ArrowUpRight size={14} aria-hidden="true" />
+                      </a>
+                      <span className={styles.sourceTime}>Accepted {timestamp(source.available_at)}</span>
+                    </>
+                  )}
+                </article>
+              );
+            })}
+            {variant === "removed" && <p className={styles.editNote}>Simulated removal. The closing passage is excluded from this trial.</p>}
+          </section>
+        </div>
+      </div>
+      <section className={styles.calibration} aria-labelledby="calibration">
+        <div>
+          <h2 id="calibration">When should the lab answer?</h2>
+          <p>Confidence estimates how often the rule was right on similar wording from a separate set of issuers. That rate is smoothed to account for small samples. Raise the minimum to withhold more answers.</p>
+          <label className={styles.sliderLabel} htmlFor="threshold">Minimum confidence <strong>{pct.format(point.threshold)}</strong></label>
+          <input id="threshold" className={styles.slider} type="range" min="0" max={report.risk_curve.length - 1} step="1"
+            value={thresholdIndex} aria-valuetext={pct.format(point.threshold)} onChange={(event) => setThresholdIndex(Number(event.target.value))} />
+        </div>
+        <div className={styles.pilot} aria-live="polite">
+          <dl>
+            <div>
+              <dt>Trials answered</dt>
+              <dd>{point.answered} / {report.total}<small>{pct.format(point.answered / report.total)} coverage</small></dd>
+            </div>
+            <div>
+              <dt>Wrong answers</dt>
+              <dd>
+                {point.answered ? `${point.errors} / ${point.answered}` : "—"}
+                <small>{point.answered ? `${pct.format(point.errors / point.answered)} error rate` : "No answered trials"}</small>
+              </dd>
+            </div>
+          </dl>
+          <div className={styles.bar} aria-hidden="true">
+            <span style={{ width: pct.format((point.answered - point.errors) / report.total) }} />
+            <span style={{ width: pct.format(point.errors / report.total) }} />
+          </div>
+          <p className={styles.pilotNote}>
+            Of {report.total} trials, {missedAnswers} had enough evidence for an answer but received none.
+            The error rate counts only yes or no answers.
+          </p>
+        </div>
+      </section>
+      <section className={styles.results} aria-labelledby="results">
+        <h2 id="results">Pilot results</h2>
+        <p>
+          We estimated confidence using {report.calibration_issuers} companies and tested the rule
+          on {report.evaluation_issuers} others. The date-only baseline treats a single date in a
+          passage mentioning the target as its closing date. The table counts correct decisions
+          to report insufficient evidence and ignores the slider setting.
+        </p>
+        <table>
+          <thead><tr><th scope="col">Measure</th><th scope="col">Text rule</th><th scope="col">Date only</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Accuracy across all trials</th><td>{scorePct.format(report.accuracy)}</td><td>{scorePct.format(report.baseline_accuracy)}</td></tr>
+            <tr><th scope="row">Correct on original excerpts</th><td>{originalCorrect}/{originals.length}</td><td>{originalBaselineCorrect}/{originals.length}</td></tr>
+            <tr><th scope="row">Correct on both the original and changed evidence</th><td>{scorePct.format(report.pair_accuracy)}</td><td>{scorePct.format(report.baseline_pair_accuracy)}</td></tr>
+          </tbody>
+        </table>
+        {report.brier !== null && <p>The text rule’s confidence error on definite answers was {report.brier.toFixed(3)} (Brier score, lower is better).</p>}
+      </section>
+    </>
+  );
+}

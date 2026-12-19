@@ -1,0 +1,66 @@
+[
+  {
+    "id": "microsoft-activision-blizzard",
+    "text": "In January 2022 we announced a definitive agreement to acquire Activision Blizzard, Inc. for $68.7 billion.",
+    "accession": "0000950170-23-035122",
+    "form": "10-K",
+    "available_at": "2023-07-27T16:01:56-04:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000095017023035122/msft-20230630.htm"
+  },
+  {
+    "id": "cisco-splunk",
+    "text": "We recently announced our intent to acquire Splunk.",
+    "accession": "0000858877-24-000003",
+    "form": "10-Q",
+    "available_at": "2024-02-20T16:37:31-05:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/858877/000085887724000003/csco-20240127.htm"
+  },
+  {
+    "id": "pfizer-seagen",
+    "text": "In March 2023, we and Seagen announced that the companies entered into an agreement under which we will acquire Seagen",
+    "accession": "0000078003-23-000115",
+    "form": "10-Q",
+    "available_at": "2023-11-08T16:00:02-05:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/78003/000007800323000115/pfe-20231001.htm"
+  },
+  {
+    "id": "verizon-frontier",
+    "text": "Our pending acquisition of Frontier is expected to enhance our fiber broadband footprint and provide opportunities for future growth.",
+    "accession": "0000732712-25-000006",
+    "form": "10-K",
+    "available_at": "2025-02-12T10:19:07-05:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/732712/000073271225000006/vz-20241231.htm"
+  },
+  {
+    "id": "international-paper-ds-smith",
+    "text": "We continue to make progress toward our announced acquisition of DS Smith Plc",
+    "accession": "0000051434-24-000067",
+    "form": "10-Q",
+    "available_at": "2024-11-01T16:40:43-04:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/51434/000005143424000067/ip-20240930.htm"
+  },
+  {
+    "id": "diamondback-endeavor",
+    "text": "The pending Endeavor Acquisition is expected to close in the third or fourth quarter of 2024",
+    "accession": "0001539838-24-000150",
+    "form": "10-Q",
+    "available_at": "2024-08-07T16:01:40-04:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/1539838/000153983824000150/fang-20240630.htm"
+  },
+  {
+    "id": "johnson-johnson-intra-cellular",
+    "text": "Subsequent to the fiscal year end 2024, the Company announced it has entered into a definitive agreement to acquire Intra-Cellular Therapies, Inc.",
+    "accession": "0000200406-25-000038",
+    "form": "10-K",
+    "available_at": "2025-02-13T16:07:39-05:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/200406/000020040625000038/jnj-20241229.htm"
+  },
+  {
+    "id": "fifth-third-comerica",
+    "text": "On October 5, 2025, Fifth Third Bancorp and Comerica Incorporated entered into a definitive merger agreement",
+    "accession": "0000035527-25-000212",
+    "form": "10-Q",
+    "available_at": "2025-11-04T16:35:02-05:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/35527/000003552725000212/fitb-20250930.htm"
+  }
+]

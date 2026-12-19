@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 
 import styles from "./site-header.module.css";
 
-type ActivePage = "home" | "about" | "contact";
+type ActivePage = "home" | "lab" | "about" | "contact";
 
 const SOURCE_URL = "https://github.com/kenchengkc/the-financial-document-retrieval-engine";
 const HOME_VISIBLE_RATIO = 0.15;
@@ -92,6 +92,13 @@ export function SiteHeader({
         >
           Research
         </a>
+        <Link
+          className={active === "lab" ? "on" : undefined}
+          aria-current={active === "lab" ? "page" : undefined}
+          href="/lab"
+        >
+          Lab
+        </Link>
         <Link className={active === "about" ? "on" : undefined} href="/about">
           About
         </Link>
