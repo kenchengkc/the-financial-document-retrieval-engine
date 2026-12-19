@@ -1,0 +1,226 @@
+[
+  {
+    "category": "asset",
+    "buyer": "Havenwold Packaging",
+    "target": "Ternwick Paper",
+    "positive": "On October 13, 2023, Havenwold Packaging acquired Ternwick Paper.",
+    "negative": "On October 13, 2023, Havenwold Packaging acquired Ternwick Paper's coating mill."
+  },
+  {
+    "category": "asset",
+    "buyer": "Cragmere Foods",
+    "target": "Fenlark Milling",
+    "positive": "On October 13, 2023, Cragmere Foods purchased all outstanding shares of Fenlark Milling for $42 million.",
+    "negative": "On October 13, 2023, Cragmere Foods purchased the grain inventories of Fenlark Milling for $42 million."
+  },
+  {
+    "category": "asset",
+    "buyer": "Pellbrook Scientific",
+    "target": "Sablethorn Diagnostics",
+    "positive": "At a court-supervised sale on October 13, 2023, Pellbrook Scientific bought Sablethorn Diagnostics.",
+    "negative": "At a court-supervised sale on October 13, 2023, Pellbrook Scientific bought the patent portfolio of Sablethorn Diagnostics."
+  },
+  {
+    "category": "asset",
+    "buyer": "Westbarrow Freight",
+    "target": "Dunridge Haulage",
+    "positive": "Westbarrow Freight completed its acquisition of Dunridge Haulage on October 13, 2023.",
+    "negative": "Westbarrow Freight completed its acquisition of Dunridge Haulage's truck fleet on October 13, 2023."
+  },
+  {
+    "category": "asset",
+    "buyer": "Dovelith Networks",
+    "target": "Bramblequay Telecom",
+    "positive": "On October 13, 2023, Dovelith Networks acquired 100% of the equity in Bramblequay Telecom.",
+    "negative": "On October 13, 2023, Dovelith Networks acquired 100% of the fiber routes owned by Bramblequay Telecom."
+  },
+  {
+    "category": "asset",
+    "buyer": "Ravenwell Resorts",
+    "target": "Fernminster Lodging",
+    "positive": "Ravenwell Resorts closed its purchase of Fernminster Lodging on October 13, 2023.",
+    "negative": "Ravenwell Resorts closed its purchase of Fernminster Lodging's ski lodge on October 13, 2023."
+  },
+  {
+    "category": "asset",
+    "buyer": "Lassett Marine",
+    "target": "Oakenmere Shipping",
+    "positive": "On October 13, 2023, Lassett Marine purchased all issued and outstanding shares of Oakenmere Shipping.",
+    "negative": "On October 13, 2023, Lassett Marine purchased two container ships from Oakenmere Shipping."
+  },
+  {
+    "category": "asset",
+    "buyer": "Kelbrick Entertainment",
+    "target": "Corvenbay Studios",
+    "positive": "On October 13, 2023, Corvenbay Studios was acquired by Kelbrick Entertainment in a cash transaction.",
+    "negative": "On October 13, 2023, the film library of Corvenbay Studios was acquired by Kelbrick Entertainment in a cash transaction."
+  },
+  {
+    "category": "rights",
+    "buyer": "Amberholt Energy",
+    "target": "Coldrill Power",
+    "positive": "On October 13, 2023, Amberholt Energy acquired all outstanding shares of Coldrill Power.",
+    "negative": "On October 13, 2023, Amberholt Energy acquired an option to buy all outstanding shares of Coldrill Power."
+  },
+  {
+    "category": "rights",
+    "buyer": "Lynthor Systems",
+    "target": "Marlsedge Analytics",
+    "positive": "On October 13, 2023, Lynthor Systems purchased Marlsedge Analytics.",
+    "negative": "On October 13, 2023, Lynthor Systems purchased a perpetual license to use software developed by Marlsedge Analytics."
+  },
+  {
+    "category": "rights",
+    "buyer": "Pennacre Imports",
+    "target": "Foxbracken Beverages",
+    "positive": "On October 13, 2023, Pennacre Imports acquired Foxbracken Beverages.",
+    "negative": "On October 13, 2023, Pennacre Imports acquired exclusive rights to distribute the products of Foxbracken Beverages."
+  },
+  {
+    "category": "rights",
+    "buyer": "Linmere Capital",
+    "target": "Ruskford Textiles",
+    "positive": "Linmere Capital acquired all shares of Ruskford Textiles on October 13, 2023.",
+    "negative": "Linmere Capital acquired a right of first refusal on all shares of Ruskford Textiles on October 13, 2023."
+  },
+  {
+    "category": "rights",
+    "buyer": "Glenrill Hospitality",
+    "target": "Barrowlark Hotels",
+    "positive": "Under the terms of the agreement, Glenrill Hospitality acquired full ownership of Barrowlark Hotels on October 13, 2023.",
+    "negative": "Under the terms of the agreement, Glenrill Hospitality acquired the right to manage Barrowlark Hotels on October 13, 2023."
+  },
+  {
+    "category": "rights",
+    "buyer": "Emberwyck Holdings",
+    "target": "Sorreldale Glass",
+    "positive": "Effective October 13, 2023, ownership of all outstanding shares of Sorreldale Glass passed to Emberwyck Holdings.",
+    "negative": "Effective October 13, 2023, voting authority over all outstanding shares of Sorreldale Glass passed to Emberwyck Holdings."
+  },
+  {
+    "category": "rights",
+    "buyer": "Kestervale Metals",
+    "target": "Flintrush Mining",
+    "positive": "On October 13, 2023, Kestervale Metals bought 100% of the equity in Flintrush Mining.",
+    "negative": "On October 13, 2023, Kestervale Metals bought warrants to purchase 100% of the equity in Flintrush Mining."
+  },
+  {
+    "category": "rights",
+    "buyer": "Baywhistle Foods",
+    "target": "Sorrelfen Kitchens",
+    "positive": "Baywhistle Foods purchased Sorrelfen Kitchens on October 13, 2023 for $6 million.",
+    "negative": "Baywhistle Foods purchased a five-year franchise from Sorrelfen Kitchens on October 13, 2023 for $6 million."
+  },
+  {
+    "category": "payment",
+    "buyer": "Harthmere Industries",
+    "target": "Valebrook Casting",
+    "positive": "On October 13, 2023, Harthmere Industries completed the acquisition of Valebrook Casting.",
+    "negative": "On October 13, 2023, Harthmere Industries completed payment for the acquisition of Valebrook Casting."
+  },
+  {
+    "category": "payment",
+    "buyer": "Silverbent Medical",
+    "target": "Oxbriar Instruments",
+    "positive": "On October 13, 2023, Silverbent Medical bought all outstanding shares of Oxbriar Instruments.",
+    "negative": "On October 13, 2023, Silverbent Medical paid for all outstanding shares of Oxbriar Instruments."
+  },
+  {
+    "category": "payment",
+    "buyer": "Elmrise Components",
+    "target": "Fallowglen Circuits",
+    "positive": "On October 13, 2023, Elmrise Components paid $68 million and acquired Fallowglen Circuits.",
+    "negative": "On October 13, 2023, Elmrise Components paid $68 million toward the acquisition of Fallowglen Circuits."
+  },
+  {
+    "category": "payment",
+    "buyer": "Merehaven Press",
+    "target": "Pinecrook Publishing",
+    "positive": "On October 13, 2023, Merehaven Press purchased Pinecrook Publishing from its founders.",
+    "negative": "On October 13, 2023, Merehaven Press paid the founders a deposit toward the purchase of Pinecrook Publishing."
+  },
+  {
+    "category": "payment",
+    "buyer": "Nettleby Logistics",
+    "target": "Trestleford Transport",
+    "positive": "Nettleby Logistics's acquisition of Trestleford Transport closed on October 13, 2023.",
+    "negative": "The final payment for Nettleby Logistics's acquisition of Trestleford Transport cleared on October 13, 2023."
+  },
+  {
+    "category": "payment",
+    "buyer": "Thornquarry Materials",
+    "target": "Clayroost Cement",
+    "positive": "On October 13, 2023, Thornquarry Materials closed its acquisition of Clayroost Cement for $73 million.",
+    "negative": "On October 13, 2023, Thornquarry Materials wired $73 million into escrow for its acquisition of Clayroost Cement."
+  },
+  {
+    "category": "payment",
+    "buyer": "Frostden Refrigeration",
+    "target": "Snowrill Equipment",
+    "positive": "Under the stock purchase agreement, Frostden Refrigeration acquired all of Snowrill Equipment's shares on October 13, 2023.",
+    "negative": "Under the stock purchase agreement, Frostden Refrigeration made its last payment for all of Snowrill Equipment's shares on October 13, 2023."
+  },
+  {
+    "category": "payment",
+    "buyer": "Tellwick Broadcasting",
+    "target": "Gullmere Radio",
+    "positive": "On October 13, 2023, Tellwick Broadcasting completed its purchase of Gullmere Radio for $18 million in cash.",
+    "negative": "On October 13, 2023, Tellwick Broadcasting disbursed the $18 million cash consideration for its purchase of Gullmere Radio."
+  },
+  {
+    "category": "control",
+    "buyer": "Brasselm Manufacturing",
+    "target": "Chalkwick Tools",
+    "positive": "On October 13, 2023, Brasselm Manufacturing acquired Chalkwick Tools.",
+    "negative": "On October 13, 2023, Chalkwick Tools acquired Brasselm Manufacturing."
+  },
+  {
+    "category": "control",
+    "buyer": "Eastrill Renewables",
+    "target": "Larchwind Electric",
+    "positive": "On October 13, 2023, Eastrill Renewables purchased 100% of the outstanding shares of Larchwind Electric.",
+    "negative": "On October 13, 2023, Eastrill Renewables purchased 10% of the outstanding shares of Larchwind Electric."
+  },
+  {
+    "category": "control",
+    "buyer": "Redwold Insurance",
+    "target": "Daleswift Brokers",
+    "positive": "Redwold Insurance did complete its acquisition of Daleswift Brokers on October 13, 2023.",
+    "negative": "Redwold Insurance did not complete its acquisition of Daleswift Brokers on October 13, 2023."
+  },
+  {
+    "category": "control",
+    "buyer": "Birchstead Ventures",
+    "target": "Cloudthatch Software",
+    "positive": "On October 13, 2023, Birchstead Ventures acquired Cloudthatch Software in an all-cash transaction.",
+    "negative": "On October 13, 2023, Birchstead Ventures agreed to acquire Cloudthatch Software in an all-cash transaction."
+  },
+  {
+    "category": "control",
+    "buyer": "Mossford Health",
+    "target": "Quillbrae Clinics",
+    "positive": "Mossford Health completed its acquisition of Quillbrae Clinics on October 13, 2023.",
+    "negative": "Mossford Health completed its acquisition of Quillbrae Clinics the day before October 13, 2023."
+  },
+  {
+    "category": "control",
+    "buyer": "Pebblefen Resources",
+    "target": "Ashmantle Minerals",
+    "positive": "On October 13, 2023, Pebblefen Resources acquired Ashmantle Minerals after securing regulatory approval.",
+    "negative": "On October 13, 2023, Pebblefen Resources acquired a subsidiary of Ashmantle Minerals after securing regulatory approval."
+  },
+  {
+    "category": "control",
+    "buyer": "Vellshore Aerospace",
+    "target": "Swiftmarsh Avionics",
+    "positive": "The acquisition of Swiftmarsh Avionics by Vellshore Aerospace closed on October 13, 2023.",
+    "negative": "The acquisition of Swiftmarsh Avionics by Vellshore Aerospace was scheduled to close on October 13, 2023."
+  },
+  {
+    "category": "control",
+    "buyer": "Hawkrill Apparel",
+    "target": "Oakplume Footwear",
+    "positive": "On October 13, 2023, Hawkrill Apparel completed its purchase of all the shares of Oakplume Footwear.",
+    "negative": "On October 13, 2023, Hawkrill Apparel abandoned its purchase of all the shares of Oakplume Footwear."
+  }
+]

@@ -17,6 +17,7 @@ from fdre.evals.local_nli import (
     Probabilities,
     RevisedPrediction,
     ScopedPrediction,
+    ScopePrediction,
     TransferPrediction,
     _event_check,
     compare,
@@ -829,13 +830,18 @@ def test_ownership_study_rejects_the_first_transfer_sample_and_keeps_its_baselin
     assert summary["methods"][1]["correct"] == 14
 
 
-@pytest.mark.parametrize(
-    ("version", "record", "gained", "lost"),
-    [("v7", TransferPrediction, 0, 0), ("v8", OwnershipPrediction, 1, 1)],
-)
+EVENT_STUDIES: dict[str, type[TransferPrediction | OwnershipPrediction | ScopePrediction]] = {
+    "v7": TransferPrediction,
+    "v8": OwnershipPrediction,
+    "v9": ScopePrediction,
+}
+
+
+@pytest.mark.parametrize(("version", "gained", "lost"), [("v7", 0, 0), ("v8", 1, 1), ("v9", 0, 0)])
 def test_frozen_event_studies_replay_on_the_same_filing_evidence(
-    version: str, record: type[TransferPrediction | OwnershipPrediction], gained: int, lost: int
+    version: str, gained: int, lost: int
 ) -> None:
+    record = EVENT_STUDIES[version]
     directory = DATA / f"results/temporal-hybrid-{version}"
     check_manifest(directory)
     saved = [
@@ -847,13 +853,23 @@ def test_frozen_event_studies_replay_on_the_same_filing_evidence(
     def replay(premise: str, claim: str) -> Probabilities:
         return scores[input_digest(premise, claim)]
 
-    rows = compare_paired(directory, replay, transfer=version == "v7", ownership=version == "v8")
+    rows = compare_paired(
+        directory,
+        replay,
+        transfer=version == "v7",
+        ownership=version == "v8",
+        scope=version == "v9",
+    )
     assert rows == saved and len(rows) == 448
-    _, candidate = record.readers
+    baseline, candidate = record.readers
     summary = summarize(rows)
     assert summary == json.loads(Path(f"apps/web/app/lab/{candidate}.json").read_text())
-    assert (summary[f"{candidate}_only"], summary["payment_only"]) == (gained, lost)
+    assert (summary[f"{candidate}_only"], summary[f"{baseline}_only"]) == (gained, lost)
     for row in saved:
+        if isinstance(row, ScopePrediction):
+            assert row.scope == row.transfer
+            assert row.scope_date == row.transfer_date
+            assert row.scope_citation == row.transfer_citation
         for method in record.readers:
             verdict = getattr(row, method)
             event = getattr(row, method + "_date")
@@ -885,6 +901,8 @@ def test_frozen_event_studies_replay_on_the_same_filing_evidence(
         ("v8", "v6", "development_results.json", (3, 17), (0, 0)),
         ("v8", "v7", "previous_pairs.json", (4, 11), (6, 0)),
         ("v8", "v8", "pair_results.json", (4, 4), (0, 0)),
+        ("v9", "v7", "development_results.json", (5, 10), (6, 0)),
+        ("v9", "v9", "pair_results.json", (17, 22), (8, 3)),
     ],
 )
 def test_event_pairs_replay_role_and_date_edits(
@@ -902,14 +920,20 @@ def test_event_pairs_replay_role_and_date_edits(
     def replay(premise: str, claim: str) -> Probabilities:
         return scores[input_digest(premise, claim)]
 
-    rows = contrast_predictions(path, replay, transfer=version == "v7", ownership=version == "v8")
+    rows = contrast_predictions(
+        path, replay, transfer=version == "v7", ownership=version == "v8", scope=version == "v9"
+    )
     assert json.loads(json.dumps(rows)) == frozen
-    candidate = "transfer" if version == "v7" else "ownership"
+    baseline, candidate = EVENT_STUDIES[version].readers
     positives, negatives = rows[::2], rows[1::2]
     assert len(positives) == len(negatives) == (24 if pairs_version == "v6" else 32)
-    assert all(r[candidate] == "yes" for r in positives if r["payment"] == "yes")
-    assert all(r[candidate] == "unknown" for r in negatives if r["payment"] == "unknown")
-    for method, correct, wrong in zip(("payment", candidate), passed, errors, strict=True):
+    assert all(r[candidate] == "yes" for r in positives if r[baseline] == "yes")
+    assert all(r[candidate] == "unknown" for r in negatives if r[baseline] == "unknown")
+    for method, correct, wrong in zip((baseline, candidate), passed, errors, strict=True):
+        if version == "v9":
+            assert sum(r[method] == "yes" for r in positives) == (
+                10 if pairs_version == "v7" else 25
+            )
         assert (
             sum(
                 a[method] == "yes" and b[method] == "unknown"

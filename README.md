@@ -154,6 +154,13 @@ the same answers on all 448 filing trials. A stricter ownership check picked
 up one deal and lost another on a second set of 32 buyers. We kept the first
 change. [Compare both studies and rerun them](docs/evaluations/acquisition_ownership.md)
 
+[Did the buyer acquire the company or its bonds?](https://thefdre.com/lab#acquisition-scope)
+Checking what changed hands and which event the date describes caught all six
+earlier false confirmations. On 32 new fictional pairs, false confirmations
+fell from eight to three. Both readers recognized the same 25 purchases and
+gave identical answers on filings from 32 new buyers. The sample is too small
+to draw a firm conclusion. [See the three errors and rerun the test](docs/evaluations/acquisition_scope.md)
+
 In the [filing evidence lab](https://thefdre.com/lab), ask whether Microsoft had acquired
 Activision Blizzard by October 13, 2023. Move the cutoff back one second to hide the
 quarterly report, or replace the closing notice with a plan. You can see what changed the

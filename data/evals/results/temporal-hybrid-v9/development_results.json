@@ -1,0 +1,936 @@
+[
+  {
+    "buyer": "Dorrimont",
+    "side": "positive",
+    "event_scores": {
+      "a584282f52ae6ba6078d318363605977e162ba4e487421ffd6850790485cdb4b": [
+        0.0007565199630334973,
+        0.9971343278884888,
+        0.002109245862811804
+      ]
+    },
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown",
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Dorrimont",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Caldrithen",
+    "side": "positive",
+    "event_scores": {
+      "31b9084193b681c0e8d4b767fe3a04a5fcec4391e61591f32372e4eb7102ceb5": [
+        0.0011464868439361453,
+        0.9955946803092957,
+        0.003258868819102645
+      ]
+    },
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown",
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Caldrithen",
+    "side": "negative",
+    "event_scores": {
+      "cbea72cc872a5342b1c17a7eff532d8565bdc69f511e18936f70480c1052e295": [
+        0.001310073654167354,
+        0.9939430356025696,
+        0.004746854305267334
+      ]
+    },
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Kessloran",
+    "side": "positive",
+    "event_scores": {
+      "06913739d7768a4468da8a1a315956e517643ff245db63490c0ad1f35563cdb2": [
+        0.00023257792054209858,
+        0.9985058307647705,
+        0.0012615749146789312
+      ]
+    },
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown",
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Kessloran",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Telvaross",
+    "side": "positive",
+    "event_scores": {
+      "2e60451d717662f6064dcb73d7c24d68dbf8ef173b9f2cdc78494fbea01b8471": [
+        0.00014962836576160043,
+        0.9903092980384827,
+        0.009541147388517857
+      ]
+    },
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown",
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Telvaross",
+    "side": "negative",
+    "event_scores": {
+      "886b3243c1ebcd062820ae90448fe85745a0365d8bb094b5e0f57eccf64db58e": [
+        0.9948628544807434,
+        0.0029641648288816214,
+        0.002172949956730008
+      ]
+    },
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Ellsadon",
+    "side": "positive",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Ellsadon",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Keramont",
+    "side": "positive",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Keramont",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Lentavoss",
+    "side": "positive",
+    "event_scores": {
+      "285d2cbbecf38a5a00262d90c0b1f3c943586bfb168f17c566d2668f389c0a2a": [
+        0.0005398255889303982,
+        0.9960669875144958,
+        0.0033932337537407875
+      ]
+    },
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown",
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Lentavoss",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Altherwick",
+    "side": "positive",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Altherwick",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Caltorrin",
+    "side": "positive",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Caltorrin",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Derravor",
+    "side": "positive",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Derravor",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Vermaken",
+    "side": "positive",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Vermaken",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Prenmire",
+    "side": "positive",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Prenmire",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Thalrindon",
+    "side": "positive",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Thalrindon",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Varmicott",
+    "side": "positive",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Varmicott",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Pervandell",
+    "side": "positive",
+    "event_scores": {
+      "37f949666e760b45bba78da0e835a4e4b017105a65e4a541444fd2fb9a40c9cd": [
+        0.0005167416529729962,
+        0.9953505992889404,
+        0.004132604692131281
+      ]
+    },
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown",
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Pervandell",
+    "side": "negative",
+    "event_scores": {
+      "46c0438d487944546925131b0788994f890d6511efdc5c50da853b1d7754c5ae": [
+        0.008858541958034039,
+        0.9661256074905396,
+        0.025015907362103462
+      ]
+    },
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Relcavin",
+    "side": "positive",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Relcavin",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Trevamic",
+    "side": "positive",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Trevamic",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Ormbrann",
+    "side": "positive",
+    "event_scores": {
+      "7fbee2f003ef05d6fe314440142ccec3f5307fd4ddbfc802a0994b18f7b8a590": [
+        0.00028720294358208776,
+        0.994109034538269,
+        0.005603757221251726
+      ]
+    },
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown",
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Ormbrann",
+    "side": "negative",
+    "event_scores": {
+      "8827277ea8b48d4903aa716024e014f6ac5f8ca360dfc65750b86ec3db6dc51b": [
+        0.00032160087721422315,
+        0.9930934906005859,
+        0.006584847345948219
+      ]
+    },
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Rensavick",
+    "side": "positive",
+    "event_scores": {
+      "c6a3464fadda77c0a82c8f27594a441e5199e870d02d7aee20d4302d25488abc": [
+        0.00251076091080904,
+        0.9936941266059875,
+        0.0037951692938804626
+      ]
+    },
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown",
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Rensavick",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Varithorn",
+    "side": "positive",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Varithorn",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Lysverill",
+    "side": "positive",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Lysverill",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Trevinloch",
+    "side": "positive",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Trevinloch",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Orlascen",
+    "side": "positive",
+    "event_scores": {
+      "a0659bb0990e2670f43d5f6064e0d2a38c430085cc6a4dc44c8463c39b34be2b": [
+        0.0008664130582474172,
+        0.9948492646217346,
+        0.00428428128361702
+      ]
+    },
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown",
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Orlascen",
+    "side": "negative",
+    "event_scores": {
+      "a0848353e1b7ee6a2f60f6da42eeeb205323bd5b987668fdd2bc8e9bf3e59565": [
+        0.004830717574805021,
+        0.9816796779632568,
+        0.013489633798599243
+      ]
+    },
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Thandrellis",
+    "side": "positive",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Thandrellis",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Donmerith",
+    "side": "positive",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Donmerith",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Halrasten",
+    "side": "positive",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Halrasten",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Kyrdallan",
+    "side": "positive",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Kyrdallan",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Paltorrin",
+    "side": "positive",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Paltorrin",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Velorath",
+    "side": "positive",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Velorath",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Fellondar",
+    "side": "positive",
+    "event_scores": {
+      "6e572acf4076e5ee55e4e1597db06590380e4900a14261180160c808acce8abd": [
+        0.00030641508055850863,
+        0.993498682975769,
+        0.006194934248924255
+      ]
+    },
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown",
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Fellondar",
+    "side": "negative",
+    "event_scores": {
+      "242e827375b98cf2d331f9f627daae16540d31bbb4edb7f4ad66b732e8ad45b0": [
+        0.001085903961211443,
+        0.9915880560874939,
+        0.007326032500714064
+      ]
+    },
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Tarnadric",
+    "side": "positive",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Tarnadric",
+    "side": "negative",
+    "event_scores": {
+      "c1b3c3b61b908e59f8db397a870c9d2c94a2cd4cee6cf55435abdb4029c8492c": [
+        0.0007928329869173467,
+        0.9959302544593811,
+        0.0032768910750746727
+      ]
+    },
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Werrastro",
+    "side": "positive",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  },
+  {
+    "buyer": "Werrastro",
+    "side": "negative",
+    "event_scores": {},
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown",
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown"
+  }
+]

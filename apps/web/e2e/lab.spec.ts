@@ -5,6 +5,7 @@ import grammar from "../app/lab/grammar.json";
 import hybrid from "../app/lab/hybrid.json";
 import payment from "../app/lab/payment.json";
 import revised from "../app/lab/revised.json";
+import scope from "../app/lab/scope.json";
 import scoped from "../app/lab/scoped.json";
 import transfer from "../app/lab/transfer.json";
 
@@ -200,5 +201,20 @@ test("reports prior misses, new examples and filing coverage separately", async 
     transfer.methods.map((m) => `${m.both_dates}/${transfer.issuers}`),
   );
   await expect(section.getByRole("link")).toHaveAttribute("href", /acquisition_ownership[.]md$/);
+  expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
+});
+
+test("shows false confirmations alongside coverage on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/lab#acquisition-scope");
+  const section = page.getByRole("region", { name: /company or its bonds/ });
+  const table = section.getByRole("table");
+  const cells = (name: RegExp) => table.getByRole("row", { name }).getByRole("cell");
+  await expect(cells(/Earlier false/)).toHaveText(["6/32", "0/32"]);
+  await expect(cells(/New false/)).toHaveText(["8/32", "3/32"]);
+  await expect(cells(/purchases recognized/)).toHaveText(["25/32", "25/32"]);
+  await expect(cells(/New pairs/)).toHaveText(["17/32", "22/32"]);
+  await expect(cells(/Real filings/)).toHaveText(scope.methods.map((m) => `${m.both_dates}/${scope.issuers}`));
+  await expect(section.getByRole("link")).toHaveAttribute("href", /acquisition_scope[.]md$/);
   expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
 });

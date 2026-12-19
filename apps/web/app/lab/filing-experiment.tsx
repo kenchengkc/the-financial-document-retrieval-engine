@@ -10,6 +10,7 @@ import ownership from "./ownership.json";
 import payment from "./payment.json";
 import report from "./report.json";
 import revised from "./revised.json";
+import scope from "./scope.json";
 import scoped from "./scoped.json";
 import transfer from "./transfer.json";
 import styles from "./lab.module.css";
@@ -510,6 +511,36 @@ export function FilingExperiment() {
         <p>
           <a className={styles.link} href="https://github.com/kenchengkc/the-financial-document-retrieval-engine/blob/main/docs/evaluations/acquisition_ownership.md">
             Compare the two studies and rerun them <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        </p>
+      </section>
+      <section className={styles.results} aria-labelledby="acquisition-scope">
+        <h2 id="acquisition-scope">Did the buyer acquire the company or its bonds?</h2>
+        <p>
+          Buying every bond a company issued gives the buyer a claim on its debt.
+          The reader used to count that as buying the company. It now checks what
+          changed hands and whether the date belongs to the purchase or a payment.
+        </p>
+        <RoleTable study={scope} heading="acquisition-scope">
+          <tr><th scope="row">Earlier false confirmations</th><td>6/32</td><td>0/32</td></tr>
+          <tr><th scope="row">New false confirmations</th><td>8/32</td><td>3/32</td></tr>
+          <tr><th scope="row">New purchases recognized</th><td>25/32</td><td>25/32</td></tr>
+          <tr><th scope="row">New pairs passed</th><td>17/32</td><td>22/32</td></tr>
+        </RoleTable>
+        <p>
+          The reader kept all 25 purchases it recognized in the new fictional pairs.
+          It still confused a purchase of fiber routes, a right of first refusal
+          and a final payment with a company purchase. We need more examples
+          to tell how often the change helps.
+        </p>
+        <p>
+          On {scope.total} trials using filings from {scope.issuers} new buyers,
+          both versions gave the same answers and citations. Neither answered
+          before disclosure or reversed a yes when the closing moved earlier.
+        </p>
+        <p>
+          <a className={styles.link} href="https://github.com/kenchengkc/the-financial-document-retrieval-engine/blob/main/docs/evaluations/acquisition_scope.md">
+            See the three errors and rerun the test <ArrowUpRight size={14} aria-hidden="true" />
           </a>
         </p>
       </section>

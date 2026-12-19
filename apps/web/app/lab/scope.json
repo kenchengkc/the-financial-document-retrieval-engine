@@ -1,0 +1,36 @@
+{
+  "issuers": 32,
+  "total": 448,
+  "pairs": 320,
+  "methods": [
+    {
+      "name": "Dated transfers",
+      "both_dates": 22,
+      "at_filing": 44,
+      "correct": 404,
+      "paired": 218,
+      "answered": 148,
+      "wrong": 0,
+      "partnership": 64,
+      "earlier": 22,
+      "reversals": 0,
+      "early_answers": 0
+    },
+    {
+      "name": "Purchase scope",
+      "both_dates": 22,
+      "at_filing": 44,
+      "correct": 404,
+      "paired": 218,
+      "answered": 148,
+      "wrong": 0,
+      "partnership": 64,
+      "earlier": 22,
+      "reversals": 0,
+      "early_answers": 0
+    }
+  ],
+  "scope_only": 0,
+  "transfer_only": 0,
+  "p_value": 1.0
+}
