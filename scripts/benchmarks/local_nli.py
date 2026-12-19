@@ -22,10 +22,17 @@ def main() -> None:
         action="store_true",
         help="Compare revised and original hybrid on a fourth set of buyers",
     )
+    study.add_argument(
+        "--scoped",
+        action="store_true",
+        help="Compare closing clauses with the previous hybrid on new buyers",
+    )
     args = parser.parse_args()
     if args.output.exists():
         parser.error("The output must be a new file")
-    rows = compare(args.input, local_predictor(), hybrid=args.hybrid, revised=args.revised)
+    rows = compare(
+        args.input, local_predictor(), hybrid=args.hybrid, revised=args.revised, scoped=args.scoped
+    )
     result = summarize(rows)
     with args.output.open("x", encoding="utf-8") as stream:
         for row in rows:

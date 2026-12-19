@@ -7,7 +7,7 @@ import json
 import math
 from collections import defaultdict
 from collections.abc import Callable
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -61,6 +61,12 @@ class RevisedPrediction(HybridPrediction):
     revised_date: date | None
 
 
+class ScopedPrediction(RevisedPrediction):
+    scoped: Verdict
+    scoped_citation: str | None
+    scoped_date: date | None
+
+
 def input_digest(premise: str, hypothesis: str) -> str:
     return hashlib.sha256(json.dumps([premise, hypothesis]).encode()).hexdigest()
 
@@ -84,6 +90,55 @@ def _verdict(scores: Probabilities) -> Verdict:
     return VERDICTS[scores.index(max(scores))]
 
 
+def _event_check(
+    buyer: str,
+    target: str,
+    predict: Predictor,
+    scores: dict[str, Probabilities],
+    *,
+    passive: bool = True,
+) -> Callable[[str], bool]:
+    claim = (
+        f"The acquisition of {target} by {buyer} was completed."
+        if passive
+        else f"{buyer} completed the acquisition of {target}."
+    )
+
+    def confirm(masked: str) -> bool:
+        premise = f"{buyer}: {masked}"
+        probabilities = predict(premise, claim)
+        scores[input_digest(premise, claim)] = probabilities
+        return _verdict(probabilities) == "yes" and probabilities[1] > probabilities[2]
+
+    return confirm
+
+
+def contrast_predictions(path: Path, predict: Predictor) -> list[dict[str, Any]]:
+    """Score both sides of independent fictional pairs, separate from the SEC sample."""
+    results = []
+    cutoff = datetime(2023, 10, 24, tzinfo=UTC)
+    for pair in json.loads(path.read_text()):
+        buyer, target = pair["buyer"], pair["target"]
+        for side in ("positive", "negative"):
+            source = Passage(pair[side], cutoff, None)
+            scores: dict[str, Probabilities] = {}
+            confirm = _event_check(buyer, target, lru_cache(maxsize=1)(predict), scores)
+            row: dict[str, Any] = {"buyer": buyer, "side": side, "event_scores": scores}
+            for method, actor in (("revised", None), ("scoped", buyer)):
+                decision = verify_acquisition(
+                    target,
+                    date(2023, 10, 13),
+                    cutoff,
+                    [source],
+                    confirm_completion=confirm,
+                    expanded=True,
+                    scoped_buyer=actor,
+                )
+                row[method] = decision.verdict
+            results.append(row)
+    return results
+
+
 def _with_hybrid(
     row: Prediction,
     issuer: str,
@@ -92,21 +147,11 @@ def _with_hybrid(
     predict: Predictor,
     *,
     revised: bool,
+    scoped: bool,
 ) -> HybridPrediction:
-    scores = {}
-    hypothesis = f"{issuer} completed the acquisition of {target}."
-
-    def entails(masked: str, claim: str) -> bool:
-        premise = f"{issuer}: {masked}"
-        probabilities = predict(premise, claim)
-        scores[input_digest(premise, claim)] = probabilities
-        return _verdict(probabilities) == "yes" and probabilities[1] > probabilities[2]
-
-    def confirm(masked: str) -> bool:
-        return entails(masked, hypothesis)
-
-    def passive(masked: str) -> bool:
-        return entails(masked, f"The acquisition of {target} by {issuer} was completed.")
+    scores: dict[str, Probabilities] = {}
+    confirm = _event_check(issuer, target, predict, scores, passive=False)
+    passive = _event_check(issuer, target, predict, scores)
 
     decision = verify_acquisition(target, row.by, row.cutoff, evidence, confirm_completion=confirm)
     # Remove only the model check to measure what it contributes beyond the filters.
@@ -130,7 +175,7 @@ def _with_hybrid(
     updated = verify_acquisition(
         target, row.by, row.cutoff, evidence, confirm_completion=passive, expanded=True
     )
-    return RevisedPrediction(
+    revision = RevisedPrediction(
         **original.model_dump(exclude={"event_scores"}),
         event_scores=scores,
         expanded_only=expanded.verdict,
@@ -138,11 +183,29 @@ def _with_hybrid(
         revised_citation=updated.citation,
         revised_date=updated.event_date,
     )
+    if not scoped:
+        return revision
+    decision = verify_acquisition(
+        target, row.by, row.cutoff, evidence, confirm_completion=passive, scoped_buyer=issuer
+    )
+    return ScopedPrediction(
+        **revision.model_dump(exclude={"event_scores"}),
+        event_scores=scores,
+        scoped=decision.verdict,
+        scoped_citation=decision.citation,
+        scoped_date=decision.event_date,
+    )
 
 
 def compare(
-    directory: Path, predict: Predictor, *, hybrid: bool = False, revised: bool = False
+    directory: Path,
+    predict: Predictor,
+    *,
+    hybrid: bool = False,
+    revised: bool = False,
+    scoped: bool = False,
 ) -> list[Prediction]:
+    revised = revised or scoped
     hybrid = hybrid or revised
     deals, prior = load_excerpts(directory)
     if {d.split for d in deals} != {"evaluation"}:
@@ -152,6 +215,8 @@ def compare(
         previous.append(DATA / "results/temporal-nli-v1")
     if revised:
         previous.append(DATA / "results/temporal-hybrid-v1")
+    if scoped:
+        previous.append(DATA / "results/temporal-hybrid-v2")
     identities = _identities(deals, prior)
     for cohort in previous:
         if identities & _identities(*load_excerpts(cohort)):
@@ -186,7 +251,13 @@ def compare(
             )
             if hybrid:
                 row = _with_hybrid(
-                    row, deal.issuer, deal.target, trial.evidence, predict_event, revised=revised
+                    row,
+                    deal.issuer,
+                    deal.target,
+                    trial.evidence,
+                    predict_event,
+                    revised=revised,
+                    scoped=scoped,
                 )
             rows.append(row)
     return rows
@@ -200,6 +271,7 @@ def summarize(rows: list[Prediction]) -> dict[str, Any]:
         raise ValueError("Incomplete evaluation")
     hybrid = isinstance(rows[0], HybridPrediction)
     revised = isinstance(rows[0], RevisedPrediction)
+    scoped = isinstance(rows[0], ScopedPrediction)
     if any(type(r) is not type(rows[0]) for r in rows):
         raise ValueError("Mixed benchmark versions")
     variants = {"original", "removed", "planned", "paraphrase", "earlier"}
@@ -237,6 +309,8 @@ def summarize(rows: list[Prediction]) -> dict[str, Any]:
         readers.update(hybrid="Hybrid", guarded="Guards only")
     if revised:
         readers.update(expanded_only="Expanded filters", revised="Revised hybrid")
+    if scoped:
+        readers["scoped"] = "Clause-aware hybrid"
     winners = {}
     results: dict[str, dict[str, Any]] = {}
     for field, name in readers.items():
@@ -270,10 +344,18 @@ def summarize(rows: list[Prediction]) -> dict[str, Any]:
                 if rows[b].variant == "earlier" and rows[a].expected == "yes"
             )
 
+        if scoped:
+            results[field]["early_answers"] = sum(
+                a != "unknown" and r.variant == "original" and r.expected == "unknown"
+                for a, r in zip(answers, rows, strict=True)
+            )
+
     # Exact paired test. Count each buyer once regardless of the number of edits.
     challenger, reference = ("hybrid" if hybrid else "rule"), "nli"
     if revised:
         challenger, reference = "revised", "hybrid"
+    if scoped:
+        challenger, reference = "scoped", "revised"
     wins = len(winners[challenger] - winners[reference])
     losses = len(winners[reference] - winners[challenger])
     n = wins + losses

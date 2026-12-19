@@ -118,12 +118,69 @@ def _eligible_closing(masked: str, target: str) -> bool:
     )
 
 
+def _scoped_closing(masked: str, target: str, buyer: str) -> bool:
+    """Admit a dated clause only when its subject and object identify the deal."""
+    if masked.casefold().count("that date") != 1 or re.search(
+        r"\b(?:except|excluding|or|around|approximately|at (?:the )?(?:latest|earliest))\b",
+        masked,
+        re.I,
+    ):
+        return False
+    name = re.escape(target)
+    actor = rf"(?:we|the company|{re.escape(buyer)})"
+    dated = r"(?:on|effective) that date,? "
+    purchase = r"(?:acquired|bought|purchased)"
+
+    # A relative clause can carry its own date before the main sentence resumes.
+    action = rf"(?:{actor} {purchase}|was {purchase} by {re.escape(buyer)})"
+    relative = rf"{name}, (?:which|that) {action} on that date, "
+    if re.match(relative, masked, re.I):
+        return _eligible_closing(masked, target)
+
+    # The heading supplies the full name. The sentence must repeat the same
+    # transaction type and a whole-word prefix of that name, with no other party.
+    heading = re.fullmatch(
+        rf"(acquisition of|merger with) {name}(?:,? (?:Inc|Corp|Ltd))?[.:] "
+        rf"{dated}{actor} (?:completed|closed|consummated) (?:the |its |our )?"
+        r"(?:previously announced )?\1 ([\w &'-]+)\.?",
+        masked,
+        re.I,
+    )
+    if heading:
+        short = heading[2].casefold()
+        return len(short) >= 3 and (short == target or target.startswith(short + " "))
+
+    # The surviving entity must be the buyer. A merger with a third party
+    # or into the buyer's subsidiary does not establish this direction.
+    company = r"(?-i:[A-Z0-9][\w.,'-]*(?: (?:[A-Z0-9][\w.,'-]*|&|and|of))*)"
+    subject = rf'(?:{name}|{company} \([“"]{name}[”"]\))'
+    merger = rf"{subject} (?:was )?merged (?:with and )?into {re.escape(buyer)}"
+    prefix = r'(?:on|effective) that date(?: \(the [“"](?:closing|effective) date[”"]\))?,? '
+    if re.fullmatch(rf"(?:{prefix}{merger}|{merger} on that date)\.?", masked, re.I):
+        return _eligible_closing(masked, target)
+
+    # Only exempt a negation that modifies *prior ownership* of the complete
+    # remaining interest. Keep every other veto and the model's input intact.
+    ownership = re.fullmatch(
+        rf"{dated}{actor} {purchase} (?:all (?:of )?(?:the )?|the (?:remaining|outstanding) )"
+        rf"(?:equity )?(?:shares|interests?|stock) (?:of|in) {name} "
+        r"(?:(?:that|which) )?(?:we|it|the company) did (not) (?:already |previously )?own"
+        rf"(?:,? and (?:{name}|it) (?:became|is now) (?:our |a )?wholly[- ]owned subsidiary)?\.?",
+        masked,
+        re.I,
+    )
+    if ownership:
+        return _eligible_closing(masked[: ownership.start(1)] + masked[ownership.end(1) :], target)
+    return False
+
+
 def _extract(
     source: Passage,
     target: str,
     date_only: bool,
     confirm_completion: Callable[[str], bool] | None,
     expanded: bool,
+    scoped_buyer: str | None,
 ) -> tuple[date, str] | None:
     text = " ".join(source.text.casefold().split())
     dates = list(_DATE.finditer(text))
@@ -139,6 +196,10 @@ def _extract(
         return None
     if date_only:
         return event, "date only"
+    if confirm_completion is not None:
+        masked = _DATE.sub("that date", " ".join(source.text.split()))
+        if scoped_buyer and _scoped_closing(masked, target, scoped_buyer):
+            return (event, "nli") if confirm_completion(masked) else None
     # Restrict the rule to one event clause, dated at its start or end.
     before, after = text[: match.start()], text[match.end() :]
     date_first = before == "on " or (expanded and before == "effective ")
@@ -151,7 +212,6 @@ def _extract(
     else:
         return None
     if confirm_completion is not None:
-        masked = _DATE.sub("that date", " ".join(source.text.split()))
         if expanded:
             if (
                 not _COMPLETED.search(clause)
@@ -180,10 +240,16 @@ def verify_acquisition(
     date_only: bool = False,
     confirm_completion: Callable[[str], bool] | None = None,
     expanded: bool = False,
+    scoped_buyer: str | None = None,
 ) -> Decision:
     """Compare an inclusive event date with evidence available at an inclusive instant."""
     if cutoff.utcoffset() is None:
         raise ValueError("Evidence cutoff needs a timezone")
+    if scoped_buyer is not None:
+        scoped_buyer = " ".join(scoped_buyer.split())
+        if not scoped_buyer:
+            raise ValueError("Missing acquisition buyer")
+        expanded = True
     if expanded and confirm_completion is None:
         raise ValueError("Expanded recognition requires a completion classifier")
     if date_only and confirm_completion is not None:
@@ -200,7 +266,7 @@ def verify_acquisition(
         return Decision("unknown", "No selected passage was available at this cutoff.")
     matches = []
     for source in available:
-        if found := _extract(source, target, date_only, confirm_completion, expanded):
+        if found := _extract(source, target, date_only, confirm_completion, expanded, scoped_buyer):
             matches.append((*found, source.accession))
     if not matches:
         return Decision("unknown", "The rule found no clear closing date for this acquisition.")

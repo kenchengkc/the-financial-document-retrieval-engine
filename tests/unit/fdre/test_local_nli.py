@@ -12,6 +12,7 @@ from fdre.evals.local_nli import (
     Prediction,
     Probabilities,
     RevisedPrediction,
+    ScopedPrediction,
     compare,
     input_digest,
     summarize,
@@ -328,3 +329,43 @@ def test_revised_reader_rejects_all_published_hybrid_cases(tmp_path: Path) -> No
     (tmp_path / "temporal_acquisitions.json").write_text(data.read_text())
     with pytest.raises(ValueError, match="overlap"):
         compare(tmp_path, lambda *_: pytest.fail("published case leaked"), revised=True)
+
+
+def test_scope_changes_admission_only_and_reuses_event_scores(tmp_path: Path) -> None:
+    write_cases(tmp_path, prior=True)
+    case = {**EXAMPLE, "text": "Orbit, which we acquired on August 1, 2025, makes tools."}
+    (tmp_path / "temporal_acquisitions.json").write_text(json.dumps([case]))
+    calls = []
+
+    def predict(premise: str, claim: str) -> Probabilities:
+        calls.append((premise, claim))
+        return (0.01, 0.98, 0.01)
+
+    rows = compare(tmp_path, predict, scoped=True)
+    question = "The acquisition of Orbit by Summit was completed."
+    events = [pair for pair in calls if pair[1] == question]
+    assert events == [
+        ("Summit: Orbit, which we acquired on that date, makes tools.", question),
+        ("Summit: The acquisition of Orbit by Summit closed on that date.", question),
+    ]
+    for row in rows:
+        assert isinstance(row, ScopedPrediction)
+        assert row.scoped == row.expected
+        if row.variant == "original" and row.expected != "unknown":
+            assert row.revised == "unknown"
+            assert row.scoped_citation == EXAMPLE["accession"]
+            assert str(row.scoped_date) == EXAMPLE["completed_on"]
+        else:
+            assert row.scoped_citation is None
+    summary = summarize(rows)
+    assert summary["scoped_only"] == 1 and summary["revised_only"] == 0
+    assert summary["methods"][-1]["reversals"] == 0
+    assert summary["methods"][-1]["early_answers"] == 0
+
+
+def test_scope_excludes_last_study_before_inference(tmp_path: Path) -> None:
+    write_cases(tmp_path)
+    data = DATA / "results/temporal-hybrid-v2/temporal_acquisitions.json"
+    (tmp_path / "temporal_acquisitions.json").write_text(data.read_text())
+    with pytest.raises(ValueError, match="overlap"):
+        compare(tmp_path, lambda *_: pytest.fail("previous cohort scored"), scoped=True)

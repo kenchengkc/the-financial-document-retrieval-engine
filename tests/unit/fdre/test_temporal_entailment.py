@@ -213,3 +213,123 @@ def test_revised_reader_still_rejects_ambiguous_closings(text: str) -> None:
         expanded=True,
     )
     assert (result.verdict, result.event_date, result.citation) == ("unknown", None, None)
+
+
+def scoped(text: str, *, buyer: str = "Summit", target: str = "Orbit") -> str:
+    def confirm(masked: str) -> bool:
+        assert masked == text.replace("October 13, 2023", "that date")
+        return True
+
+    return verify_acquisition(
+        target,
+        CLOSED,
+        FILED,
+        [Passage(text, FILED, "filing")],
+        confirm_completion=confirm,
+        scoped_buyer=buyer,
+    ).verdict
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Orbit, which we acquired on October 13, 2023, operates in Europe.",
+        "Orbit, which Summit bought on October 13, 2023, opened a factory.",
+        "Orbit, which was acquired by Summit on October 13, 2023, owns a bank.",
+        "On October 13, 2023, Orbit merged into Summit.",
+        "Orbit merged with and into Summit on October 13, 2023.",
+        "On October 13, 2023 (the “Effective Date”), Orion Holdings (“Orbit”) merged into Summit.",
+        "On October 13, 2023, we bought all shares of Orbit that we did not already own.",
+        "On October 13, 2023, we acquired the remaining interests in Orbit we did not own.",
+    ],
+)
+def test_scoped_reader_keeps_the_masked_filing_for_classification(text: str) -> None:
+    assert scoped(text) == "yes"
+
+
+@pytest.mark.parametrize("action", ["Merger with", "Acquisition of"])
+def test_filing_heading_can_resolve_a_shorter_name_in_the_closing_sentence(action: str) -> None:
+    text = (
+        f"{action} Lunar Robotics, Inc. On October 13, 2023, "
+        f"we completed our {action.lower()} Lunar."
+    )
+    assert scoped(text, target="Lunar Robotics") == "yes"
+    assert scoped(text.replace("Lunar.", "Lunar Energy."), target="Lunar Robotics") == "unknown"
+    assert scoped(text.replace("completed", "anticipated"), target="Lunar Robotics") == "unknown"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Orbit, which another buyer acquired on October 13, 2023, serves Europe.",
+        "Orbit, which we acquired on October 13, 2023, subject to approval, serves Europe.",
+        "Orbit, which we planned to buy on October 13, 2023, serves Europe.",
+        "Orbit, which we bought last year, opened a plant on October 13, 2023, in Rome.",
+        "Orbit, which we acquired on October 13, 2023, or the following week, serves Europe.",
+        "Orbit, which we acquired on October 13, 2023, was sold on November 8, 2023.",
+        "Orbit, which we bought on October 13, 2023, at the latest, serves Europe.",
+        "On October 13, 2023, we confirmed that Acme Holdings (“Orbit”) merged into Summit.",
+        "On October 13, 2023, Summit merged into Orbit.",
+        "On October 13, 2023, Orbit merged into Summit Holdings.",
+        "On October 13, 2023, Orbit shares merged into Summit.",
+        "On October 13, 2023, Orbit agreed to be merged into Summit.",
+        "On October 13, 2023, Orbit merged into a subsidiary of Summit.",
+        "On October 13, 2023, we did not acquire all shares of Orbit that we did not own.",
+        "On October 13, 2023, we acquired some shares of Orbit that we did not own.",
+        "On October 13, 2023, we acquired all shares of Orbit that we did not own, except two.",
+        "On October 13, 2023, we bought all shares of Orbit we did not own, or the next day.",
+        "On October 13, 2023, we acquired 5% of the interests in Orbit we did not own.",
+        "On October 13, 2023, we acquired all shares of Orbit that we did not own, pending review.",
+        "We held the shares of Orbit that we did not acquire on October 13, 2023.",
+        "We did not close the acquisition of Orbit. On October 13, 2023, we acquired Atlas.",
+    ],
+)
+def test_scoped_reader_rejects_ambiguous_roles_dates_and_ownership(text: str) -> None:
+    assert scoped(text) == "unknown"
+
+
+def test_scoped_date_moves_across_months_without_changing_the_event() -> None:
+    def purchase(day: str) -> Passage:
+        return Passage(f"On {day}, Orbit merged into Summit.", FILED, "filing")
+
+    september = purchase("September 30, 2023")
+    october = purchase("October 1, 2023")
+    seen = []
+
+    def confirm(text: str) -> bool:
+        seen.append(text)
+        return True
+
+    for evidence, cutoff, expected in [
+        ([october], FILED - timedelta(seconds=1), "unknown"),
+        ([purchase("October 25, 2023")], FILED, "unknown"),
+        ([october], FILED, "no"),
+        ([september], FILED, "yes"),
+        ([september, october], FILED, "unknown"),
+    ]:
+        result = verify_acquisition(
+            "Orbit",
+            date(2023, 9, 30),
+            cutoff,
+            evidence,
+            confirm_completion=confirm,
+            scoped_buyer="Summit",
+        )
+        assert result.verdict == expected
+        assert result.citation == (None if expected == "unknown" else "filing")
+    assert seen == ["On that date, Orbit merged into Summit."] * 4
+
+
+def test_scoped_reader_never_confirms_a_deal_on_its_own() -> None:
+    passage = Passage("On October 13, 2023, Orbit merged into Summit.", FILED, "source")
+    result = verify_acquisition(
+        "Orbit",
+        CLOSED,
+        FILED,
+        [passage],
+        confirm_completion=lambda _: False,
+        scoped_buyer="Summit",
+    )
+    assert result.verdict == "unknown" and result.citation is None
+    with pytest.raises(ValueError, match="classifier"):
+        verify_acquisition("Orbit", CLOSED, FILED, [passage], scoped_buyer="Summit")
