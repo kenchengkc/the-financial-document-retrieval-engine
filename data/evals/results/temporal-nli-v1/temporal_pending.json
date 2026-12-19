@@ -1,0 +1,82 @@
+[
+  {
+    "id": "home-depot-gms",
+    "text": "entered into a definitive agreement to acquire GMS",
+    "accession": "0000354950-25-000217",
+    "form": "10-Q",
+    "available_at": "2025-08-25T17:53:51-04:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/354950/000035495025000217/hd-20250803.htm"
+  },
+  {
+    "id": "bristol-myers-squibb-2seventy-bio",
+    "text": "On March 10, 2025, BMS entered into a definitive merger agreement to acquire 2seventy bio, which will provide BMS with full U.S.",
+    "accession": "0000014272-25-000091",
+    "form": "10-Q",
+    "available_at": "2025-04-24T11:45:34-04:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/14272/000001427225000091/bmy-20250331.htm"
+  },
+  {
+    "id": "boeing-spirit-aerosystems-holdings",
+    "text": "our pending acquisition of Spirit AeroSystems Holdings, Inc.",
+    "accession": "0001628280-25-047023",
+    "form": "10-Q",
+    "available_at": "2025-10-29T12:56:33-04:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/12927/000162828025047023/ba-20250930.htm"
+  },
+  {
+    "id": "pnc-firstbank-holding-company",
+    "text": "Pending Acquisition of FirstBank Holding Company",
+    "accession": "0000713676-25-000132",
+    "form": "10-Q",
+    "available_at": "2025-11-03T13:21:02-05:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/713676/000071367625000132/pnc-20250930.htm"
+  },
+  {
+    "id": "charles-schwab-forge-global-holdings",
+    "text": "On November 6, 2025, Schwab announced that it had entered into a definitive agreement to acquire Forge Global Holdings, Inc.",
+    "accession": "0000316709-26-000009",
+    "form": "10-K",
+    "available_at": "2026-02-25T16:49:38-05:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/316709/000031670926000009/schw-20251231.htm"
+  },
+  {
+    "id": "synopsys-ansys",
+    "text": "planned acquisitions and their expected impact, such as our pending acquisition of ANSYS, Inc.",
+    "accession": "0000883241-25-000017",
+    "form": "10-Q",
+    "available_at": "2025-05-28T16:41:11-04:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/883241/000088324125000017/snps-20250430.htm"
+  },
+  {
+    "id": "chevron-hess",
+    "text": "These purchases reflect Chevron’s continuing confidence in the consummation of the pending acquisition of Hess.",
+    "accession": "0000093410-25-000019",
+    "form": "10-Q",
+    "available_at": "2025-05-08T10:49:09-04:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/93410/000009341025000019/cvx-20250331.htm"
+  },
+  {
+    "id": "slb-championx",
+    "text": "On April 2, 2024, SLB announced a definitive agreement to purchase ChampionX Corporation (\"ChampionX\") in an all-stock transaction.",
+    "accession": "0000950170-25-058413",
+    "form": "10-Q",
+    "available_at": "2025-04-25T11:05:31-04:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/87347/000095017025058413/slb-20250331.htm"
+  },
+  {
+    "id": "autodesk-maintainx",
+    "text": "proposed acquisition of MaintainX is expected to help customers better connect data and workflows across the lifecycle",
+    "accession": "0000769397-26-000044",
+    "form": "10-Q",
+    "available_at": "2026-05-29T16:06:23-04:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/769397/000076939726000044/adsk-20260430.htm"
+  },
+  {
+    "id": "avery-dennison-thermopatch",
+    "text": "entered into an agreement to acquire Thermopatch",
+    "accession": "0000008818-23-000002",
+    "form": "10-K",
+    "available_at": "2023-02-22T16:06:18-05:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/8818/000000881823000002/avy-20221231.htm"
+  }
+]

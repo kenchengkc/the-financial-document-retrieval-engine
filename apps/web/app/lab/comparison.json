@@ -1,0 +1,37 @@
+{
+  "issuers": 32,
+  "total": 384,
+  "pairs": 256,
+  "methods": [
+    {
+      "name": "Text rule",
+      "both_dates": 21,
+      "at_filing": 42,
+      "correct": 340,
+      "paired": 168,
+      "answered": 148,
+      "wrong": 0
+    },
+    {
+      "name": "Date only",
+      "both_dates": 29,
+      "at_filing": 58,
+      "correct": 296,
+      "paired": 174,
+      "answered": 244,
+      "wrong": 70
+    },
+    {
+      "name": "DeBERTa v3 small",
+      "both_dates": 22,
+      "at_filing": 54,
+      "correct": 265,
+      "paired": 129,
+      "answered": 265,
+      "wrong": 117
+    }
+  ],
+  "rule_only": 5,
+  "nli_only": 6,
+  "p_value": 1.0
+}

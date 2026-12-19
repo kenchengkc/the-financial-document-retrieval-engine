@@ -118,6 +118,12 @@ charge for individual searches. [Cost policy](docs/operations/cost_budget.md)
 
 ## Research results
 
+[Can a small language model tell when a deal closed?](https://thefdre.com/lab#model-comparison)
+We tested DeBERTa and two rules on filings from 32 new buyers. The model got both dates
+right for 22 buyers. When we moved the closing date one day earlier and kept the deadline
+fixed, it changed a correct yes to no for 28 buyers.
+[Results and reproducible benchmark](docs/evaluations/local_nli.md)
+
 In the [filing evidence lab](https://thefdre.com/lab), ask whether Microsoft had acquired
 Activision Blizzard by October 13, 2023. Move the cutoff back one second to hide the
 quarterly report, or replace the closing notice with a plan. You can see what changed the

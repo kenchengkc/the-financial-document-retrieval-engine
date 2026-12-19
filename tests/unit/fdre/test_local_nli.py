@@ -1,9 +1,18 @@
+import hashlib
 import json
 from pathlib import Path
 
 import pytest
 
-from fdre.evals.local_nli import compare, summarize
+from fdre.evals.local_nli import (
+    LABELS,
+    MODEL,
+    REVISION,
+    Prediction,
+    Probabilities,
+    compare,
+    summarize,
+)
 from fdre.evals.temporal_entailment import DATA
 
 EXAMPLE = {
@@ -117,7 +126,7 @@ def test_exclude_prior_pilot_before_inference(tmp_path: Path, overlap: str) -> N
 def test_incomplete_or_duplicate_trials_cannot_win_the_pair(tmp_path: Path) -> None:
     write_cases(tmp_path)
     rows = compare(tmp_path, lambda *_: (1.0, 0.0, 0.0))
-    for incomplete in (rows[:6], rows[:6] * 2, rows[:-1], rows + rows, []):
+    for incomplete in (rows[:6], rows[:6] * 2, rows[:-1], rows + rows, rows[:0]):
         with pytest.raises(ValueError, match="Incomplete"):
             summarize(incomplete)
 
@@ -129,3 +138,38 @@ def test_exact_test_counts_companies_once(tmp_path: Path) -> None:
     result = summarize(six)
     assert result["rule_only"] == 6
     assert result["p_value"] == 2 / 64
+
+
+def test_frozen_run_replays_without_model_packages() -> None:
+    directory = DATA / "results/temporal-nli-v1"
+    manifest = json.loads((directory / "manifest.json").read_text())
+    assert (manifest["model"], manifest["model_revision"]) == (MODEL, REVISION)
+    assert manifest["probability_order"] == list(LABELS)
+    for name, digest in manifest["sha256"].items():
+        assert hashlib.sha256((directory / name).read_bytes()).hexdigest() == digest
+
+    saved = [
+        Prediction.model_validate_json(line)
+        for line in (directory / "first_run.jsonl").read_text().splitlines()
+    ]
+    scores = iter(row.probabilities for row in saved if row.probabilities is not None)
+
+    def replay(_premise: str, _hypothesis: str) -> Probabilities:
+        return next(scores)
+
+    rows = compare(directory, replay)
+    assert rows == saved
+    assert summarize(rows) == json.loads(Path("apps/web/app/lab/comparison.json").read_text())
+    # A deal closed a day earlier still meets the original deadline.
+    on_close = {
+        (r.deal_id, r.by)
+        for r in rows
+        if r.variant == "original" and r.expected == "yes" and r.nli == "yes"
+    }
+    assert len(on_close) == 32
+    assert (
+        sum(
+            r.variant == "earlier" and (r.deal_id, r.by) in on_close and r.nli == "no" for r in rows
+        )
+        == 28
+    )

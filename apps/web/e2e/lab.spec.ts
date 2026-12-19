@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import comparison from "../app/lab/comparison.json";
 
 test("checks the claim date independently of the evidence cutoff", async ({ page }) => {
   await page.goto("/lab");
@@ -66,4 +67,21 @@ test("keeps the controls and filing passage usable on a narrow screen", async ({
   await page.getByLabel("Change the evidence").selectOption("earlier");
   await expect(page.getByRole("heading", { name: "Simulated passage" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+});
+
+test("compares both closing dates per buyer on a separate set of companies", async ({ page }) => {
+  await page.goto("/lab");
+  const table = page.getByRole("table", { name: "Can a small language model read the closing date?" });
+  for (const method of ["Text rule", "Date only", "DeBERTa v3 small"]) {
+    await expect(table.getByRole("columnheader", { name: method, exact: true })).toBeVisible();
+  }
+  const primary = table.getByRole("row", { name: /Buyers with both dates correct/ });
+  const counts = comparison.methods.map((method) => `${method.both_dates}/${comparison.issuers}`);
+  await expect(primary.getByRole("cell")).toHaveText(counts);
+  const threshold = page.getByRole("slider", { name: "Minimum confidence" });
+  await threshold.focus();
+  await threshold.press("End");
+  await expect(primary.getByRole("cell")).toHaveText(counts);
+  await page.setViewportSize({ width: 320, height: 720 });
+  expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
 });

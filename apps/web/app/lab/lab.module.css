@@ -168,11 +168,13 @@
 .bar span + span { background: var(--red); }
 .pilot .pilotNote { font-size: 12px; margin: 0; }
 .results { max-width: 850px; }
+.results + .results { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--line-strong); }
 .results table { width: 100%; margin-top: 20px; border-collapse: collapse; }
 .results td, .results th { padding: 12px 5px; border-bottom: 1px solid var(--line-strong); font-weight: 450; text-align: left; }
 .results thead th { font-weight: 650; }
 .results td, .results thead th:not(:first-child) { text-align: right; white-space: nowrap; }
 .results td { font-variant-numeric: tabular-nums; }
+.results .comparisonTable thead th { white-space: normal; }
 
 @media (max-width: 760px) {
   .main { width: calc(100% - 36px); padding: 35px 0 52px; }
@@ -186,6 +188,7 @@
 }
 
 @media (max-width: 430px) {
+  .comparisonTable th, .comparisonTable td { padding: 10px 3px; font-size: 13px; }
   .controls { grid-template-columns: 1fr; }
   .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .choices label { align-items: flex-start; font-size: 13px; }
