@@ -3,6 +3,7 @@
 import { ArrowUpRight } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import comparison from "./comparison.json";
+import grammar from "./grammar.json";
 import hybrid from "./hybrid.json";
 import report from "./report.json";
 import revised from "./revised.json";
@@ -352,6 +353,39 @@ export function FilingExperiment() {
         <p>
           <a className={styles.link} href="https://github.com/kenchengkc/the-financial-document-retrieval-engine/blob/main/docs/evaluations/closing_clauses.md">
             See the five filings and the paired examples <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        </p>
+      </section>
+      <section className={styles.results} aria-labelledby="acquisition-grammar">
+        <h2 id="acquisition-grammar">Does grammar help identify the buyer?</h2>
+        <p>
+          We added a parser that links a verb to the companies involved, what changed
+          hands and the date of the action. Both readers used the same local language
+          model and the same code to compare dates.
+        </p>
+        <p>
+          <strong>The current hybrid got both dates right for {grammar.methods[0].both_dates} of
+          {" "}{grammar.issuers} new buyers. The grammar version got {grammar.methods[1].both_dates}.</strong>{" "}
+          It missed two additional deals. In one filing, it read “Inc.” as the buyer
+          and failed to connect it to the company name.
+        </p>
+        <ComparisonTable study={grammar} heading="acquisition-grammar">
+          <tr>
+            <th scope="row">Answers before disclosure</th>
+            {grammar.methods.map((m) => <td key={m.name}>{m.early_answers}</td>)}
+          </tr>
+          <tr>
+            <th scope="row">Yes changed to no after an earlier close</th>
+            {grammar.methods.map((m) => <td key={m.name}>{m.reversals}</td>)}
+          </tr>
+        </ComparisonTable>
+        <p>
+          A separate test used 12 fictional pairs. Both readers passed four pairs,
+          and both mistook “acquired from” for “acquired by.” We kept the current reader.
+        </p>
+        <p>
+          <a className={styles.link} href="https://github.com/kenchengkc/the-financial-document-retrieval-engine/blob/main/docs/evaluations/acquisition_grammar.md">
+            Inspect the errors and rerun the grammar test <ArrowUpRight size={14} aria-hidden="true" />
           </a>
         </p>
       </section>

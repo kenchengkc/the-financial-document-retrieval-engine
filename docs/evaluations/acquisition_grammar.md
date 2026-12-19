@@ -1,5 +1,90 @@
 # Who bought what, and when?
 
+[View the lab](https://thefdre.com/lab#acquisition-grammar) ·
+[Inspect the predictions and parses](../../data/evals/results/temporal-hybrid-v4/first_run.jsonl) ·
+[Reproduce the comparison](#reproduce-the-comparison)
+
+**Keep the current hybrid.** It got both closing dates right for 30 of 32
+new buyers. Adding grammatical analysis reduced that count to 28. The new
+reader lost two buyers and gained none. With only two disagreements, the
+paired test is inconclusive (p = 0.50). The new reader failed our
+[adoption criteria](#how-we-decide).
+
+## Results on new buyers
+
+| Measure | Current hybrid | Grammar hybrid |
+| --- | ---: | ---: |
+| Buyers with both answers correct at filing | 30/32 | 28/32 |
+| Questions answered when evidence was sufficient | 184/192 | 176/192 |
+| Wrong yes or no answers | 0/184 | 0/176 |
+| Answers before disclosure | 0/64 | 0/64 |
+| Yes changed to no after moving the closing earlier | 0/30 | 0/28 |
+| Correct yes after moving the closing earlier | 30/32 | 28/32 |
+| Both original and edited questions correct | 300/320 | 280/320 |
+| Correct across all trials | 440/448 | 432/448 |
+
+Neither reader reversed an answer or used a closing passage early. Both
+withheld all 256 answers where the selected evidence was insufficient.
+That includes 42 trials before disclosure and 42 removal trials with no
+passage available. The difference in overall accuracy comes from eight
+extra decisions to withhold, four
+per missed deal across the two deadlines and the date edits.
+
+Of the 28 original deals the new reader recognized, the grammar check
+identified a purchase in 11 and a merger in four. The previous checks
+handled the other 13. No additional purchase on the real sample came from
+the ownership analysis.
+
+### The two extra misses
+
+- [Cactus](https://www.sec.gov/Archives/edgar/data/1699136/000169913624000065/whd-20240331.htm)
+  reported buying the FlexSteel business through a subsidiary. The parser
+  linked the verb to “Inc.” and attached the company name to that suffix.
+  Our role check treated the suffix as a different buyer.
+- [Immunome](https://www.sec.gov/Archives/edgar/data/1472012/000155837024008066/tmb-20240331x10q.htm)
+  used “or Morphimmune” to introduce a short name. The stricter ambiguity
+  check stopped the statement before parsing it. This loss came from a
+  safeguard around the parser.
+
+### What both readers missed
+
+[Muncy Columbia Financial](https://www.sec.gov/Archives/edgar/data/731122/000199937124005970/ccfn-10q_033124.htm)
+put the date directly after “was completed.” Neither reader linked the bare
+date to the merger.
+[iQSTEL](https://www.sec.gov/Archives/edgar/data/1527702/000166357724000133/iqst10q_033134.htm)
+reported buying 51% of the ordinary shares. The benchmark counts this as
+an acquisition. Both readers withhold on a partial share purchase. This
+difference in how we define an acquisition matters when interpreting those
+scores. Excluding that example after the fact would leave 30/31 and 28/31.
+The published score retains it.
+
+## Separate test of grammatical distinctions
+
+In each [fictional pair](../../data/evals/results/temporal-hybrid-v4/pairs.json),
+a reader had to confirm the purchase and withhold on a similar statement
+that did not establish it.
+
+| Pairs passed | Current hybrid | Grammar hybrid |
+| --- | ---: | ---: |
+| Buyer and target roles | 2/4 | 3/4 |
+| Ownership | 1/4 | 0/4 |
+| Which event the date describes | 1/4 | 1/4 |
+| Total | 4/12 | 4/12 |
+
+The new reader recognized a court-ordered purchase. It lost a case where
+a buyer exercised an option and acquired the target in the same sentence.
+Both readers falsely confirmed one of the 12 insufficient statements.
+They treated a company named after “acquired from” as the buyer. The
+parser attached the masked date to “that,” so the new reader fell back to
+the earlier rules. The [saved output](../../data/evals/results/temporal-hybrid-v4/pair_results.json)
+includes the words, grammatical labels and links needed to inspect that error.
+
+On the 160 earlier buyers used for development, the final grammar reader got
+152 right and the current hybrid got 154. The new sample measures how each
+reader interprets selected passages about known parties. It cannot establish
+how often search finds the right filing or whether either model encountered
+a company during training. The new examples are now public regression cases.
+
 ## Protocol fixed before scoring
 
 We compare the [previous hybrid](closing_clauses.md) with the same reader
@@ -89,3 +174,52 @@ with an October 24 cutoff. A pair passes only if the reader confirms the
 purchase and withholds on the other passage. Report these results separately.
 Any new false confirmation blocks adoption. Publish the first results even
 if the method loses. Live research decisions stay unchanged.
+
+## Reproduce the comparison
+
+The [frozen revision](https://github.com/kenchengkc/the-financial-document-retrieval-engine/tree/42d706c454608b13bc24d70929f3fd084b022d6a)
+records the code and protocol before scoring. The [manifest](../../data/evals/results/temporal-hybrid-v4/manifest.json)
+records file hashes and package versions. With the normal development
+environment, replay both studies from the saved parses and scores.
+
+```sh
+uv run --no-sync pytest -q tests/unit/fdre/test_acquisition_grammar.py tests/unit/fdre/test_local_nli.py
+```
+
+For a fresh inference run on these published cases, first follow the
+[local model setup](local_nli.md#reproduce-the-results). Run the following
+from the repository root. The parser wheel and optional packages stay
+outside the project environment.
+
+```sh
+work=$(mktemp -d)
+wheel=en_core_web_sm-3.8.0-py3-none-any.whl
+release=https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0
+curl -fsSL "$release/$wheel" -o "$work/$wheel"
+digest=1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85
+echo "$digest  $work/$wheel" | shasum -a 256 -c - || exit 1
+export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+sample=data/evals/results/temporal-hybrid-v4
+run_grammar_study() {
+  uv run --no-sync --with torch==2.9.1 --with transformers==4.57.6 \
+    --with spacy==3.8.21 --with "$work/$wheel" python "$@"
+}
+run_grammar_study -m scripts.benchmarks.local_nli --grammar \
+  --input "$sample" --output "$work/predictions.jsonl"
+run_grammar_study - "$sample/pairs.json" <<'PY'
+import json
+import sys
+from pathlib import Path
+from fdre.evals.local_nli import contrast_predictions, local_parser, local_predictor
+
+rows = contrast_predictions(Path(sys.argv[1]), local_predictor(), parse=local_parser())
+print(json.dumps(rows, indent=2))
+PY
+```
+
+The SEC comparison took 9.5 seconds on an Apple silicon Mac with cached
+models. It used 40 distinct parses and 62 distinct model inputs across the
+two readers. A second offline run reproduced the predictions, parses,
+fictional results and summary byte for byte on that machine. The site
+uses [saved counts](../../apps/web/app/lab/grammar.json). Neither the website
+nor CI needs to install the models.

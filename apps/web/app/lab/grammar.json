@@ -1,0 +1,36 @@
+{
+  "issuers": 32,
+  "total": 448,
+  "pairs": 320,
+  "methods": [
+    {
+      "name": "Current hybrid",
+      "both_dates": 30,
+      "at_filing": 60,
+      "correct": 440,
+      "paired": 300,
+      "answered": 184,
+      "wrong": 0,
+      "partnership": 64,
+      "earlier": 30,
+      "reversals": 0,
+      "early_answers": 0
+    },
+    {
+      "name": "Grammar hybrid",
+      "both_dates": 28,
+      "at_filing": 56,
+      "correct": 432,
+      "paired": 280,
+      "answered": 176,
+      "wrong": 0,
+      "partnership": 64,
+      "earlier": 28,
+      "reversals": 0,
+      "early_answers": 0
+    }
+  ],
+  "grammar_only": 0,
+  "scoped_only": 2,
+  "p_value": 0.5
+}

@@ -8,6 +8,7 @@ from fdre.evals.local_nli import (
     LABELS,
     MODEL,
     REVISION,
+    GrammarPrediction,
     HybridPrediction,
     Prediction,
     Probabilities,
@@ -488,3 +489,53 @@ def test_grammar_benchmark_shares_masked_inputs_and_scores_between_readers(tmp_p
     result = summarize(rows)
     assert (result["grammar_only"], result["scoped_only"]) == (1, 0)
     assert result["methods"][1]["correct"] == 14
+
+
+def test_frozen_grammar_comparison_replays_without_model_or_parser_packages() -> None:
+    directory = DATA / "results/temporal-hybrid-v4"
+    manifest = json.loads((directory / "manifest.json").read_text())
+    assert (manifest["model"], manifest["model_revision"]) == (MODEL, REVISION)
+    assert manifest["probability_order"] == list(LABELS)
+    for name, digest in manifest["sha256"].items():
+        assert hashlib.sha256((directory / name).read_bytes()).hexdigest() == digest
+
+    saved = [
+        GrammarPrediction.model_validate_json(line)
+        for line in (directory / "first_run.jsonl").read_text().splitlines()
+    ]
+    scores = {k: v for row in saved for k, v in row.event_scores.items()}
+    trees = {k: v for row in saved for k, v in row.trees.items()}
+
+    def replay(premise: str, claim: str) -> Probabilities:
+        return scores[input_digest(premise, claim)]
+
+    rows = compare_grammar(directory, replay, trees.__getitem__)
+    assert rows == saved
+    assert summarize(rows) == json.loads(Path("apps/web/app/lab/grammar.json").read_text())
+    for row in rows:
+        for verdict, event_date, citation in [
+            (row.scoped, row.scoped_date, row.scoped_citation),
+            (row.grammar, row.grammar_date, row.grammar_citation),
+        ]:
+            if verdict == "unknown":
+                assert event_date is None and citation is None
+            else:
+                assert verdict == row.expected and event_date is not None
+                assert (verdict == "yes") == (event_date <= row.by)
+                assert citation == (row.accessions[-1] if row.variant == "original" else None)
+
+    pairs = json.loads((directory / "pair_results.json").read_text())
+    scores = {k: tuple(v) for r in pairs for k, v in r["event_scores"].items()}
+    trees = {k: tuple(Arc(*arc) for arc in v) for r in pairs for k, v in r["trees"].items()}
+    results = contrast_predictions(directory / "pairs.json", replay, parse=trees.__getitem__)
+    assert json.loads(json.dumps(results)) == pairs
+    assert len(results) == 24
+    for method in ("scoped", "grammar"):
+        assert sum(row[method] == "yes" for row in results if row["side"] == "negative") == 1
+        assert (
+            sum(
+                positive[method] == "yes" and negative[method] == "unknown"
+                for positive, negative in zip(results[::2], results[1::2], strict=True)
+            )
+            == 4
+        )

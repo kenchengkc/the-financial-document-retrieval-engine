@@ -1,0 +1,86 @@
+[
+  {
+    "category": "role",
+    "buyer": "Tavelmire Holdings",
+    "target": "Orskeel Sensors",
+    "positive": "On October 13, 2023, Tavelmire Holdings bought Orskeel Sensors in a cash transaction.",
+    "negative": "On October 13, 2023, Orskeel Sensors bought Tavelmire Holdings in a cash transaction."
+  },
+  {
+    "category": "role",
+    "buyer": "Cemlorn Group",
+    "target": "Prasswick Valves",
+    "positive": "Effective October 13, 2023, Prasswick Valves was acquired by Cemlorn Group.",
+    "negative": "Effective October 13, 2023, Prasswick Valves was acquired from Cemlorn Group."
+  },
+  {
+    "category": "role",
+    "buyer": "Braskettle Engines",
+    "target": "Nivrow Drives",
+    "positive": "Under a court order, Braskettle Engines purchased Nivrow Drives on October 13, 2023.",
+    "negative": "Under a court order, Braskettle Engines arranged the sale of Nivrow Drives to its employees on October 13, 2023."
+  },
+  {
+    "category": "role",
+    "buyer": "Welvane Capital",
+    "target": "Darrofen Circuits",
+    "positive": "Welvane Capital completed its buyout of Darrofen Circuits on October 13, 2023.",
+    "negative": "Welvane Capital financed management’s buyout of Darrofen Circuits on October 13, 2023."
+  },
+  {
+    "category": "ownership",
+    "buyer": "Kharrin Metals",
+    "target": "Thelvane Foils",
+    "positive": "On October 13, 2023, Kharrin Metals purchased every outstanding share of Thelvane Foils.",
+    "negative": "On October 13, 2023, Kharrin Metals purchased every outstanding bond issued by Thelvane Foils."
+  },
+  {
+    "category": "ownership",
+    "buyer": "Ordavel Machines",
+    "target": "Uldwick Presses",
+    "positive": "All of the voting and nonvoting shares of Uldwick Presses were sold to Ordavel Machines on October 13, 2023.",
+    "negative": "A noncontrolling block of shares in Uldwick Presses was sold to Ordavel Machines on October 13, 2023."
+  },
+  {
+    "category": "ownership",
+    "buyer": "Gervallan Ceramics",
+    "target": "Redrill Kilns",
+    "positive": "The October 13, 2023 transaction gave Gervallan Ceramics full ownership of Redrill Kilns.",
+    "negative": "The October 13, 2023 transaction gave Gervallan Ceramics full ownership of the furnace designs licensed by Redrill Kilns."
+  },
+  {
+    "category": "ownership",
+    "buyer": "Quorwick Equipment",
+    "target": "Strennel Pumps",
+    "positive": "On October 13, 2023, Quorwick Equipment exercised its option and acquired Strennel Pumps outright.",
+    "negative": "On October 13, 2023, Quorwick Equipment secured an option to acquire Strennel Pumps outright."
+  },
+  {
+    "category": "date",
+    "buyer": "Ulmerran Electric",
+    "target": "Vorlatch Meters",
+    "positive": "Ulmerran Electric identified October 13, 2023 as the date it closed its acquisition of Vorlatch Meters.",
+    "negative": "Ulmerran Electric identified October 13, 2023 as the date it opened negotiations to acquire Vorlatch Meters."
+  },
+  {
+    "category": "date",
+    "buyer": "Harevoss Systems",
+    "target": "Galdren Switches",
+    "positive": "Closing occurred on October 13, 2023 under the agreement for the purchase of Galdren Switches by Harevoss Systems.",
+    "negative": "Signing occurred on October 13, 2023 under the agreement for the purchase of Galdren Switches by Harevoss Systems."
+  },
+  {
+    "category": "date",
+    "buyer": "Crolveth Paper",
+    "target": "Esmoran Cartons",
+    "positive": "Crolveth Paper purchased Esmoran Cartons effective October 13, 2023 under the court-approved plan.",
+    "negative": "Crolveth Paper purchased Esmoran Cartons under the plan the court approved on October 13, 2023."
+  },
+  {
+    "category": "date",
+    "buyer": "Frallune Freight",
+    "target": "Estavar Haulage",
+    "positive": "After inspecting the fleet, Frallune Freight acquired Estavar Haulage on October 13, 2023.",
+    "negative": "After inspecting the fleet on October 13, 2023, Frallune Freight acquired Estavar Haulage."
+  }
+]

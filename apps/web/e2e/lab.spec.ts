@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import comparison from "../app/lab/comparison.json";
+import grammar from "../app/lab/grammar.json";
 import hybrid from "../app/lab/hybrid.json";
 import revised from "../app/lab/revised.json";
 import scoped from "../app/lab/scoped.json";
@@ -137,5 +138,21 @@ test("separates the four previous misses from unseen buyers and fictional cases"
   );
   await expect(table.getByRole("row", { name: /Fictional/ }).getByRole("cell")).toHaveText(["2/12", "4/12"]);
   await expect(section.getByRole("link")).toHaveAttribute("href", /closing_clauses[.]md$/);
+  expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
+});
+
+test("shows the grammar comparison and its date checks at 320px", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/lab#acquisition-grammar");
+  const section = page.getByRole("region", { name: /grammar help identify the buyer/ });
+  const table = section.getByRole("table");
+  await expect(table.getByRole("columnheader")).toHaveText(["Measure", "Current hybrid", "Grammar hybrid"]);
+  await expect(table.getByRole("row", { name: /both dates/ }).getByRole("cell")).toHaveText(
+    grammar.methods.map((method) => `${method.both_dates}/${grammar.issuers}`),
+  );
+  for (const label of [/before disclosure/, /earlier close/]) {
+    await expect(table.getByRole("row", { name: label }).getByRole("cell")).toHaveText(["0", "0"]);
+  }
+  await expect(section.getByRole("link")).toHaveAttribute("href", /acquisition_grammar[.]md$/);
   expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
 });
