@@ -173,3 +173,69 @@ def test_frozen_run_replays_without_model_packages() -> None:
         )
         == 28
     )
+
+
+def test_hybrid_uses_one_undated_event_judgment_for_both_dates_and_edits(tmp_path: Path) -> None:
+    write_cases(tmp_path, prior=True)
+    event_calls = []
+
+    def predict(premise: str, hypothesis: str) -> Probabilities:
+        if " by " in hypothesis:
+            return (0.8, 0.1, 0.1)
+        event_calls.append((premise, hypothesis))
+        if "partnership" in premise:
+            return (0.02, 0.05, 0.93)
+        return (0.05, 0.93, 0.02)
+
+    rows = compare(tmp_path, predict, hybrid=True)
+    assert event_calls == [
+        ("Summit: On that date, we acquired Orbit.", "Summit completed the acquisition of Orbit."),
+        (
+            "Summit: The acquisition of Orbit by Summit closed on that date.",
+            "Summit completed the acquisition of Orbit.",
+        ),
+        (
+            "Summit: On that date, Summit and Orbit expanded their distribution partnership.",
+            "Summit completed the acquisition of Orbit.",
+        ),
+    ]
+    stats = summarize(rows)
+    assert stats["methods"][-1] == {
+        "name": "Hybrid",
+        "at_filing": 2,
+        "both_dates": 1,
+        "paired": 10,
+        "earlier": 1,
+        "partnership": 2,
+        "wrong": 0,
+        "answered": 6,
+        "correct": 14,
+    }
+    assert stats["guards_only"]["partnership"] == 0
+    assert stats["methods"][2]["earlier"] == 0
+    assert stats["hybrid_only"] == 1 and stats["nli_only"] == 0
+    assert rows[1].model_dump()["hybrid_citation"] == EXAMPLE["accession"]
+    for row in rows:
+        if row.variant != "original" or row.expected == "unknown":
+            assert row.model_dump()["hybrid_citation"] is None
+
+
+@pytest.mark.parametrize("scores", [(0.1, 0.2, 0.7), (0.0, 0.5, 0.5), (0.8, 0.1, 0.1)])
+def test_semantic_rejection_costs_coverage_even_if_the_date_is_valid(
+    tmp_path: Path, scores: Probabilities
+) -> None:
+    write_cases(tmp_path)
+    rows = compare(tmp_path, lambda *_: scores, hybrid=True)
+    stats = summarize(rows)
+    assert stats["methods"][-1]["both_dates"] == 0
+    assert stats["methods"][-1]["answered"] == 0
+    assert stats["guards_only"]["both_dates"] == 1
+    assert stats["guards_only"]["correct"] == 12
+
+
+def test_hybrid_excludes_previous_nli_buyers_before_any_scoring(tmp_path: Path) -> None:
+    write_cases(tmp_path)
+    nli_file = DATA / "results/temporal-nli-v1/temporal_acquisitions.json"
+    (tmp_path / "temporal_acquisitions.json").write_text(nli_file.read_text())
+    with pytest.raises(ValueError, match="overlap"):
+        compare(tmp_path, lambda *_: pytest.fail("read a previously seen buyer"), hybrid=True)

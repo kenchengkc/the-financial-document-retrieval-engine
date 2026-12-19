@@ -86,3 +86,69 @@ def test_full_share_purchases_can_establish_a_closing_date(quantity: str) -> Non
     text = f"On October 13, 2023, we completed the acquisition of {quantity} shares of Orbit."
     result = verify_acquisition("Orbit", CLOSED, FILED, [Passage(text, FILED, "filing")])
     assert (result.verdict, result.citation) == ("yes", "filing")
+
+
+def test_event_classifier_is_independent_of_both_dates() -> None:
+    premises = []
+
+    def confirm(masked: str) -> bool:
+        premises.append(masked)
+        return True
+
+    source = Passage("On October 13, 2023, we bought 100% of Orbit.", FILED, "first")
+    earlier = Passage("On October 12, 2023, we bought 100% of Orbit.", FILED, None)
+    assert verify_acquisition("Orbit", CLOSED, FILED, [source]).verdict == "unknown"
+    for by, passage, verdict in (
+        (BEFORE, source, "no"),
+        (CLOSED, source, "yes"),
+        (BEFORE, earlier, "yes"),
+        (CLOSED, earlier, "yes"),
+    ):
+        result = verify_acquisition("Orbit", by, FILED, [passage], confirm_completion=confirm)
+        assert (result.verdict, result.citation) == (verdict, passage.accession)
+    assert premises == ["On that date, we bought 100% of Orbit."] * 4
+    assert (
+        verify_acquisition(
+            "Orbit", CLOSED, FILED, [source, earlier], confirm_completion=confirm
+        ).verdict
+        == "unknown"
+    )
+    assert (
+        verify_acquisition(
+            "Orbit", CLOSED, FILED, [REPORT], confirm_completion=lambda _: False
+        ).verdict
+        == "unknown"
+    )
+
+
+def test_event_classifier_never_reads_ineligible_evidence() -> None:
+    def forbidden(_: str) -> bool:
+        pytest.fail("ineligible evidence reached the model")
+
+    early = verify_acquisition(
+        "Orbit", CLOSED, FILED - timedelta(seconds=1), [REPORT], confirm_completion=forbidden
+    )
+    assert early.verdict == "unknown" and early.citation is None
+    for text in (
+        "On October 12, 2023, we signed a definitive agreement to buy Orbit.",
+        "On October 12, 2023, we bought a 5% stake in Orbit.",
+        "We expect to complete the acquisition of Orbit on October 12, 2023.",
+        "We did not acquire Orbit on October 12, 2023.",
+        "We bought Orbit on October 12, 2023, or October 15, 2023.",
+        "We acquired Orbit. We opened a facility on October 12, 2023.",
+        "We acquired Orbit. Integration began on October 12, 2023.",
+        "On October 12, 2023, work began. Orbit was acquired earlier.",
+        "By October 12, 2023, we had completed the acquisition of Orbit.",
+        "As of October 12, 2023, we had acquired Orbit.",
+        "We acquired Orbit on or before October 12, 2023.",
+        "We acquired Orbit shares in the open market on October 12, 2023.",
+        "On October 12, 2023, we acquired shares of Orbit.",
+        "We acquired Orbit on 2023-08-10 and opened a facility on October 12, 2023.",
+        "On October 12, 2023, we acquired Orbitron.",
+        "We acquired Orbit on October 31, 2023.",
+        "We bought Orbit last year.",
+    ):
+        result = verify_acquisition(
+            "Orbit", CLOSED, FILED, [Passage(text, FILED, "test")], confirm_completion=forbidden
+        )
+        assert result.verdict == "unknown" and result.citation is None

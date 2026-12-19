@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Literal
@@ -30,6 +30,11 @@ _UNRESOLVED = re.compile(
     r"plans?|planned|expects?|expected|intends?|intended|anticipated|denied|failed|"
     r"reported|said|disclosed|(?<!previously )announced)\b|n['\u2019]t\b"
 )
+_OTHER_EVENT = re.compile(
+    r"\b(?:agreements?|signed|signing|negotiations?|minority|stake)\b"
+    r"|(?<!\d)(?!100%)\d+(?:\.\d+)?%|\b\d+[-/]\d+[-/]\d+\b"
+    r"|\bacquired (?:shares|stock) of\b|[!?;] "
+)
 Verdict = Literal["yes", "no", "unknown"]
 
 
@@ -50,6 +55,7 @@ class Decision:
     reason: str
     citation: str | None = None
     cue: str | None = None
+    event_date: date | None = None
 
 
 def _completion_cue(clause: str, target: str, *, date_first: bool) -> str | None:
@@ -75,7 +81,12 @@ def _completion_cue(clause: str, target: str, *, date_first: bool) -> str | None
     return None
 
 
-def _extract(source: Passage, target: str, date_only: bool) -> tuple[date, str] | None:
+def _extract(
+    source: Passage,
+    target: str,
+    date_only: bool,
+    confirm_completion: Callable[[str], bool] | None,
+) -> tuple[date, str] | None:
     text = " ".join(source.text.casefold().split())
     dates = list(_DATE.finditer(text))
     if len(dates) != 1 or not re.search(rf"(?<!\w){re.escape(target)}(?!\w)", text):
@@ -99,6 +110,16 @@ def _extract(source: Passage, target: str, date_only: bool) -> tuple[date, str] 
         clause = before[:-4]
     else:
         return None
+    if confirm_completion is not None:
+        masked = _DATE.sub("that date", " ".join(source.text.split()))
+        if (
+            _UNRESOLVED.search(clause)
+            or _OTHER_EVENT.search(clause)
+            or re.search(r"\. [A-Z]", masked)
+            or re.search(rf"\b{re.escape(target)}(?:['\u2019]s| (?:shares|stock|bonds))\b", clause)
+        ):
+            return None
+        return (event, "nli") if confirm_completion(masked) else None
     cue = _completion_cue(clause, target, date_first=date_first)
     return (event, cue) if cue else None
 
@@ -110,10 +131,13 @@ def verify_acquisition(
     passages: Iterable[Passage],
     *,
     date_only: bool = False,
+    confirm_completion: Callable[[str], bool] | None = None,
 ) -> Decision:
     """Compare an inclusive event date with evidence available at an inclusive instant."""
     if cutoff.utcoffset() is None:
         raise ValueError("Evidence cutoff needs a timezone")
+    if date_only and confirm_completion is not None:
+        raise ValueError("The date-only baseline cannot use a completion classifier")
     target = " ".join(target.casefold().split())
     if not target:
         raise ValueError("Missing acquisition target")
@@ -126,7 +150,7 @@ def verify_acquisition(
         return Decision("unknown", "No selected passage was available at this cutoff.")
     matches = []
     for source in available:
-        if found := _extract(source, target, date_only):
+        if found := _extract(source, target, date_only, confirm_completion):
             matches.append((*found, source.accession))
     if not matches:
         return Decision("unknown", "The rule found no clear closing date for this acquisition.")
@@ -141,4 +165,4 @@ def verify_acquisition(
         relation = "before" if event < by else "after"
         written = f"{MONTHS[event.month - 1]} {event.day}, {event.year}"
         reason = f"The {label} was {written}, {relation} the selected day."
-    return Decision(verdict, reason, citation, cue)
+    return Decision(verdict, reason, citation, cue, event)

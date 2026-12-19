@@ -114,7 +114,9 @@ class Trial(BaseModel):
         return self.verdict == self.expected
 
 
-def acquisition_trials(deal: Acquisition, prior: Source | None) -> list[Trial]:
+def acquisition_trials(
+    deal: Acquisition, prior: Source | None, *, partnership: bool = False
+) -> list[Trial]:
     close = deal.completed_on
     filed = deal.available_at
     original = deal.passage()
@@ -134,6 +136,12 @@ def acquisition_trials(deal: Acquisition, prior: Source | None) -> list[Trial]:
             ("paraphrase", filed, Passage(paraphrase, filed, None), answer),
             ("earlier", filed, Passage(earlier, filed, None), "yes"),
         ]
+        if partnership:
+            unrelated = (
+                f"On {day}, {deal.issuer} and {deal.target} "
+                "expanded their distribution partnership."
+            )
+            cases.append(("partnership", filed, Passage(unrelated, filed, None), "unknown"))
         for variant, cutoff, current, expected in cases:
             evidence = tuple(
                 p for p in (earlier_disclosure, current) if p and p.available_at <= cutoff

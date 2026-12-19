@@ -8,6 +8,7 @@ import math
 from collections import defaultdict
 from collections.abc import Callable
 from datetime import date, datetime
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -21,13 +22,14 @@ from fdre.evals.temporal_entailment import (
     load_excerpts,
     written_date,
 )
-from fdre.research.temporal_entailment import Verdict
+from fdre.research.temporal_entailment import Passage, Verdict, verify_acquisition
 
 MODEL = "cross-encoder/nli-deberta-v3-small"
 REVISION = "fa2804872c3b4bd748f38c0185cc85775361e735"
 LABELS = ("contradiction", "entailment", "neutral")
 VERDICTS: tuple[Verdict, ...] = ("no", "yes", "unknown")
 Probabilities = tuple[float, float, float]
+Predictor = Callable[[str, str], Probabilities]
 
 
 class Prediction(BaseModel):
@@ -42,6 +44,18 @@ class Prediction(BaseModel):
     baseline: Verdict
     probabilities: Probabilities | None
     nli: Verdict
+
+
+class HybridPrediction(Prediction):
+    hybrid: Verdict
+    hybrid_citation: str | None
+    event_date: date | None
+    event_scores: dict[str, Probabilities]
+    guarded: Verdict
+
+
+def input_digest(premise: str, hypothesis: str) -> str:
+    return hashlib.sha256(json.dumps([premise, hypothesis]).encode()).hexdigest()
 
 
 def _identities(deals: list[Acquisition], prior: dict[str, Source]) -> set[str]:
@@ -63,16 +77,54 @@ def _verdict(scores: Probabilities) -> Verdict:
     return VERDICTS[scores.index(max(scores))]
 
 
-def compare(directory: Path, predict: Callable[[str, str], Probabilities]) -> list[Prediction]:
+def _with_hybrid(
+    row: Prediction,
+    issuer: str,
+    target: str,
+    evidence: tuple[Passage, ...],
+    predict: Predictor,
+) -> HybridPrediction:
+    scores = {}
+    hypothesis = f"{issuer} completed the acquisition of {target}."
+
+    def confirm(masked: str) -> bool:
+        premise = f"{issuer}: {masked}"
+        probabilities = predict(premise, hypothesis)
+        scores[input_digest(premise, hypothesis)] = probabilities
+        return _verdict(probabilities) == "yes" and probabilities[1] > probabilities[2]
+
+    decision = verify_acquisition(target, row.by, row.cutoff, evidence, confirm_completion=confirm)
+    # Remove only the model check to measure what it contributes beyond the filters.
+    guarded = verify_acquisition(
+        target, row.by, row.cutoff, evidence, confirm_completion=lambda _: True
+    )
+    return HybridPrediction(
+        **row.model_dump(),
+        hybrid=decision.verdict,
+        hybrid_citation=decision.citation,
+        event_date=decision.event_date,
+        event_scores=scores,
+        guarded=guarded.verdict,
+    )
+
+
+def compare(directory: Path, predict: Predictor, *, hybrid: bool = False) -> list[Prediction]:
     deals, prior = load_excerpts(directory)
     if {d.split for d in deals} != {"evaluation"}:
         raise ValueError("Expected an evaluation-only cohort")
-    if _identities(deals, prior) & _identities(*load_excerpts(DATA)):
-        raise ValueError("Company, acquisition or filing overlap with the original pilot")
+    previous = [DATA]
+    if hybrid:
+        previous.append(DATA / "results/temporal-nli-v1")
+    identities = _identities(deals, prior)
+    for cohort in previous:
+        if identities & _identities(*load_excerpts(cohort)):
+            raise ValueError("Company, acquisition or filing overlap with a previous cohort")
 
     rows = []
     for deal in deals:
-        for trial in acquisition_trials(deal, prior.get(deal.id)):
+        # Changing the deadline or moving only the closing date preserves the masked text.
+        predict_event = lru_cache(maxsize=16)(predict)
+        for trial in acquisition_trials(deal, prior.get(deal.id), partnership=hybrid):
             digest = None
             scores = None
             if trial.evidence:
@@ -80,24 +132,24 @@ def compare(directory: Path, predict: Callable[[str, str], Probabilities]) -> li
                 hypothesis = (
                     f"{deal.issuer} had acquired {deal.target} by {written_date(trial.by)}."
                 )
-                pair = json.dumps([premise, hypothesis]).encode()
-                digest = hashlib.sha256(pair).hexdigest()
+                digest = input_digest(premise, hypothesis)
                 scores = predict(premise, hypothesis)
-            rows.append(
-                Prediction(
-                    deal_id=deal.id,
-                    by=trial.by,
-                    cutoff=trial.cutoff,
-                    variant=trial.variant,
-                    accessions=[p.accession for p in trial.evidence if p.accession],
-                    input_sha256=digest,
-                    expected=trial.expected,
-                    rule=trial.verdict,
-                    baseline=trial.baseline,
-                    probabilities=scores,
-                    nli=_verdict(scores) if scores is not None else "unknown",
-                )
+            row = Prediction(
+                deal_id=deal.id,
+                by=trial.by,
+                cutoff=trial.cutoff,
+                variant=trial.variant,
+                accessions=[p.accession for p in trial.evidence if p.accession],
+                input_sha256=digest,
+                expected=trial.expected,
+                rule=trial.verdict,
+                baseline=trial.baseline,
+                probabilities=scores,
+                nli=_verdict(scores) if scores is not None else "unknown",
             )
+            if hybrid:
+                row = _with_hybrid(row, deal.issuer, deal.target, trial.evidence, predict_event)
+            rows.append(row)
     return rows
 
 
@@ -107,13 +159,27 @@ def summarize(rows: list[Prediction]) -> dict[str, Any]:
         by_buyer[row.deal_id].append(row)
     if not by_buyer:
         raise ValueError("Incomplete evaluation")
+    hybrid = isinstance(rows[0], HybridPrediction)
+    if any(isinstance(r, HybridPrediction) != hybrid for r in rows):
+        raise ValueError("Mixed benchmark versions")
+    variants = {"original", "removed", "planned", "paraphrase", "earlier"}
+    if hybrid:
+        variants.add("partnership")
     for group in by_buyer.values():
         keys = {(r.by, r.cutoff, r.variant) for r in group}
         filing = max(r.cutoff for r in group)
         claims = sorted(
             (r.by, r.expected) for r in group if r.variant == "original" and r.cutoff == filing
         )
-        if len(group) != 12 or len(keys) != 12 or [label for _, label in claims] != ["no", "yes"]:
+        before = min(r.cutoff for r in group)
+        required = {(day, filing, variant) for day, _ in claims for variant in variants}
+        required.update((day, before, "original") for day, _ in claims)
+        if (
+            before == filing
+            or keys != required
+            or len(group) != len(keys)
+            or [label for _, label in claims] != ["no", "yes"]
+        ):
             raise ValueError("Incomplete or duplicate closing-date trials")
 
     originals = {
@@ -126,48 +192,55 @@ def summarize(rows: list[Prediction]) -> dict[str, Any]:
     ]
     at_filing = [i for i in originals.values() if rows[i].expected != "unknown"]
     issuers = set(by_buyer)
+    readers = {"rule": "Text rule", "baseline": "Date only", "nli": "DeBERTa v3 small"}
+    if hybrid:
+        readers.update(hybrid="Hybrid", guarded="Guards only")
     winners = {}
-    methods = []
-    for field, name in (
-        ("rule", "Text rule"),
-        ("baseline", "Date only"),
-        ("nli", "DeBERTa v3 small"),
-    ):
+    results: dict[str, dict[str, Any]] = {}
+    for field, name in readers.items():
         answers = [getattr(r, field) for r in rows]
         correct = [a == r.expected for a, r in zip(answers, rows, strict=True)]
         missed = {rows[i].deal_id for i in at_filing if not correct[i]}
         winners[field] = issuers - missed
-        methods.append(
-            {
-                "name": name,
-                "both_dates": len(winners[field]),
-                "at_filing": sum(correct[i] for i in at_filing),
-                "correct": sum(correct),
-                "paired": sum(correct[a] and correct[b] for a, b in pairs),
-                "answered": len(answers) - answers.count("unknown"),
-                "wrong": sum(
-                    a != "unknown" and not ok for a, ok in zip(answers, correct, strict=True)
-                ),
-            }
-        )
+        results[field] = {
+            "name": name,
+            "both_dates": len(winners[field]),
+            "at_filing": sum(correct[i] for i in at_filing),
+            "correct": sum(correct),
+            "paired": sum(correct[a] and correct[b] for a, b in pairs),
+            "answered": len(answers) - answers.count("unknown"),
+            "wrong": sum(a != "unknown" and not ok for a, ok in zip(answers, correct, strict=True)),
+        }
+        if hybrid:
+            results[field]["partnership"] = sum(
+                correct[i] for i, r in enumerate(rows) if r.variant == "partnership"
+            )
+            results[field]["earlier"] = sum(
+                correct[edited]
+                for original, edited in pairs
+                if rows[edited].variant == "earlier" and rows[original].expected == "yes"
+            )
 
     # Exact paired test. Count each buyer once regardless of the number of edits.
-    rule_only = len(winners["rule"] - winners["nli"])
-    nli_only = len(winners["nli"] - winners["rule"])
-    n = rule_only + nli_only
-    tail = sum(math.comb(n, i) for i in range(min(rule_only, nli_only) + 1))
+    challenger = "hybrid" if hybrid else "rule"
+    wins = len(winners[challenger] - winners["nli"])
+    nli_only = len(winners["nli"] - winners[challenger])
+    n = wins + nli_only
+    tail = sum(math.comb(n, i) for i in range(min(wins, nli_only) + 1))
+    guards = results.pop("guarded", None)
     return {
         "issuers": len(issuers),
         "total": len(rows),
         "pairs": len(pairs),
-        "methods": methods,
-        "rule_only": rule_only,
+        "methods": list(results.values()),
+        **({"guards_only": guards} if guards else {}),
+        f"{challenger}_only": wins,
         "nli_only": nli_only,
         "p_value": min(1.0, 2 * tail / 2**n),
     }
 
 
-def local_predictor() -> Callable[[str, str], Probabilities]:
+def local_predictor() -> Predictor:
     """Load only the pinned local snapshot. These packages are optional outside the run."""
     import torch
     from huggingface_hub import snapshot_download
