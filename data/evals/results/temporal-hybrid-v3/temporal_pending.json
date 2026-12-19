@@ -1,0 +1,162 @@
+[
+  {
+    "id": "block-afterpay",
+    "text": "On August 1, 2021, the Company entered into a definitive agreement with Afterpay Limited (“Afterpay”) to acquire",
+    "accession": "0001628280-21-021782",
+    "form": "10-Q",
+    "available_at": "2021-11-04T16:20:05-04:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/1512673/000162828021021782/sq-20210930.htm"
+  },
+  {
+    "id": "uber-postmates",
+    "text": "On July 5, 2020, we entered into a definitive agreement to acquire Postmates",
+    "accession": "0001628280-20-015936",
+    "form": "10-Q",
+    "available_at": "2020-11-06T16:07:46-05:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/1543151/000162828020015936/uber-20200930.htm"
+  },
+  {
+    "id": "workday-hiredscore",
+    "text": "In February 2024, we entered into a definitive agreement to acquire HiredScore, Inc.",
+    "accession": "0001327811-24-000044",
+    "form": "10-K",
+    "available_at": "2024-03-08T16:01:53-05:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/1327811/000132781124000044/wday-20240131.htm"
+  },
+  {
+    "id": "servicenow-moveworks",
+    "text": "In March 2025, we signed a definitive agreement to acquire Moveworks, Inc.",
+    "accession": "0001373715-25-000309",
+    "form": "10-Q",
+    "available_at": "2025-10-29T19:03:15-04:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/1373715/000137371525000309/now-20250930.htm"
+  },
+  {
+    "id": "centene-magellan-health",
+    "text": "entered into a definitive merger agreement to acquire Magellan Health",
+    "accession": "0001071739-21-000226",
+    "form": "10-Q",
+    "available_at": "2021-10-25T20:48:51-04:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/1071739/000107173921000226/cnc-20210930.htm"
+  },
+  {
+    "id": "cencora-pharmalex-holding",
+    "text": "On September 12, 2022, we announced our intent to acquire PharmaLex Holding",
+    "accession": "0001140859-22-000098",
+    "form": "10-K",
+    "available_at": "2022-11-22T15:54:05-05:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/1140859/000114085922000098/abc-20220930.htm"
+  },
+  {
+    "id": "vertex-pharmaceuticals-alpine",
+    "text": "Our inability to complete the pending acquisition of Alpine or to successfully integrate this new acquisition could have a material adverse effect on our business.",
+    "accession": "0000875320-24-000139",
+    "form": "10-Q",
+    "available_at": "2024-05-07T16:14:28-04:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/875320/000087532024000139/vrtx-20240331.htm"
+  },
+  {
+    "id": "zimmer-biomet-paragon-28",
+    "text": "In January 2025, we entered into a definitive agreement to acquire all outstanding shares of Paragon 28, Inc (“Paragon 28”).",
+    "accession": "0000950170-25-026604",
+    "form": "10-K",
+    "available_at": "2025-02-25T16:01:39-05:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/1136869/000095017025026604/zbh-20241231.htm"
+  },
+  {
+    "id": "parker-hannifin-meggitt",
+    "text": "On August 2, 2021, we announced our proposed acquisition of Meggitt",
+    "accession": "0000076334-22-000034",
+    "form": "10-K",
+    "available_at": "2022-08-24T08:16:43-04:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/76334/000007633422000034/ph-20220630.htm"
+  },
+  {
+    "id": "eaton-tripp-lite",
+    "text": "On January 28, 2021, Eaton signed an agreement to acquire Tripp Lite",
+    "accession": "0001551182-21-000022",
+    "form": "10-K",
+    "available_at": "2021-02-24T16:00:55-05:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/1551182/000155118221000022/etn-20201231.htm"
+  },
+  {
+    "id": "ingersoll-rand-ilc-dover",
+    "text": "On March 25, 2024, the Company entered into an agreement to acquire ILC Dover",
+    "accession": "0001628280-24-020267",
+    "form": "10-Q",
+    "available_at": "2024-05-03T16:02:55-04:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/1699150/000162828024020267/iri-20240331.htm"
+  },
+  {
+    "id": "rockwell-automation-plex-systems",
+    "text": "On June 25, 2021, we announced that we entered into an agreement to acquire Plex Systems",
+    "accession": "0001024478-21-000035",
+    "form": "10-Q",
+    "available_at": "2021-07-27T12:00:38-04:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/1024478/000102447821000035/rok-20210630.htm"
+  },
+  {
+    "id": "emerson-electric-national-instruments",
+    "text": "On April 12, 2023, Emerson announced an agreement to acquire National Instruments",
+    "accession": "0000032604-23-000037",
+    "form": "10-Q",
+    "available_at": "2023-08-02T16:26:08-04:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/32604/000003260423000037/emr-20230630.htm"
+  },
+  {
+    "id": "palo-alto-networks-cyberark",
+    "text": "On July 30, 2025, we entered into a definitive agreement to acquire CyberArk",
+    "accession": "0001327567-25-000035",
+    "form": "10-Q",
+    "available_at": "2025-11-19T19:19:10-05:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000035/panw-20251031.htm"
+  },
+  {
+    "id": "amcor-berry-global-group",
+    "text": "Refer to Note 3 - \"Pending Merger with Berry Global Group, Inc.\" and Note 4 - \"Acquisitions and Disposals\" for further information.",
+    "accession": "0001748790-25-000010",
+    "form": "10-Q",
+    "available_at": "2025-02-05T06:07:19-05:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/1748790/000174879025000010/amcr-20241231.htm"
+  },
+  {
+    "id": "extra-space-storage-life-storage",
+    "text": "On April 3, 2023, the Company entered into a definitive merger agreement with Life Storage",
+    "accession": "0001628280-23-015789",
+    "form": "10-Q",
+    "available_at": "2023-05-04T16:43:14-04:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/1289490/000162828023015789/exr-20230331.htm"
+  },
+  {
+    "id": "kimco-realty-rpt-realty",
+    "text": "On August 28, 2023, the Company and RPT Realty (“RPT”) announced that they had entered into a definitive merger agreement",
+    "accession": "0001437749-23-029222",
+    "form": "10-Q",
+    "available_at": "2023-10-27T14:48:04-04:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/879101/000143774923029222/kim20230930_10q.htm"
+  },
+  {
+    "id": "hormel-foods-planters-snack-nuts-business",
+    "text": "Proceeds are intended to be used to fund a portion of the pending acquisition of the Planters® snack nuts business and for general corporate purposes.",
+    "accession": "0000048465-21-000038",
+    "form": "10-Q",
+    "available_at": "2021-06-01T15:30:23-04:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/48465/000004846521000038/hrl-20210425.htm"
+  },
+  {
+    "id": "l3harris-technologies-aerojet-rocketdyne",
+    "text": "Pending Acquisition of Aerojet Rocketdyne Holdings, Inc.",
+    "accession": "0000202058-23-000047",
+    "form": "10-Q",
+    "available_at": "2023-07-26T17:02:49-04:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/202058/000020205823000047/hrs-20230630.htm"
+  },
+  {
+    "id": "digital-realty-interxion-holding",
+    "text": "offer to purchase all ordinary shares of InterXion Holding",
+    "accession": "0001558370-20-001906",
+    "form": "10-K",
+    "available_at": "2020-03-02T17:20:37-05:00",
+    "url": "https://www.sec.gov/Archives/edgar/data/1297996/000155837020001906/dlr-20191231x10kabe894.htm"
+  }
+]

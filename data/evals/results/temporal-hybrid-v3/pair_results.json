@@ -1,0 +1,194 @@
+[
+  {
+    "buyer": "Torvellan Group",
+    "side": "positive",
+    "event_scores": {
+      "20805f23f3cae31eea82cf726fb016dae6346da3f0f660b9060fab55525782b6": [
+        0.0011429475853219628,
+        0.995062530040741,
+        0.0037946156226098537
+      ]
+    },
+    "revised": "unknown",
+    "scoped": "yes"
+  },
+  {
+    "buyer": "Torvellan Group",
+    "side": "negative",
+    "event_scores": {},
+    "revised": "unknown",
+    "scoped": "unknown"
+  },
+  {
+    "buyer": "Calverune Holdings",
+    "side": "positive",
+    "event_scores": {
+      "9865c7c1bd5a530ec8e9fac03289f44d630c626959ab0e62b3f2f4ae8587f11d": [
+        0.00861300528049469,
+        0.9877567291259766,
+        0.003630167106166482
+      ]
+    },
+    "revised": "yes",
+    "scoped": "yes"
+  },
+  {
+    "buyer": "Calverune Holdings",
+    "side": "negative",
+    "event_scores": {},
+    "revised": "unknown",
+    "scoped": "unknown"
+  },
+  {
+    "buyer": "Brinelock Works",
+    "side": "positive",
+    "event_scores": {
+      "a915fba249d206be1c3a0c099e01c0d7bfd91a13b494b7ba2c60dd0ce5be3e23": [
+        0.00016134844918269664,
+        0.9945018291473389,
+        0.005336837377399206
+      ]
+    },
+    "revised": "unknown",
+    "scoped": "yes"
+  },
+  {
+    "buyer": "Brinelock Works",
+    "side": "negative",
+    "event_scores": {},
+    "revised": "unknown",
+    "scoped": "unknown"
+  },
+  {
+    "buyer": "Kaldenrow Instruments",
+    "side": "positive",
+    "event_scores": {},
+    "revised": "unknown",
+    "scoped": "unknown"
+  },
+  {
+    "buyer": "Kaldenrow Instruments",
+    "side": "negative",
+    "event_scores": {},
+    "revised": "unknown",
+    "scoped": "unknown"
+  },
+  {
+    "buyer": "Penveth Systems",
+    "side": "positive",
+    "event_scores": {},
+    "revised": "unknown",
+    "scoped": "unknown"
+  },
+  {
+    "buyer": "Penveth Systems",
+    "side": "negative",
+    "event_scores": {},
+    "revised": "unknown",
+    "scoped": "unknown"
+  },
+  {
+    "buyer": "Harvendell Manufacturing",
+    "side": "positive",
+    "event_scores": {},
+    "revised": "unknown",
+    "scoped": "unknown"
+  },
+  {
+    "buyer": "Harvendell Manufacturing",
+    "side": "negative",
+    "event_scores": {},
+    "revised": "unknown",
+    "scoped": "unknown"
+  },
+  {
+    "buyer": "Averwick Foundry",
+    "side": "positive",
+    "event_scores": {},
+    "revised": "unknown",
+    "scoped": "unknown"
+  },
+  {
+    "buyer": "Averwick Foundry",
+    "side": "negative",
+    "event_scores": {},
+    "revised": "unknown",
+    "scoped": "unknown"
+  },
+  {
+    "buyer": "Ternavo Group",
+    "side": "positive",
+    "event_scores": {},
+    "revised": "unknown",
+    "scoped": "unknown"
+  },
+  {
+    "buyer": "Ternavo Group",
+    "side": "negative",
+    "event_scores": {},
+    "revised": "unknown",
+    "scoped": "unknown"
+  },
+  {
+    "buyer": "Velloran Materials",
+    "side": "positive",
+    "event_scores": {},
+    "revised": "unknown",
+    "scoped": "unknown"
+  },
+  {
+    "buyer": "Velloran Materials",
+    "side": "negative",
+    "event_scores": {},
+    "revised": "unknown",
+    "scoped": "unknown"
+  },
+  {
+    "buyer": "Halderwick Circuits",
+    "side": "positive",
+    "event_scores": {},
+    "revised": "unknown",
+    "scoped": "unknown"
+  },
+  {
+    "buyer": "Halderwick Circuits",
+    "side": "negative",
+    "event_scores": {},
+    "revised": "unknown",
+    "scoped": "unknown"
+  },
+  {
+    "buyer": "Aldervenn Group",
+    "side": "positive",
+    "event_scores": {},
+    "revised": "unknown",
+    "scoped": "unknown"
+  },
+  {
+    "buyer": "Aldervenn Group",
+    "side": "negative",
+    "event_scores": {},
+    "revised": "unknown",
+    "scoped": "unknown"
+  },
+  {
+    "buyer": "Morvane Transit",
+    "side": "positive",
+    "event_scores": {
+      "8cac463cdd31c93ccf10dd628e706b88536f48be5a2eb61e16725a8620b85d2b": [
+        0.0008404371328651905,
+        0.9946356415748596,
+        0.004523968789726496
+      ]
+    },
+    "revised": "yes",
+    "scoped": "yes"
+  },
+  {
+    "buyer": "Morvane Transit",
+    "side": "negative",
+    "event_scores": {},
+    "revised": "unknown",
+    "scoped": "unknown"
+  }
+]

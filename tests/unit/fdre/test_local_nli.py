@@ -13,11 +13,14 @@ from fdre.evals.local_nli import (
     Probabilities,
     RevisedPrediction,
     ScopedPrediction,
+    _event_check,
     compare,
+    contrast_predictions,
     input_digest,
     summarize,
 )
-from fdre.evals.temporal_entailment import DATA
+from fdre.evals.temporal_entailment import DATA, acquisition_trials, load_excerpts
+from fdre.research.temporal_entailment import verify_acquisition
 
 EXAMPLE = {
     "id": "summit-orbit",
@@ -145,15 +148,20 @@ def test_exact_test_counts_companies_once(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    ("version", "record_type", "summary", "direct_reversals"),
+    ("version", "record_type", "summary", "direct_yes", "direct_reversals"),
     [
-        ("temporal-nli-v1", Prediction, "comparison.json", 28),
-        ("temporal-hybrid-v1", HybridPrediction, "hybrid.json", 30),
-        ("temporal-hybrid-v2", RevisedPrediction, "revised.json", 29),
+        ("temporal-nli-v1", Prediction, "comparison.json", 32, 28),
+        ("temporal-hybrid-v1", HybridPrediction, "hybrid.json", 32, 30),
+        ("temporal-hybrid-v2", RevisedPrediction, "revised.json", 32, 29),
+        ("temporal-hybrid-v3", ScopedPrediction, "scoped.json", 31, 25),
     ],
 )
 def test_frozen_run_replays_without_model_packages(
-    version: str, record_type: type[Prediction], summary: str, direct_reversals: int
+    version: str,
+    record_type: type[Prediction],
+    summary: str,
+    direct_yes: int,
+    direct_reversals: int,
 ) -> None:
     directory = DATA / "results" / version
     manifest = json.loads((directory / "manifest.json").read_text())
@@ -181,6 +189,7 @@ def test_frozen_run_replays_without_model_packages(
         replay,
         hybrid=record_type is HybridPrediction,
         revised=record_type is RevisedPrediction,
+        scoped=record_type is ScopedPrediction,
     )
     assert rows == saved
     assert summarize(rows) == json.loads((Path("apps/web/app/lab") / summary).read_text())
@@ -190,7 +199,7 @@ def test_frozen_run_replays_without_model_packages(
         for r in rows
         if r.variant == "original" and r.expected == "yes" and r.nli == "yes"
     }
-    assert len(on_close) == 32
+    assert len(on_close) == direct_yes
     assert (
         sum(
             r.variant == "earlier" and (r.deal_id, r.by) in on_close and r.nli == "no" for r in rows
@@ -208,16 +217,71 @@ def test_frozen_run_replays_without_model_packages(
                 assert row.event_date is not None
                 assert (row.hybrid == "yes") == (row.event_date <= row.by)
             if isinstance(row, RevisedPrediction):
-                if row.revised_citation:
-                    assert row.variant == "original" and row.revised_citation in row.accessions
-                if row.revised == "unknown":
-                    assert row.revised_date is None and row.revised_citation is None
-                else:
-                    assert row.revised == row.expected
-                    assert row.revised_date is not None
-                    assert (row.revised == "yes") == (row.revised_date <= row.by)
-                    if row.variant == "original":
-                        assert row.revised_citation == row.accessions[-1]
+                decisions = [(row.revised, row.revised_date, row.revised_citation)]
+                if isinstance(row, ScopedPrediction):
+                    decisions.append((row.scoped, row.scoped_date, row.scoped_citation))
+                for verdict, event_date, citation in decisions:
+                    if verdict == "unknown":
+                        assert event_date is None and citation is None
+                    else:
+                        assert verdict == row.expected and event_date is not None
+                        assert (verdict == "yes") == (event_date <= row.by)
+                        assert citation == (
+                            row.accessions[-1] if row.variant == "original" else None
+                        )
+
+
+def test_previous_misses_are_supported_by_the_same_model_at_both_deadlines() -> None:
+    directory = DATA / "results/temporal-hybrid-v2"
+    scores = json.loads((DATA / "results/temporal-hybrid-v3/development_scores.json").read_text())
+    deals, prior = load_excerpts(directory)
+    previous = [
+        RevisedPrediction.model_validate_json(line)
+        for line in (directory / "first_run.jsonl").read_text().splitlines()
+    ]
+    missed = {
+        r.deal_id
+        for r in previous
+        if r.variant == "original" and r.expected == "yes" and r.revised == "unknown"
+    }
+    assert len(missed) == 4
+
+    def replay(premise: str, claim: str) -> Probabilities:
+        return tuple(scores[input_digest(premise, claim)])
+
+    for deal in deals:
+        if deal.id in missed:
+            confirm = _event_check(deal.issuer, deal.target, replay, {})
+            for trial in acquisition_trials(deal, prior.get(deal.id)):
+                if trial.variant not in {"original", "earlier"}:
+                    continue
+                answer = verify_acquisition(
+                    deal.target,
+                    trial.by,
+                    trial.cutoff,
+                    trial.evidence,
+                    confirm_completion=confirm,
+                    scoped_buyer=deal.issuer,
+                )
+                assert answer.verdict == trial.expected
+                cited = trial.variant == "original" and trial.expected != "unknown"
+                assert answer.citation == (deal.accession if cited else None)
+
+
+def test_fictional_pairs_replay_separately_from_company_counts() -> None:
+    directory = DATA / "results/temporal-hybrid-v3"
+    saved = json.loads((directory / "pair_results.json").read_text())
+    scores = {k: v for row in saved for k, v in row["event_scores"].items()}
+
+    def replay(premise: str, claim: str) -> Probabilities:
+        return tuple(scores[input_digest(premise, claim)])
+
+    rows = contrast_predictions(directory / "pairs.json", replay)
+    assert json.loads(json.dumps(rows)) == saved
+    for reader, passed in (("revised", 2), ("scoped", 4)):
+        assert len(rows) == 24
+        assert all(row[reader] == "unknown" for row in rows if row["side"] == "negative")
+        assert sum(row[reader] == "yes" for row in rows if row["side"] == "positive") == passed
 
 
 def test_hybrid_uses_one_undated_event_judgment_for_both_dates_and_edits(tmp_path: Path) -> None:

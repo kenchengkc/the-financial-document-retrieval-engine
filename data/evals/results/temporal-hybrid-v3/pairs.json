@@ -1,0 +1,86 @@
+[
+  {
+    "category": "relative",
+    "buyer": "Torvellan Group",
+    "target": "Neravel Pumps",
+    "positive": "Neravel Pumps, which Torvellan Group acquired on October 13, 2023, remains a defendant in the gasket litigation.",
+    "negative": "Neravel Pumps, which Torvellan Group agreed to acquire on October 13, 2023, remains a defendant in the gasket litigation."
+  },
+  {
+    "category": "relative",
+    "buyer": "Calverune Holdings",
+    "target": "Feldrane Controls",
+    "positive": "The reserve covers warranties issued by Feldrane Controls, whose acquisition by Calverune Holdings closed on October 13, 2023.",
+    "negative": "The reserve covers warranties issued by Feldrane Controls, whose acquisition by Calverune Holdings received board approval on October 13, 2023."
+  },
+  {
+    "category": "relative",
+    "buyer": "Brinelock Works",
+    "target": "Talverrin Metals",
+    "positive": "Talverrin Metals, which Brinelock Works bought on October 13, 2023, operated the foundry named in the claim.",
+    "negative": "Talverrin Metals, from which Brinelock Works bought tooling on October 13, 2023, operated the foundry named in the claim."
+  },
+  {
+    "category": "heading",
+    "buyer": "Kaldenrow Instruments",
+    "target": "Orrivale Meter Works",
+    "positive": "Orrivale Meter Works\nOn October 13, 2023, Kaldenrow Instruments purchased all outstanding shares of Orrivale.",
+    "negative": "Orrivale Meter Works\nOn October 13, 2023, Kaldenrow Instruments offered to purchase all outstanding shares of Orrivale."
+  },
+  {
+    "category": "heading",
+    "buyer": "Penveth Systems",
+    "target": "Ruskettle Optics",
+    "positive": "Ruskettle Optics\nOn October 13, 2023, Penveth Systems took ownership of Ruskettle.",
+    "negative": "Ruskettle Optics\nOn October 13, 2023, Penveth Systems took ownership of Ruskettle’s lens inventory."
+  },
+  {
+    "category": "heading",
+    "buyer": "Harvendell Manufacturing",
+    "target": "Silriven Cable Ltd.",
+    "positive": "Silriven Cable Ltd.\nEffective October 13, 2023, Silriven became a wholly owned subsidiary of Harvendell Manufacturing.",
+    "negative": "Silriven Cable Ltd.\nEffective October 13, 2023, Silriven became the exclusive cable supplier to Harvendell Manufacturing."
+  },
+  {
+    "category": "ownership",
+    "buyer": "Averwick Foundry",
+    "target": "Marneth Castings",
+    "positive": "On October 13, 2023, Averwick Foundry purchased the shares of Marneth Castings that it did not already own.",
+    "negative": "On October 13, 2023, Averwick Foundry secured an option to purchase the shares of Marneth Castings that it did not already own."
+  },
+  {
+    "category": "ownership",
+    "buyer": "Ternavo Group",
+    "target": "Cathrill Rollers",
+    "positive": "Ternavo Group bought out the remaining owners of Cathrill Rollers on October 13, 2023, bringing its stake to 100 percent.",
+    "negative": "Ternavo Group proposed buying out the remaining owners of Cathrill Rollers on October 13, 2023, which would bring its stake to 100 percent."
+  },
+  {
+    "category": "ownership",
+    "buyer": "Velloran Materials",
+    "target": "Drelmont Ceramics",
+    "positive": "Effective October 13, 2023, the minority shareholders of Drelmont Ceramics sold their entire remaining interest to majority owner Velloran Materials.",
+    "negative": "Effective October 13, 2023, the minority shareholders of Drelmont Ceramics offered their entire remaining interest for sale to majority owner Velloran Materials."
+  },
+  {
+    "category": "merger",
+    "buyer": "Halderwick Circuits",
+    "target": "Fenroth Sensors",
+    "positive": "On October 13, 2023, Fenroth Sensors merged into Halderwick Circuits, which paid cash for each outstanding Fenroth share.",
+    "negative": "On October 13, 2023, Fenroth Sensors proposed merging into Halderwick Circuits, which would pay cash for each outstanding Fenroth share."
+  },
+  {
+    "category": "merger",
+    "buyer": "Aldervenn Group",
+    "target": "Varrowell Stamping",
+    "positive": "On October 13, 2023, Varrowell Stamping merged into Aldervenn Group’s acquisition subsidiary in exchange for cash.",
+    "negative": "On October 13, 2023, Varrowell Stamping’s fastener subsidiary merged into Aldervenn Group’s acquisition subsidiary in exchange for cash."
+  },
+  {
+    "category": "merger",
+    "buyer": "Morvane Transit",
+    "target": "Isketh Carriage",
+    "positive": "Morvane Transit acquired Isketh Carriage through a cash merger that became effective on October 13, 2023.",
+    "negative": "Morvane Transit announced the proposed acquisition of Isketh Carriage through a cash merger on October 13, 2023."
+  }
+]

@@ -125,11 +125,12 @@ DeBERTa reads the passage with the date hidden and checks whether the acquisitio
 Python compares the closing date with the deadline. This avoided the reversals but missed
 some real deals. [Read the results and rerun the experiment](docs/evaluations/hybrid_nli.md)
 
-[Can the model recognize more acquisitions?](https://thefdre.com/lab#closing-recognition)
-We changed the wording of the question and how we detect a completed deal. The revised
-reader recognized 95 of the 96 deals we used during development, up from 83. On 32 new
-buyers, both versions recognized the same 28 deals. Neither reversed a correct answer
-when the closing moved earlier. [See the four misses](docs/evaluations/closing_recognition.md)
+[Did the fixes work on other filings?](https://thefdre.com/lab#closing-clauses)
+One buyer acquired the interests it “did not already own.” Our reader treated “not” as
+a denial of the purchase. We fixed [that case and three others](docs/evaluations/closing_recognition.md).
+On 32 new buyers, the old and new versions both got 27 deals right and withheld answers
+on five. Neither reversed a correct answer when the closing moved earlier.
+[Read the five filings and compare the paired examples](docs/evaluations/closing_clauses.md)
 
 In the [filing evidence lab](https://thefdre.com/lab), ask whether Microsoft had acquired
 Activision Blizzard by October 13, 2023. Move the cutoff back one second to hide the

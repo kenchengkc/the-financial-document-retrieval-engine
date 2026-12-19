@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import comparison from "../app/lab/comparison.json";
 import hybrid from "../app/lab/hybrid.json";
 import revised from "../app/lab/revised.json";
+import scoped from "../app/lab/scoped.json";
 
 test("checks the claim date independently of the evidence cutoff", async ({ page }) => {
   await page.goto("/lab");
@@ -122,5 +123,19 @@ test("compares recognition and date reversals on the fourth set of buyers", asyn
     readers.map((m) => String(m.reversals)),
   );
   await expect(section.getByRole("link")).toHaveAttribute("href", /\/docs\/evaluations\/closing_recognition\.md$/);
+  expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
+});
+
+test("separates the four previous misses from unseen buyers and fictional cases", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/lab#closing-clauses");
+  const section = page.getByRole("region", { name: /fixes work on other filings/ });
+  const table = section.getByRole("table");
+  await expect(table.getByRole("row", { name: /Previous misses/ }).getByRole("cell")).toHaveText(["0/4", "4/4"]);
+  await expect(table.getByRole("row", { name: /New buyers/ }).getByRole("cell")).toHaveText(
+    scoped.methods.slice(-2).map((m) => `${m.both_dates}/${scoped.issuers}`),
+  );
+  await expect(table.getByRole("row", { name: /Fictional/ }).getByRole("cell")).toHaveText(["2/12", "4/12"]);
+  await expect(section.getByRole("link")).toHaveAttribute("href", /closing_clauses[.]md$/);
   expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
 });

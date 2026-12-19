@@ -6,6 +6,7 @@ import comparison from "./comparison.json";
 import hybrid from "./hybrid.json";
 import report from "./report.json";
 import revised from "./revised.json";
+import scoped from "./scoped.json";
 import styles from "./lab.module.css";
 
 const variants = [
@@ -33,6 +34,7 @@ const originalCorrect = originals.filter((trial) => trial.verdict === trial.expe
 const originalBaselineCorrect = originals.filter((trial) => trial.baseline === trial.expected).length;
 
 const recognition = { ...revised, methods: revised.methods.slice(-3) };
+const [previousReader, clauseReader] = scoped.methods.slice(-2);
 
 function ComparisonTable({ study, heading, children }: {
   study: Pick<typeof comparison, "issuers" | "total" | "pairs" | "methods">;
@@ -313,6 +315,43 @@ export function FilingExperiment() {
         <p>
           <a className={styles.link} href="https://github.com/kenchengkc/the-financial-document-retrieval-engine/blob/main/docs/evaluations/closing_recognition.md">
             See all four misses and rerun the test <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        </p>
+      </section>
+      <section className={styles.results} aria-labelledby="closing-clauses">
+        <h2 id="closing-clauses">Did the fixes work on other filings?</h2>
+        <p>
+          The new reader checks what a date or a word like “not” refers to before asking the
+          same model about the deal. It recovered all four missed deals. On {scoped.issuers} new
+          buyers, the two versions made identical decisions.
+        </p>
+        <table className={styles.comparisonTable} aria-labelledby="closing-clauses">
+          <thead>
+            <tr><th scope="col">Test</th><th scope="col">Before</th><th scope="col">After</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Previous misses recovered</th><td>0/4</td><td>4/4</td></tr>
+            <tr>
+              <th scope="row">New buyers with both dates correct</th>
+              <td>{previousReader.both_dates}/{scoped.issuers}</td>
+              <td>{clauseReader.both_dates}/{scoped.issuers}</td>
+            </tr>
+            <tr><th scope="row">Fictional pairs passed</th><td>2/12</td><td>4/12</td></tr>
+          </tbody>
+        </table>
+        <p>
+          Each fictional pair describes a purchase and a similar event that leaves the deal
+          uncertain. Both readers withheld answers on all 12 uncertain cases. The new reader
+          recognized two more purchases described inside longer sentences.
+        </p>
+        <p>
+          Neither reader answered before a filing was available or changed yes to no when
+          we moved the closing earlier. Both missed five real deals, including a merger where
+          the buyer called itself “the Company.”
+        </p>
+        <p>
+          <a className={styles.link} href="https://github.com/kenchengkc/the-financial-document-retrieval-engine/blob/main/docs/evaluations/closing_clauses.md">
+            See the five filings and the paired examples <ArrowUpRight size={14} aria-hidden="true" />
           </a>
         </p>
       </section>
