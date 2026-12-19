@@ -1,0 +1,131 @@
+import json
+from pathlib import Path
+
+import pytest
+
+from fdre.evals.local_nli import compare, summarize
+from fdre.evals.temporal_entailment import DATA
+
+EXAMPLE = {
+    "id": "summit-orbit",
+    "issuer": "Summit",
+    "target": "Orbit",
+    "split": "evaluation",
+    "text": "On August 1, 2025, we acquired Orbit.",
+    "completed_on": "2025-08-01",
+    "available_at": "2025-08-05T19:05:00Z",
+    "accession": "0000000123-25-123456",
+    "form": "10-Q",
+    "url": "https://www.sec.gov/Archives/edgar/data/123/000000012325123456/example.htm",
+}
+PENDING = {
+    "id": "summit-orbit",
+    "text": "We plan to acquire Orbit.",
+    "available_at": "2025-07-20T15:25:00Z",
+    "accession": "0000000123-25-123450",
+    "form": "10-Q",
+    "url": "https://www.sec.gov/Archives/edgar/data/123/000000012325123450/before.htm",
+}
+
+
+def write_cases(directory: Path, *, prior: bool = False) -> None:
+    (directory / "temporal_acquisitions.json").write_text(json.dumps([EXAMPLE]))
+    (directory / "temporal_pending.json").write_text(json.dumps([PENDING] if prior else []))
+
+
+def test_nli_only_sees_eligible_text_and_the_question(tmp_path: Path) -> None:
+    write_cases(tmp_path, prior=True)
+    calls = []
+
+    def predict(premise: str, hypothesis: str) -> tuple[float, float, float]:
+        calls.append((premise, hypothesis))
+        return (0.1, 0.2, 0.7)
+
+    rows = compare(tmp_path, predict)
+    assert len(calls) == len(rows) == 12
+    assert calls[0] == (
+        "Summit: We plan to acquire Orbit.",
+        "Summit had acquired Orbit by July 31, 2025.",
+    )
+    assert calls[2] == calls[0]
+    assert calls[1][0] == "Summit: We plan to acquire Orbit. On August 1, 2025, we acquired Orbit."
+    assert "expected to complete" in calls[3][0] and EXAMPLE["text"] not in calls[3][0]
+    assert calls[5][0].endswith("On July 31, 2025, we acquired Orbit.")
+    assert calls[7][1] == "Summit had acquired Orbit by August 1, 2025."
+    assert all(row.nli == "unknown" for row in rows)
+    assert rows[1].accessions == [PENDING["accession"], EXAMPLE["accession"]]
+    assert all(
+        row.accessions == [PENDING["accession"]] for row in rows if row.variant != "original"
+    )
+
+
+def test_paired_metrics_distinguish_always_yes_from_temporal_reasoning(tmp_path: Path) -> None:
+    write_cases(tmp_path)
+    rows = compare(tmp_path, lambda *_: (0.1, 0.8, 0.1))
+    assert sum(row.probabilities is None for row in rows) == 4
+    assert rows[0].nli == rows[2].nli == "unknown"
+    summary = summarize(rows)
+    rule, baseline, nli = summary["methods"]
+    assert summary["issuers"] == 1 and summary["pairs"] == 8
+    assert rule["both_dates"] == baseline["both_dates"] == 1
+    assert rule["paired"] == 8 and baseline["paired"] == 6
+    assert nli == {
+        "name": "DeBERTa v3 small",
+        "both_dates": 0,
+        "at_filing": 1,
+        "correct": 8,
+        "paired": 3,
+        "answered": 8,
+        "wrong": 4,
+    }
+    assert summary["rule_only"] == 1 and summary["nli_only"] == 0
+    assert summary["p_value"] == 1.0
+    assert compare(tmp_path, lambda *_: (1.0, 0.0, 0.0))[1].nli == "no"
+
+
+@pytest.mark.parametrize("bad", [(0.1, 0.4, 0.4), (-1.0, 1.0, 1.0), (float("nan"), 0.0, 1.0)])
+def test_invalid_outputs_do_not_count_as_abstentions(
+    tmp_path: Path, bad: tuple[float, float, float]
+) -> None:
+    write_cases(tmp_path)
+    with pytest.raises(ValueError, match="probabilities"):
+        compare(tmp_path, lambda *_: bad)
+
+
+@pytest.mark.parametrize("overlap", ["issuer", "target", "cik", "accession", "split"])
+def test_exclude_prior_pilot_before_inference(tmp_path: Path, overlap: str) -> None:
+    write_cases(tmp_path)
+    original = json.loads((DATA / "temporal_acquisitions.json").read_text())[0]
+    bad = EXAMPLE.copy()
+    if overlap == "cik":
+        bad["url"] = bad["url"].replace("/123/", "/789019/")
+    elif overlap == "accession":
+        bad["accession"] = original["accession"]
+        bad["url"] = bad["url"].replace(
+            "000000012325123456", original["accession"].replace("-", "")
+        )
+    elif overlap == "split":
+        bad["split"] = "calibration"
+    else:
+        bad[overlap] = original[overlap].upper()
+        bad["text"] = bad["text"].replace("Orbit", bad["target"])
+    (tmp_path / "temporal_acquisitions.json").write_text(json.dumps([bad]))
+    with pytest.raises(ValueError, match=r"overlap|evaluation"):
+        compare(tmp_path, lambda *_: pytest.fail("leaked into model"))
+
+
+def test_incomplete_or_duplicate_trials_cannot_win_the_pair(tmp_path: Path) -> None:
+    write_cases(tmp_path)
+    rows = compare(tmp_path, lambda *_: (1.0, 0.0, 0.0))
+    for incomplete in (rows[:6], rows[:6] * 2, rows[:-1], rows + rows, []):
+        with pytest.raises(ValueError, match="Incomplete"):
+            summarize(incomplete)
+
+
+def test_exact_test_counts_companies_once(tmp_path: Path) -> None:
+    write_cases(tmp_path)
+    rows = compare(tmp_path, lambda *_: (1.0, 0.0, 0.0))
+    six = [row.model_copy(update={"deal_id": str(n)}) for n in range(6) for row in rows]
+    result = summarize(six)
+    assert result["rule_only"] == 6
+    assert result["p_value"] == 2 / 64

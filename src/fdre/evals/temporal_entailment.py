@@ -19,7 +19,7 @@ DATA = Path("data/evals")
 DAY = timedelta(days=1)
 
 
-def _written(day: date) -> str:
+def written_date(day: date) -> str:
     return f"{MONTHS[day.month - 1]} {day.day}, {day.year}"
 
 
@@ -61,22 +61,20 @@ class Acquisition(Source):
     def check_event(self) -> Self:
         if self.completed_on > self.available_at.astimezone(EASTERN).date():
             raise ValueError("Close cannot postdate disclosure")
-        if self.text.count(_written(self.completed_on)) != 1:
+        if self.text.count(written_date(self.completed_on)) != 1:
             raise ValueError("Expected exactly one instance of the annotated date")
         if self.target.casefold() not in self.text.casefold():
             raise ValueError("Missing acquisition target")
         return self
 
 
-def _load(directory: Path) -> tuple[list[Acquisition], dict[str, Source]]:
+def load_excerpts(directory: Path) -> tuple[list[Acquisition], dict[str, Source]]:
     deals = TypeAdapter(list[Acquisition]).validate_json(
         (directory / "temporal_acquisitions.json").read_bytes()
     )
     pending = TypeAdapter(list[Source]).validate_json(
         (directory / "temporal_pending.json").read_bytes()
     )
-    if {d.split for d in deals} != {"calibration", "evaluation"}:
-        raise ValueError("Both splits are required")
     by_id = {d.id: d for d in deals}
     if (
         len(by_id) != len(deals)
@@ -109,21 +107,22 @@ class Trial(BaseModel):
     reason: str
     edited_text: str | None
     confidence: float | None = None
+    evidence: tuple[Passage, ...] = Field(default=(), exclude=True)
 
     @property
     def correct(self) -> bool:
         return self.verdict == self.expected
 
 
-def _trials(deal: Acquisition, prior: Source | None) -> list[Trial]:
+def acquisition_trials(deal: Acquisition, prior: Source | None) -> list[Trial]:
     close = deal.completed_on
     filed = deal.available_at
     original = deal.passage()
-    earlier = deal.text.replace(_written(close), _written(close - DAY))
-    planned = (
-        f"{deal.issuer} expected to complete its acquisition of {deal.target} on {_written(close)}."
-    )
-    paraphrase = f"The acquisition of {deal.target} by {deal.issuer} closed on {_written(close)}."
+    earlier_disclosure = prior.passage() if prior else None
+    day = written_date(close)
+    earlier = deal.text.replace(day, written_date(close - DAY))
+    planned = f"{deal.issuer} expected to complete its acquisition of {deal.target} on {day}."
+    paraphrase = f"The acquisition of {deal.target} by {deal.issuer} closed on {day}."
     trials = []
     for by in (close - DAY, close):
         answer: Verdict = "yes" if by >= close else "no"
@@ -136,9 +135,9 @@ def _trials(deal: Acquisition, prior: Source | None) -> list[Trial]:
             ("earlier", filed, Passage(earlier, filed, None), "yes"),
         ]
         for variant, cutoff, current, expected in cases:
-            evidence = [prior.passage()] if prior else []
-            if current:
-                evidence.append(current)
+            evidence = tuple(
+                p for p in (earlier_disclosure, current) if p and p.available_at <= cutoff
+            )
             decision = verify_acquisition(deal.target, by, cutoff, evidence)
             baseline = verify_acquisition(deal.target, by, cutoff, evidence, date_only=True)
             trials.append(
@@ -152,6 +151,7 @@ def _trials(deal: Acquisition, prior: Source | None) -> list[Trial]:
                     cue=decision.cue,
                     citation=decision.citation,
                     reason=decision.reason,
+                    evidence=evidence,
                     edited_text=current.text if current and current.accession is None else None,
                 )
             )
@@ -203,10 +203,14 @@ def _metrics(groups: list[list[Trial]]) -> dict[str, Any]:
 
 
 def build_report(directory: Path = DATA) -> dict[str, Any]:
-    deals, prior = _load(directory)
+    deals, prior = load_excerpts(directory)
+    if {d.split for d in deals} != {"calibration", "evaluation"}:
+        raise ValueError("Both splits are required")
     sources = [d.model_dump(mode="json") for d in [*deals, *prior.values()]]
     canonical = json.dumps(sources, sort_keys=True, separators=(",", ":"))
-    calibration = [_trials(d, prior.get(d.id)) for d in deals if d.split == "calibration"]
+    calibration = [
+        acquisition_trials(d, prior.get(d.id)) for d in deals if d.split == "calibration"
+    ]
     rates = _calibrate(calibration)
     groups = []
     examples = []
@@ -214,7 +218,7 @@ def build_report(directory: Path = DATA) -> dict[str, Any]:
         if deal.split != "evaluation":
             continue
         previous = prior.get(deal.id)
-        trials = _trials(deal, previous)
+        trials = acquisition_trials(deal, previous)
         for trial in trials:
             if trial.cue in rates:
                 trial.confidence = rates[trial.cue]["confidence"]
