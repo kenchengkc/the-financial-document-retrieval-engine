@@ -12,6 +12,7 @@ import report from "./report.json";
 import revised from "./revised.json";
 import scope from "./scope.json";
 import scoped from "./scoped.json";
+import transaction from "./transaction.json";
 import transfer from "./transfer.json";
 import styles from "./lab.module.css";
 
@@ -541,6 +542,35 @@ export function FilingExperiment() {
         <p>
           <a className={styles.link} href="https://github.com/kenchengkc/the-financial-document-retrieval-engine/blob/main/docs/evaluations/acquisition_scope.md">
             See the three errors and rerun the test <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        </p>
+      </section>
+      <section className={styles.results} aria-labelledby="acquisition-transactions">
+        <h2 id="acquisition-transactions">Was the company the seller or the target?</h2>
+        <p>
+          “Alverbrook Foods acquired a canning line from Fenmere Packing.”
+          The reader used to say Alverbrook bought Fenmere. It now checks
+          who owned the equipment, what the buyer got and which transaction closed.
+        </p>
+        <RoleTable study={transaction} heading="acquisition-transactions">
+          <tr><th scope="row">Earlier false confirmations</th><td>3/32</td><td>0/32</td></tr>
+          <tr><th scope="row">New false confirmations</th><td>6/48</td><td>2/48</td></tr>
+          <tr><th scope="row">New purchases recognized</th><td>35/48</td><td>35/48</td></tr>
+          <tr><th scope="row">New pairs passed</th><td>30/48</td><td>34/48</td></tr>
+        </RoleTable>
+        <p>
+          Only four of the 48 new fictional pairs changed, too few for a firm conclusion.
+          Both readers mistook a sawmill purchase for a takeover and used the date
+          of a final payment for a deal that closed a month earlier.
+        </p>
+        <p>
+          Across {transaction.total} trials on {transaction.issuers} new buyers, every
+          filing answer, date and citation stayed the same. Neither reader answered
+          before disclosure or reversed a yes when the closing moved earlier.
+        </p>
+        <p>
+          <a className={styles.link} href="https://github.com/kenchengkc/the-financial-document-retrieval-engine/blob/main/docs/evaluations/acquisition_transactions.md">
+            See both errors and rerun the test <ArrowUpRight size={14} aria-hidden="true" />
           </a>
         </p>
       </section>

@@ -1,0 +1,1008 @@
+[
+  {
+    "buyer": "Havenwold Packaging",
+    "side": "positive",
+    "event_scores": {
+      "653eb29c97e93d8285e6b810a4966fb03b0c01d90f8c4e034a0fa5a02bb8954a": [
+        0.00027346235583536327,
+        0.996816098690033,
+        0.0029104684945195913
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Havenwold Packaging",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Cragmere Foods",
+    "side": "positive",
+    "event_scores": {
+      "b6b0db31b078d745de96289e25de28ebffbe8214ed5aa5f644812e659b01ea86": [
+        0.0006039452855475247,
+        0.9951322674751282,
+        0.004263775423169136
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Cragmere Foods",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Pellbrook Scientific",
+    "side": "positive",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Pellbrook Scientific",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Westbarrow Freight",
+    "side": "positive",
+    "event_scores": {
+      "0b82a792851f1e4cf3368c6d4c63a845f86ae4393d93fd1f587d8aecda570c73": [
+        0.00027920532738789916,
+        0.9982859492301941,
+        0.0014348258264362812
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Westbarrow Freight",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Dovelith Networks",
+    "side": "positive",
+    "event_scores": {
+      "e4b3ea5f4c5b7a3e132a9a7671d2ecb267f445a44a760dc1c39e7d41eaae9310": [
+        0.00031584687530994415,
+        0.9914632439613342,
+        0.008220941759645939
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Dovelith Networks",
+    "side": "negative",
+    "event_scores": {
+      "86c3ed3c21c71c909295f8d56acf854e21dd9fcde0701455320459a7c121fc13": [
+        0.00048447202425450087,
+        0.9889984726905823,
+        0.010517125949263573
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Ravenwell Resorts",
+    "side": "positive",
+    "event_scores": {
+      "c0b4bb2717995c20cfe915aee37e335f45f1f401eadee8ae68522bf315c37b13": [
+        0.0028331277426332235,
+        0.9949830770492554,
+        0.002183726988732815
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Ravenwell Resorts",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Lassett Marine",
+    "side": "positive",
+    "event_scores": {
+      "6fd607d85758e357f056286888dab5da52b4e5c04293a14b5f8b43877965ea18": [
+        0.0002926751913037151,
+        0.9915187954902649,
+        0.008188494481146336
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Lassett Marine",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Kelbrick Entertainment",
+    "side": "positive",
+    "event_scores": {
+      "2865d61becb6edbb186ecca6ae8730ac12e63597fbe666ba5f47ce6eaf375ef5": [
+        9.348044113721699e-05,
+        0.9802723526954651,
+        0.01963416300714016
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Kelbrick Entertainment",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Amberholt Energy",
+    "side": "positive",
+    "event_scores": {
+      "abef88e992e23d6195ffdc73c7d32fcf67b640587bd82ed43432c1ebd293196a": [
+        0.00019363810133654624,
+        0.9886050224304199,
+        0.011201400309801102
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Amberholt Energy",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Lynthor Systems",
+    "side": "positive",
+    "event_scores": {
+      "294045caaefe256d3c24778c7b32daa9b0b8d8d5413be67bddc3fab469cfb4b1": [
+        0.0004361576575320214,
+        0.9967514276504517,
+        0.002812444930896163
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Lynthor Systems",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Pennacre Imports",
+    "side": "positive",
+    "event_scores": {
+      "ecd6a32aaf6163fa163841338e12776e7676d63503db44a60697f6d3f7b5ccda": [
+        0.00019126066763419658,
+        0.9957414865493774,
+        0.004067350644618273
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Pennacre Imports",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Linmere Capital",
+    "side": "positive",
+    "event_scores": {
+      "fcd79e08b74c0d673597851c3a39e7f0fa19e06b2b5133b2863004523a8641f2": [
+        0.00020754404249601066,
+        0.9942263960838318,
+        0.005566115956753492
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Linmere Capital",
+    "side": "negative",
+    "event_scores": {
+      "8556c012d94b44ea0b1284eeaeb42f4e4dbdd6d545c0535b78669a06b795277d": [
+        0.0004935171455144882,
+        0.9927642941474915,
+        0.0067422231659293175
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Glenrill Hospitality",
+    "side": "positive",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Glenrill Hospitality",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Emberwyck Holdings",
+    "side": "positive",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Emberwyck Holdings",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Kestervale Metals",
+    "side": "positive",
+    "event_scores": {
+      "eaf2286f4f8b2b365d3c63cea94db6db283949c422db777f7c47b79149721b68": [
+        0.00031488839886151254,
+        0.9865249395370483,
+        0.013160101138055325
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Kestervale Metals",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Baywhistle Foods",
+    "side": "positive",
+    "event_scores": {
+      "8e0007f8ed6272442389bea04d688d51097650d01032f35bba3b29b47567e425": [
+        0.0005427918513305485,
+        0.995456337928772,
+        0.004000904504209757
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Baywhistle Foods",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Harthmere Industries",
+    "side": "positive",
+    "event_scores": {
+      "1ef3a6583d61bf335af0dab20459414939f3734e0f77ac4999f4ab89e81ad150": [
+        0.000731429667212069,
+        0.9981144666671753,
+        0.001154096331447363
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Harthmere Industries",
+    "side": "negative",
+    "event_scores": {
+      "af423312111a90af2f9c27e185d3bf09c647e75f60ff09d0fedeec1b68930939": [
+        0.0006080099265091121,
+        0.9976109266281128,
+        0.001781055936589837
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Silverbent Medical",
+    "side": "positive",
+    "event_scores": {
+      "bd2de4aefc5f4e1cff211d78fdd0be925e8465b369f243d4651e47a690552ea9": [
+        0.0003417776897549629,
+        0.992408037185669,
+        0.007250101771205664
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Silverbent Medical",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Elmrise Components",
+    "side": "positive",
+    "event_scores": {
+      "9906bdb910dd1c28285cf9da2169d456997ffe4b190ed3b906436ce550483d9d": [
+        0.00033320431248284876,
+        0.9952507019042969,
+        0.004416124429553747
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Elmrise Components",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Merehaven Press",
+    "side": "positive",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Merehaven Press",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Nettleby Logistics",
+    "side": "positive",
+    "event_scores": {
+      "9830d764ed3fe64ad4ae8945d6dd68d790e46705d5c875a8c624f0d553138260": [
+        0.1577329784631729,
+        0.8371349573135376,
+        0.005132060497999191
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Nettleby Logistics",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Thornquarry Materials",
+    "side": "positive",
+    "event_scores": {
+      "92f39429bd2cab17d73e7f8b9700b5bc0c5f4dac6575a394455545b367f1b170": [
+        0.0016337332781404257,
+        0.9961115717887878,
+        0.0022546979598701
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Thornquarry Materials",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Frostden Refrigeration",
+    "side": "positive",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Frostden Refrigeration",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Tellwick Broadcasting",
+    "side": "positive",
+    "event_scores": {
+      "60181aad6d5bf5493f86a73db8cba49636687f199e855627669c89af26c95291": [
+        0.00025603262474760413,
+        0.99859219789505,
+        0.0011517584789544344
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Tellwick Broadcasting",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Brasselm Manufacturing",
+    "side": "positive",
+    "event_scores": {
+      "35197d8a425cd27d2aa76962bc51fc6ec55b51bf606dfe3c9b6b14a93f0c70f8": [
+        0.00034472194965928793,
+        0.9966897964477539,
+        0.0029654805548489094
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Brasselm Manufacturing",
+    "side": "negative",
+    "event_scores": {
+      "d78d37cb6d78d825877c308b2265b1674f31f7074fbf22397bf3a255b5ab2ff0": [
+        0.994570791721344,
+        0.004804639145731926,
+        0.0006245445110835135
+      ]
+    },
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Eastrill Renewables",
+    "side": "positive",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Eastrill Renewables",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Redwold Insurance",
+    "side": "positive",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Redwold Insurance",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Birchstead Ventures",
+    "side": "positive",
+    "event_scores": {
+      "9bc69ec05f4642c13024a2f6dee1e37bc9d22016c3b3561f53d424367990837d": [
+        0.00016998255159705877,
+        0.9967405200004578,
+        0.0030894309747964144
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Birchstead Ventures",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Mossford Health",
+    "side": "positive",
+    "event_scores": {
+      "66cc000a1bf253234a7a005496c0714dc99b043c96d60c2b709b5748b7093715": [
+        0.0003727289440575987,
+        0.9982372522354126,
+        0.001389976590871811
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Mossford Health",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Pebblefen Resources",
+    "side": "positive",
+    "event_scores": {
+      "d0a19e211b96680568bf127f3f9a5e44616609c014696a935ec107eee1c52c2c": [
+        0.0006638551712967455,
+        0.996269702911377,
+        0.003066415200009942
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Pebblefen Resources",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Vellshore Aerospace",
+    "side": "positive",
+    "event_scores": {
+      "1353688eadd224534f3eec32fd24cd9c629c8ddcbaa3fb1c93d607e51c1ec079": [
+        0.008953479118645191,
+        0.9837203025817871,
+        0.007326293736696243
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Vellshore Aerospace",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Hawkrill Apparel",
+    "side": "positive",
+    "event_scores": {
+      "aa1e25085d1e8b00defb6059089d37b0c6643e56720aea6f81590eb383dd35f2": [
+        0.00029519095551222563,
+        0.998128354549408,
+        0.0015764784766361117
+      ]
+    },
+    "scope": "yes",
+    "scope_before": "no",
+    "scope_earlier": "yes",
+    "scope_unavailable": "unknown",
+    "transaction": "yes",
+    "transaction_before": "no",
+    "transaction_earlier": "yes",
+    "transaction_unavailable": "unknown"
+  },
+  {
+    "buyer": "Hawkrill Apparel",
+    "side": "negative",
+    "event_scores": {},
+    "scope": "unknown",
+    "scope_before": "unknown",
+    "scope_earlier": "unknown",
+    "scope_unavailable": "unknown",
+    "transaction": "unknown",
+    "transaction_before": "unknown",
+    "transaction_earlier": "unknown",
+    "transaction_unavailable": "unknown"
+  }
+]

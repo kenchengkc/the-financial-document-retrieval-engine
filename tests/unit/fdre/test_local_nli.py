@@ -18,6 +18,7 @@ from fdre.evals.local_nli import (
     RevisedPrediction,
     ScopedPrediction,
     ScopePrediction,
+    TransactionPrediction,
     TransferPrediction,
     _event_check,
     compare,
@@ -830,14 +831,18 @@ def test_ownership_study_rejects_the_first_transfer_sample_and_keeps_its_baselin
     assert summary["methods"][1]["correct"] == 14
 
 
-EVENT_STUDIES: dict[str, type[TransferPrediction | OwnershipPrediction | ScopePrediction]] = {
+EventStudy = TransferPrediction | OwnershipPrediction | ScopePrediction | TransactionPrediction
+EVENT_STUDIES: dict[str, type[EventStudy]] = {
     "v7": TransferPrediction,
     "v8": OwnershipPrediction,
     "v9": ScopePrediction,
+    "v10": TransactionPrediction,
 }
 
 
-@pytest.mark.parametrize(("version", "gained", "lost"), [("v7", 0, 0), ("v8", 1, 1), ("v9", 0, 0)])
+@pytest.mark.parametrize(
+    ("version", "gained", "lost"), [("v7", 0, 0), ("v8", 1, 1), ("v9", 0, 0), ("v10", 0, 0)]
+)
 def test_frozen_event_studies_replay_on_the_same_filing_evidence(
     version: str, gained: int, lost: int
 ) -> None:
@@ -859,6 +864,7 @@ def test_frozen_event_studies_replay_on_the_same_filing_evidence(
         transfer=version == "v7",
         ownership=version == "v8",
         scope=version == "v9",
+        transaction=version == "v10",
     )
     assert rows == saved and len(rows) == 448
     baseline, candidate = record.readers
@@ -866,10 +872,9 @@ def test_frozen_event_studies_replay_on_the_same_filing_evidence(
     assert summary == json.loads(Path(f"apps/web/app/lab/{candidate}.json").read_text())
     assert (summary[f"{candidate}_only"], summary[f"{baseline}_only"]) == (gained, lost)
     for row in saved:
-        if isinstance(row, ScopePrediction):
-            assert row.scope == row.transfer
-            assert row.scope_date == row.transfer_date
-            assert row.scope_citation == row.transfer_citation
+        if version in {"v7", "v9", "v10"}:
+            for suffix in ("", "_date", "_citation"):
+                assert getattr(row, baseline + suffix) == getattr(row, candidate + suffix)
         for method in record.readers:
             verdict = getattr(row, method)
             event = getattr(row, method + "_date")
@@ -894,23 +899,27 @@ def test_frozen_event_studies_replay_on_the_same_filing_evidence(
 
 
 @pytest.mark.parametrize(
-    ("version", "pairs_version", "filename", "passed", "errors"),
+    ("version", "pairs_version", "filename", "total", "passed", "errors", "recognized"),
     [
-        ("v7", "v6", "development_results.json", (3, 17), (0, 0)),
-        ("v7", "v7", "pair_results.json", (4, 5), (6, 6)),
-        ("v8", "v6", "development_results.json", (3, 17), (0, 0)),
-        ("v8", "v7", "previous_pairs.json", (4, 11), (6, 0)),
-        ("v8", "v8", "pair_results.json", (4, 4), (0, 0)),
-        ("v9", "v7", "development_results.json", (5, 10), (6, 0)),
-        ("v9", "v9", "pair_results.json", (17, 22), (8, 3)),
+        ("v7", "v6", "development_results.json", 24, (3, 17), (0, 0), (3, 17)),
+        ("v7", "v7", "pair_results.json", 32, (4, 5), (6, 6), (9, 10)),
+        ("v8", "v6", "development_results.json", 24, (3, 17), (0, 0), (3, 17)),
+        ("v8", "v7", "previous_pairs.json", 32, (4, 11), (6, 0), (9, 11)),
+        ("v8", "v8", "pair_results.json", 32, (4, 4), (0, 0), (4, 4)),
+        ("v9", "v7", "development_results.json", 32, (5, 10), (6, 0), (10, 10)),
+        ("v9", "v9", "pair_results.json", 32, (17, 22), (8, 3), (25, 25)),
+        ("v10", "v9", "development_results.json", 32, (22, 25), (3, 0), (25, 25)),
+        ("v10", "v10", "pair_results.json", 48, (30, 34), (6, 2), (35, 35)),
     ],
 )
 def test_event_pairs_replay_role_and_date_edits(
     version: str,
     pairs_version: str,
     filename: str,
+    total: int,
     passed: tuple[int, int],
     errors: tuple[int, int],
+    recognized: tuple[int, int],
 ) -> None:
     directory = DATA / f"results/temporal-hybrid-{version}"
     path = DATA / f"results/temporal-hybrid-{pairs_version}/pairs.json"
@@ -921,19 +930,23 @@ def test_event_pairs_replay_role_and_date_edits(
         return scores[input_digest(premise, claim)]
 
     rows = contrast_predictions(
-        path, replay, transfer=version == "v7", ownership=version == "v8", scope=version == "v9"
+        path,
+        replay,
+        transfer=version == "v7",
+        ownership=version == "v8",
+        scope=version == "v9",
+        transaction=version == "v10",
     )
     assert json.loads(json.dumps(rows)) == frozen
     baseline, candidate = EVENT_STUDIES[version].readers
     positives, negatives = rows[::2], rows[1::2]
-    assert len(positives) == len(negatives) == (24 if pairs_version == "v6" else 32)
+    assert len(positives) == len(negatives) == total
     assert all(r[candidate] == "yes" for r in positives if r[baseline] == "yes")
     assert all(r[candidate] == "unknown" for r in negatives if r[baseline] == "unknown")
-    for method, correct, wrong in zip((baseline, candidate), passed, errors, strict=True):
-        if version == "v9":
-            assert sum(r[method] == "yes" for r in positives) == (
-                10 if pairs_version == "v7" else 25
-            )
+    for method, correct, wrong, supported in zip(
+        (baseline, candidate), passed, errors, recognized, strict=True
+    ):
+        assert sum(r[method] == "yes" for r in positives) == supported
         assert (
             sum(
                 a[method] == "yes" and b[method] == "unknown"

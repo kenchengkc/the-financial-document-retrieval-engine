@@ -161,6 +161,13 @@ fell from eight to three. Both readers recognized the same 25 purchases and
 gave identical answers on filings from 32 new buyers. The sample is too small
 to draw a firm conclusion. [See the three errors and rerun the test](docs/evaluations/acquisition_scope.md)
 
+[Was the company the seller or the target?](https://thefdre.com/lab#acquisition-transactions)
+Buying a canning line from a company used to count as buying the company.
+Checking the seller, purchase rights and financing caught the three earlier
+errors. On 48 new pairs, false confirmations fell from six to two. Both
+readers recognized the same 35 purchases. Each got both dates right for
+30 of 32 new buyers in the filing test. [See the errors and rerun the comparison](docs/evaluations/acquisition_transactions.md)
+
 In the [filing evidence lab](https://thefdre.com/lab), ask whether Microsoft had acquired
 Activision Blizzard by October 13, 2023. Move the cutoff back one second to hide the
 quarterly report, or replace the closing notice with a plan. You can see what changed the

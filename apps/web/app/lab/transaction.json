@@ -1,0 +1,36 @@
+{
+  "issuers": 32,
+  "total": 448,
+  "pairs": 320,
+  "methods": [
+    {
+      "name": "Purchase scope",
+      "both_dates": 30,
+      "at_filing": 60,
+      "correct": 440,
+      "paired": 300,
+      "answered": 184,
+      "wrong": 0,
+      "partnership": 64,
+      "earlier": 30,
+      "reversals": 0,
+      "early_answers": 0
+    },
+    {
+      "name": "Related transactions",
+      "both_dates": 30,
+      "at_filing": 60,
+      "correct": 440,
+      "paired": 300,
+      "answered": 184,
+      "wrong": 0,
+      "partnership": 64,
+      "earlier": 30,
+      "reversals": 0,
+      "early_answers": 0
+    }
+  ],
+  "transaction_only": 0,
+  "scope_only": 0,
+  "p_value": 1.0
+}

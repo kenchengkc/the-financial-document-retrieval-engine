@@ -1,0 +1,338 @@
+[
+  {
+    "category": "asset",
+    "buyer": "Alverbrook Foods",
+    "target": "Fenmere Packing",
+    "positive": "On October 13, 2023, Alverbrook Foods acquired Fenmere Packing for $3 million.",
+    "negative": "On October 13, 2023, Alverbrook Foods acquired a canning line from Fenmere Packing for $3 million."
+  },
+  {
+    "category": "asset",
+    "buyer": "Peakstrand Logistics",
+    "target": "Larkhill Freight",
+    "positive": "Peakstrand Logistics completed its purchase of Larkhill Freight on October 13, 2023.",
+    "negative": "Peakstrand Logistics completed its purchase of Larkhill Freight's distribution center on October 13, 2023."
+  },
+  {
+    "category": "asset",
+    "buyer": "Dovemarch Industries",
+    "target": "Glenwick Plastics",
+    "positive": "Glenwick Plastics was acquired by Dovemarch Industries on October 13, 2023 in an all-cash transaction.",
+    "negative": "Glenwick Plastics's tooling division was acquired by Dovemarch Industries on October 13, 2023 in an all-cash transaction."
+  },
+  {
+    "category": "asset",
+    "buyer": "Norwelden Metals",
+    "target": "Rookvale Fabrication",
+    "positive": "On October 13, 2023, Norwelden Metals purchased Rookvale Fabrication, including its machine shop.",
+    "negative": "On October 13, 2023, Norwelden Metals purchased the machine shop owned by Rookvale Fabrication."
+  },
+  {
+    "category": "asset",
+    "buyer": "Rivermast Marine",
+    "target": "Elmharbor Towing",
+    "positive": "Rivermast Marine's acquisition of Elmharbor Towing closed on October 13, 2023.",
+    "negative": "Rivermast Marine's acquisition of two tugboats from Elmharbor Towing closed on October 13, 2023."
+  },
+  {
+    "category": "asset",
+    "buyer": "Clayford Timber",
+    "target": "Pennhollow Lumber",
+    "positive": "As part of its expansion into Oregon, Clayford Timber bought Pennhollow Lumber on October 13, 2023.",
+    "negative": "As part of its expansion into Oregon, Clayford Timber bought a sawmill that belonged to Pennhollow Lumber on October 13, 2023."
+  },
+  {
+    "category": "asset",
+    "buyer": "Terncliff Hospitality",
+    "target": "Ardent Quay Resorts",
+    "positive": "On October 13, 2023, Terncliff Hospitality completed the acquisition of Ardent Quay Resorts, the owner of a waterfront hotel.",
+    "negative": "On October 13, 2023, Terncliff Hospitality completed the acquisition of a waterfront hotel owned by Ardent Quay Resorts."
+  },
+  {
+    "category": "asset",
+    "buyer": "Juniper Weald Publishing",
+    "target": "Sablepine Press",
+    "positive": "Juniper Weald Publishing acquired Sablepine Press and its backlist on October 13, 2023.",
+    "negative": "Juniper Weald Publishing acquired the backlist of Sablepine Press on October 13, 2023."
+  },
+  {
+    "category": "asset",
+    "buyer": "Whitlocke Instruments",
+    "target": "Thistlepoint Medical",
+    "positive": "Following regulatory clearance, Whitlocke Instruments closed on the purchase of Thistlepoint Medical on October 13, 2023.",
+    "negative": "Following regulatory clearance, Whitlocke Instruments closed on the purchase of a product line sold by Thistlepoint Medical on October 13, 2023."
+  },
+  {
+    "category": "asset",
+    "buyer": "Gillestone Apparel",
+    "target": "Redfen Outfitters",
+    "positive": "On October 13, 2023, Gillestone Apparel acquired Redfen Outfitters, together with its trademarks for cash.",
+    "negative": "On October 13, 2023, Gillestone Apparel acquired several trademarks held by Redfen Outfitters for cash."
+  },
+  {
+    "category": "asset",
+    "buyer": "Mistfall Power",
+    "target": "Dunbarrow Renewables",
+    "positive": "Mistfall Power purchased all outstanding shares of Dunbarrow Renewables on October 13, 2023 with proceeds from a term loan.",
+    "negative": "Mistfall Power purchased a wind farm from Dunbarrow Renewables on October 13, 2023 with proceeds from a term loan."
+  },
+  {
+    "category": "asset",
+    "buyer": "Larchway Broadcasting",
+    "target": "Merrowbend Media",
+    "positive": "The purchase of Merrowbend Media by Larchway Broadcasting was completed on October 13, 2023.",
+    "negative": "The purchase of one of Merrowbend Media's radio stations by Larchway Broadcasting was completed on October 13, 2023."
+  },
+  {
+    "category": "rights",
+    "buyer": "Hazelrun Software",
+    "target": "Wickfern Systems",
+    "positive": "On October 13, 2023, Hazelrun Software acquired Wickfern Systems.",
+    "negative": "On October 13, 2023, Hazelrun Software acquired an option to buy Wickfern Systems."
+  },
+  {
+    "category": "rights",
+    "buyer": "Ashport Milling",
+    "target": "Birchgate Grain",
+    "positive": "Ashport Milling purchased Birchgate Grain on October 13, 2023.",
+    "negative": "Ashport Milling purchased the exclusive right to acquire Birchgate Grain on October 13, 2023."
+  },
+  {
+    "category": "rights",
+    "buyer": "Belltarn Group",
+    "target": "Hillstead Packaging",
+    "positive": "On October 13, 2023, Belltarn Group completed its purchase of all of the outstanding shares of Hillstead Packaging.",
+    "negative": "On October 13, 2023, Belltarn Group completed its purchase of a call option on all of the outstanding shares of Hillstead Packaging."
+  },
+  {
+    "category": "rights",
+    "buyer": "Kingswell Heath Partners",
+    "target": "Tidelark Analytics",
+    "positive": "Kingswell Heath Partners acquired Tidelark Analytics on October 13, 2023.",
+    "negative": "Kingswell Heath Partners acquired a right of first refusal on any sale of Tidelark Analytics on October 13, 2023."
+  },
+  {
+    "category": "rights",
+    "buyer": "Paleshore Networks",
+    "target": "Clearbough Telecom",
+    "positive": "On October 13, 2023, Paleshore Networks obtained full ownership of Clearbough Telecom in exchange for cash.",
+    "negative": "On October 13, 2023, Paleshore Networks obtained the right to negotiate exclusively for the purchase of Clearbough Telecom in exchange for cash."
+  },
+  {
+    "category": "rights",
+    "buyer": "Ridgehollow Chemicals",
+    "target": "Dewford Coatings",
+    "positive": "Ridgehollow Chemicals exercised its option and acquired Dewford Coatings on October 13, 2023 at the agreed price.",
+    "negative": "Ridgehollow Chemicals secured an option to acquire Dewford Coatings on October 13, 2023 at the agreed price."
+  },
+  {
+    "category": "rights",
+    "buyer": "Windleford Foods",
+    "target": "Mosselm Dairy",
+    "positive": "Under the revised agreement, Windleford Foods took ownership of Mosselm Dairy on October 13, 2023.",
+    "negative": "Under the revised agreement, Windleford Foods gained the right on October 13, 2023 to buy Mosselm Dairy if the founders retired."
+  },
+  {
+    "category": "rights",
+    "buyer": "Frostcairn Health",
+    "target": "Firthwood Labs",
+    "positive": "On October 13, 2023, Frostcairn Health acquired all outstanding shares of Firthwood Labs as part of a restructuring.",
+    "negative": "On October 13, 2023, Frostcairn Health acquired warrants to purchase all outstanding shares of Firthwood Labs as part of a restructuring."
+  },
+  {
+    "category": "rights",
+    "buyer": "Tallowmere Ventures",
+    "target": "Kentledge Robotics",
+    "positive": "Tallowmere Ventures completed the acquisition of Kentledge Robotics on October 13, 2023.",
+    "negative": "Tallowmere Ventures completed the acquisition of a five-year option to purchase Kentledge Robotics on October 13, 2023."
+  },
+  {
+    "category": "rights",
+    "buyer": "Coralstead Shipping",
+    "target": "Lochfin Transit",
+    "positive": "On October 13, 2023, Coralstead Shipping closed its purchase of Lochfin Transit under the charter agreement.",
+    "negative": "On October 13, 2023, Coralstead Shipping obtained the right to purchase Lochfin Transit when the charter agreement expires."
+  },
+  {
+    "category": "rights",
+    "buyer": "Barleycrest Capital",
+    "target": "Oxthorn Finance",
+    "positive": "In return for forgiving the debt, Barleycrest Capital received all shares in Oxthorn Finance on October 13, 2023.",
+    "negative": "In return for forgiving the debt, Barleycrest Capital received a right to buy all shares in Oxthorn Finance on October 13, 2023."
+  },
+  {
+    "category": "rights",
+    "buyer": "Oatfield Textiles",
+    "target": "Fallbridge Weaving",
+    "positive": "On October 13, 2023, Oatfield Textiles acquired Fallbridge Weaving after the owners accepted its bid.",
+    "negative": "On October 13, 2023, Oatfield Textiles acquired the right to match any bid for Fallbridge Weaving."
+  },
+  {
+    "category": "payment",
+    "buyer": "Vesperbrook Retail",
+    "target": "Orchardhelm Stores",
+    "positive": "On October 13, 2023, Vesperbrook Retail completed its acquisition of Orchardhelm Stores.",
+    "negative": "On October 13, 2023, Vesperbrook Retail paid the final installment for its earlier acquisition of Orchardhelm Stores."
+  },
+  {
+    "category": "payment",
+    "buyer": "Linenstone Properties",
+    "target": "Brookquill Realty",
+    "positive": "Linenstone Properties acquired Brookquill Realty on October 13, 2023 and paid the balance a month later.",
+    "negative": "Linenstone Properties acquired Brookquill Realty a month before paying the balance on October 13, 2023."
+  },
+  {
+    "category": "payment",
+    "buyer": "Turnmill Equipment",
+    "target": "Elkstone Hydraulics",
+    "positive": "On October 13, 2023, Turnmill Equipment acquired Elkstone Hydraulics using proceeds from a bank loan.",
+    "negative": "On October 13, 2023, Turnmill Equipment drew on a bank loan to fund its upcoming acquisition of Elkstone Hydraulics."
+  },
+  {
+    "category": "payment",
+    "buyer": "Fernwold Brands",
+    "target": "Little Tor Coffee",
+    "positive": "Fernwold Brands completed its purchase of Little Tor Coffee on October 13, 2023.",
+    "negative": "Fernwold Brands made a deposit toward its proposed purchase of Little Tor Coffee on October 13, 2023."
+  },
+  {
+    "category": "payment",
+    "buyer": "Owlmarsh Diagnostics",
+    "target": "Westrill Imaging",
+    "positive": "The acquisition of Westrill Imaging by Owlmarsh Diagnostics was completed on October 13, 2023.",
+    "negative": "The earnout payment for the prior acquisition of Westrill Imaging by Owlmarsh Diagnostics was made on October 13, 2023."
+  },
+  {
+    "category": "payment",
+    "buyer": "Highvale Distribution",
+    "target": "Duskfen Supply",
+    "positive": "On October 13, 2023, Highvale Distribution closed its acquisition of Duskfen Supply and paid the advisory fees.",
+    "negative": "On October 13, 2023, Highvale Distribution paid the advisory fees for its pending acquisition of Duskfen Supply."
+  },
+  {
+    "category": "payment",
+    "buyer": "Cliffgrain Holdings",
+    "target": "Aldermount Rail",
+    "positive": "Cliffgrain Holdings issued bonds in advance and completed its acquisition of Aldermount Rail on October 13, 2023.",
+    "negative": "Cliffgrain Holdings issued bonds on October 13, 2023 to finance its planned acquisition of Aldermount Rail."
+  },
+  {
+    "category": "payment",
+    "buyer": "Portwillow Energy",
+    "target": "Fallowhill Gas",
+    "positive": "On October 13, 2023, Portwillow Energy acquired Fallowhill Gas for cash and stock.",
+    "negative": "On October 13, 2023, Portwillow Energy issued the deferred stock consideration for its earlier acquisition of Fallowhill Gas."
+  },
+  {
+    "category": "payment",
+    "buyer": "Marblewick Services",
+    "target": "Parkrush Security",
+    "positive": "Marblewick Services completed its purchase of Parkrush Security on October 13, 2023.",
+    "negative": "Marblewick Services completed the first payment toward its pending purchase of Parkrush Security on October 13, 2023."
+  },
+  {
+    "category": "payment",
+    "buyer": "Keelthorn Manufacturing",
+    "target": "Meadowhatch Components",
+    "positive": "On October 13, 2023, Keelthorn Manufacturing purchased Meadowhatch Components two weeks after funding the escrow account.",
+    "negative": "On October 13, 2023, Keelthorn Manufacturing funded the escrow account two weeks before purchasing Meadowhatch Components."
+  },
+  {
+    "category": "payment",
+    "buyer": "Galestrand Interiors",
+    "target": "Broadelm Furnishings",
+    "positive": "On October 13, 2023, Galestrand Interiors acquired Broadelm Furnishings and assumed its outstanding debt.",
+    "negative": "On October 13, 2023, Galestrand Interiors repaid the debt it had assumed in its earlier acquisition of Broadelm Furnishings."
+  },
+  {
+    "category": "payment",
+    "buyer": "Mapledrift Technologies",
+    "target": "Otterstead Data",
+    "positive": "The purchase of Otterstead Data by Mapledrift Technologies closed on October 13, 2023.",
+    "negative": "The price adjustment for the earlier purchase of Otterstead Data by Mapledrift Technologies was settled on October 13, 2023."
+  },
+  {
+    "category": "control",
+    "buyer": "Fieldmere Bancorp",
+    "target": "Ploverbank Financial",
+    "positive": "On October 13, 2023, Fieldmere Bancorp acquired Ploverbank Financial.",
+    "negative": "On October 13, 2023, Ploverbank Financial acquired Fieldmere Bancorp."
+  },
+  {
+    "category": "control",
+    "buyer": "Cresthollow Minerals",
+    "target": "Stoneglen Copper",
+    "positive": "Stoneglen Copper was purchased by Cresthollow Minerals on October 13, 2023 for cash.",
+    "negative": "Cresthollow Minerals was purchased by Stoneglen Copper on October 13, 2023 for cash."
+  },
+  {
+    "category": "control",
+    "buyer": "Silvermoat Partners",
+    "target": "Havenlock Electric",
+    "positive": "On October 13, 2023, Silvermoat Partners completed its acquisition of Havenlock Electric.",
+    "negative": "On October 13, 2023, Silvermoat Partners canceled its acquisition of Havenlock Electric."
+  },
+  {
+    "category": "control",
+    "buyer": "Hemlockrise Paper",
+    "target": "Shorewick Cartons",
+    "positive": "Hemlockrise Paper completed the purchase of Shorewick Cartons on October 13, 2023.",
+    "negative": "Hemlockrise Paper did not complete the purchase of Shorewick Cartons on October 13, 2023."
+  },
+  {
+    "category": "control",
+    "buyer": "Dalespire Health",
+    "target": "Wheatrun Pharmacy",
+    "positive": "On October 13, 2023, Dalespire Health acquired Wheatrun Pharmacy with board approval.",
+    "negative": "On October 13, 2023, Dalespire Health received board approval to acquire Wheatrun Pharmacy."
+  },
+  {
+    "category": "control",
+    "buyer": "Larkspire Communications",
+    "target": "Wrenmarsh Wireless",
+    "positive": "Larkspire Communications bought Wrenmarsh Wireless on October 13, 2023 after several months of negotiations.",
+    "negative": "Larkspire Communications agreed to buy Wrenmarsh Wireless on October 13, 2023 after several months of negotiations."
+  },
+  {
+    "category": "control",
+    "buyer": "Westbracken Capital",
+    "target": "Cloudweir Studios",
+    "positive": "On October 13, 2023, Westbracken Capital completed the acquisition of Cloudweir Studios.",
+    "negative": "On October 13, 2023, Westbracken Capital advised a private investor on the acquisition of Cloudweir Studios."
+  },
+  {
+    "category": "control",
+    "buyer": "Hartvale Foods",
+    "target": "Kitebrook Baking",
+    "positive": "Hartvale Foods purchased all of the outstanding shares of Kitebrook Baking on October 13, 2023.",
+    "negative": "Hartvale Foods purchased a ten percent stake in Kitebrook Baking on October 13, 2023."
+  },
+  {
+    "category": "control",
+    "buyer": "Sedgefield Harbor Group",
+    "target": "Rimeport Transport",
+    "positive": "The acquisition of Rimeport Transport by Sedgefield Harbor Group closed on October 13, 2023.",
+    "negative": "The acquisition of Rimeport Transport by Sedgefield Harbor Group was postponed indefinitely on October 13, 2023."
+  },
+  {
+    "category": "control",
+    "buyer": "Whitecairn Investments",
+    "target": "Hearthwick Insurance",
+    "positive": "On October 13, 2023, Whitecairn Investments acquired Hearthwick Insurance from a group of private investors.",
+    "negative": "On October 13, 2023, Whitecairn Investments sold Hearthwick Insurance to a group of private investors."
+  },
+  {
+    "category": "control",
+    "buyer": "Rainford Industrial",
+    "target": "Cedarspoke Tools",
+    "positive": "Rainford Industrial completed its acquisition of Cedarspoke Tools on October 13, 2023 following a review of the terms.",
+    "negative": "Rainford Industrial withdrew its offer to acquire Cedarspoke Tools on October 13, 2023 following a review of the terms."
+  },
+  {
+    "category": "control",
+    "buyer": "Bentquill Entertainment",
+    "target": "Pineveil Pictures",
+    "positive": "On October 13, 2023, Bentquill Entertainment acquired Pineveil Pictures with financing from a third party.",
+    "negative": "On October 13, 2023, Bentquill Entertainment provided financing for a third party to acquire Pineveil Pictures."
+  }
+]

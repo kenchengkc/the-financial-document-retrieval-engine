@@ -7,6 +7,7 @@ import payment from "../app/lab/payment.json";
 import revised from "../app/lab/revised.json";
 import scope from "../app/lab/scope.json";
 import scoped from "../app/lab/scoped.json";
+import transaction from "../app/lab/transaction.json";
 import transfer from "../app/lab/transfer.json";
 
 test("checks the claim date independently of the evidence cutoff", async ({ page }) => {
@@ -204,17 +205,32 @@ test("reports prior misses, new examples and filing coverage separately", async 
   expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
 });
 
-test("shows false confirmations alongside coverage on a narrow screen", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto("/lab#acquisition-scope");
-  const section = page.getByRole("region", { name: /company or its bonds/ });
-  const table = section.getByRole("table");
-  const cells = (name: RegExp) => table.getByRole("row", { name }).getByRole("cell");
-  await expect(cells(/Earlier false/)).toHaveText(["6/32", "0/32"]);
-  await expect(cells(/New false/)).toHaveText(["8/32", "3/32"]);
-  await expect(cells(/purchases recognized/)).toHaveText(["25/32", "25/32"]);
-  await expect(cells(/New pairs/)).toHaveText(["17/32", "22/32"]);
-  await expect(cells(/Real filings/)).toHaveText(scope.methods.map((m) => `${m.both_dates}/${scope.issuers}`));
-  await expect(section.getByRole("link")).toHaveAttribute("href", /acquisition_scope[.]md$/);
-  expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
-});
+for (const study of [
+  {
+    anchor: "acquisition-scope", name: /company or its bonds/, report: scope,
+    earlier: ["6/32", "0/32"], errors: ["8/32", "3/32"],
+    recognized: "25/32", passed: ["17/32", "22/32"], link: /acquisition_scope[.]md$/,
+  },
+  {
+    anchor: "acquisition-transactions", name: /seller or the target/, report: transaction,
+    earlier: ["3/32", "0/32"], errors: ["6/48", "2/48"],
+    recognized: "35/48", passed: ["30/48", "34/48"], link: /acquisition_transactions[.]md$/,
+  },
+]) {
+  test(`shows false confirmations and coverage for ${study.anchor} on a narrow screen`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto(`/lab#${study.anchor}`);
+    const section = page.getByRole("region", { name: study.name });
+    const table = section.getByRole("table");
+    const cells = (name: RegExp) => table.getByRole("row", { name }).getByRole("cell");
+    await expect(cells(/Earlier false/)).toHaveText(study.earlier);
+    await expect(cells(/New false/)).toHaveText(study.errors);
+    await expect(cells(/purchases recognized/)).toHaveText([study.recognized, study.recognized]);
+    await expect(cells(/New pairs/)).toHaveText(study.passed);
+    await expect(cells(/Real filings/)).toHaveText(
+      study.report.methods.map((m) => `${m.both_dates}/${study.report.issuers}`),
+    );
+    await expect(section.getByRole("link")).toHaveAttribute("href", study.link);
+    expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
+  });
+}
