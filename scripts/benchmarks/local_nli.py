@@ -52,6 +52,12 @@ def main() -> None:
         action="store_true",
         help="Compare ownership recognition with the payment-aware hybrid on a separate sample",
     )
+    study.add_argument(
+        "--purchase-scope",
+        dest="scope",
+        action="store_true",
+        help="Compare purchase scope and payment dates against the dated transfer reader",
+    )
     args = parser.parse_args()
     if args.output.exists():
         parser.error("The output must be a new file")
@@ -64,8 +70,11 @@ def main() -> None:
             payment=args.payment,
             transfer=args.transfer,
             ownership=args.ownership,
+            scope=args.scope,
         )
-        if args.grammar or args.direction or args.payment or args.transfer or args.ownership
+        if any(
+            (args.grammar, args.direction, args.payment, args.transfer, args.ownership, args.scope)
+        )
         else compare(
             args.input, predict, hybrid=args.hybrid, revised=args.revised, scoped=args.scoped
         )

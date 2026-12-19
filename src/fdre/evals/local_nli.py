@@ -102,6 +102,17 @@ class TransferPrediction(PaymentComparison):
     event_scores: dict[str, Probabilities]
 
 
+class ScopePrediction(PairedPrediction):
+    readers = {"transfer": "Dated transfers", "scope": "Purchase scope"}
+    transfer: Verdict
+    transfer_citation: str | None
+    transfer_date: date | None
+    scope: Verdict
+    scope_citation: str | None
+    scope_date: date | None
+    event_scores: dict[str, Probabilities]
+
+
 class PaymentPrediction(PairedPrediction):
     readers = {"direction": "Seller check", "payment": "Payment check"}
     direction: Verdict
@@ -145,6 +156,7 @@ _BUYER_CHECKS = {
     "payment": BuyerCheck.PAYMENT,
     "transfer": BuyerCheck.TRANSFER,
     "ownership": BuyerCheck.OWNERSHIP,
+    "scope": BuyerCheck.SCOPE,
 }
 
 
@@ -211,12 +223,15 @@ def contrast_predictions(
     payment: bool = False,
     transfer: bool = False,
     ownership: bool = False,
+    scope: bool = False,
 ) -> list[dict[str, Any]]:
     """Score both sides of independent fictional pairs, separate from the SEC sample."""
-    if sum((parse is not None, direction, payment, transfer, ownership)) > 1:
+    if sum((parse is not None, direction, payment, transfer, ownership, scope)) > 1:
         raise ValueError("Select one comparison")
     methods: Collection[str] = ("revised", "scoped")
-    if ownership:
+    if scope:
+        methods = ScopePrediction.readers
+    elif ownership:
         methods = OwnershipPrediction.readers
     elif transfer:
         methods = TransferPrediction.readers
@@ -402,6 +417,7 @@ _COHORTS = (
     DATA / "results/temporal-hybrid-v5",
     DATA / "results/temporal-hybrid-v6",
     DATA / "results/temporal-hybrid-v7",
+    DATA / "results/temporal-hybrid-v8",
 )
 
 
@@ -413,14 +429,17 @@ def compare_paired(
     payment: bool = False,
     transfer: bool = False,
     ownership: bool = False,
+    scope: bool = False,
 ) -> list[PairedPrediction]:
     """Run each experiment against the reader in use when it was frozen."""
-    if sum((parse is not None, payment, transfer, ownership)) > 1:
+    if sum((parse is not None, payment, transfer, ownership, scope)) > 1:
         raise ValueError("Select one comparison")
     record: type[PairedPrediction]
     previous: Sequence[Path]
-    if ownership:
-        record, previous = OwnershipPrediction, _COHORTS
+    if scope:
+        record, previous = ScopePrediction, _COHORTS
+    elif ownership:
+        record, previous = OwnershipPrediction, _COHORTS[:9]
     elif transfer:
         record, previous = TransferPrediction, _COHORTS[:8]
     elif payment:

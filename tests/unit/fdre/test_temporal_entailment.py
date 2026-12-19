@@ -220,7 +220,7 @@ def scoped(
     *,
     buyer: str = "Summit",
     target: str = "Orbit",
-    check: BuyerCheck = BuyerCheck.TRANSFER,
+    check: BuyerCheck = BuyerCheck.SCOPE,
 ) -> str:
     def confirm(masked: str) -> bool:
         assert masked == text.replace("October 13, 2023", "that date")
@@ -706,3 +706,112 @@ def test_option_veto_is_local_to_the_purchase_object() -> None:
         )
         == "yes"
     )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "On October 13, 2023, Summit bought all of the inventory of Orbit.",
+        "Summit acquired the distribution network of Orbit on October 13, 2023.",
+        "On October 13, 2023, Summit bought the outstanding notes of Orbit.",
+        "On October 13, 2023, Summit bought an option on all shares of Orbit.",
+        "On October 13, 2023, Summit acquired the exclusive right to buy Orbit.",
+        "On October 13, 2023, Summit acquired a lien on all of the shares of Orbit.",
+        "The equity in Orbit was pledged to Summit under a loan completed on October 13, 2023.",
+        "Summit acquired Orbit and later paid the balance on October 13, 2023.",
+        "Summit acquired Orbit, then made the final payment on October 13, 2023.",
+        "Summit acquired Orbit and the seller received the proceeds on October 13, 2023.",
+        "On October 13, 2023, Summit paid the balance for Orbit, which it acquired earlier.",
+        "On October 13, 2023, we paid for Orbit, which we acquired months earlier.",
+        "On October 13, 2023, we paid for Orbit, which we had acquired in March.",
+    ],
+)
+def test_other_transactions_do_not_establish_a_closing(text: str) -> None:
+    result = verify_acquisition(
+        "Orbit",
+        CLOSED,
+        FILED,
+        [Passage(text, FILED, "filing")],
+        scoped_buyer="Summit",
+        confirm_completion=lambda _: pytest.fail("unrelated event reached the classifier"),
+    )
+    assert (result.verdict, result.event_date, result.citation) == ("unknown", None, None)
+
+
+@pytest.mark.parametrize(
+    "clause",
+    [
+        "we acquired substantially all of the assets and liabilities of Orbit through a subsidiary",
+        "we acquired all the operating assets of Orbit",
+        "we acquired all of the outstanding equity and voting rights in Orbit",
+        "we acquired all the shares and options of Orbit",
+        "Summit acquired the remaining interests in Orbit and paid cash",
+        "Summit acquired Orbit and later paid the balance",
+        "Summit acquired Orbit and purchased an option to acquire another company",
+        "we acquired all outstanding shares of Orbit with a loan secured by our property",
+    ],
+)
+def test_business_transfers_can_include_financing_and_other_payments(clause: str) -> None:
+    assert scoped(f"On October 13, 2023, {clause}.") == "yes"
+
+
+def test_payment_date_cannot_override_a_separately_disclosed_closing() -> None:
+    payment = Passage("We acquired Orbit and paid the balance on October 13, 2023.", FILED, "cash")
+    closing = Passage("We acquired Orbit on October 12, 2023.", FILED, "closing")
+    result = verify_acquisition(
+        "Orbit",
+        BEFORE,
+        FILED,
+        [payment, closing],
+        scoped_buyer="Summit",
+        confirm_completion=lambda _: True,
+    )
+    assert (result.verdict, result.event_date, result.citation) == ("yes", BEFORE, "closing")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "We closed our acquisition of the distribution rights to Orbit on October 13, 2023.",
+        "On October 13, 2023, we acquired a license for Delta and bought Orbit.",
+        "On October 13, 2023, we received financing and acquired Orbit after regulatory approval.",
+    ],
+)
+def test_separate_financing_and_completed_product_acquisitions_remain_eligible(text: str) -> None:
+    assert scoped(text) == "yes"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("On October 13, 2023, all of the notes of Orbit were bought by Summit.", "unknown"),
+        ("On October 13, 2023, Summit completed the acquisition of the notes of Orbit.", "unknown"),
+        ("Orbit was acquired by Summit and the balance was paid on October 13, 2023.", "unknown"),
+        ("On October 13, 2023, we paid for Orbit, which we acquired last year.", "unknown"),
+        (
+            "On October 13, 2023, we exercised our option to buy Orbit and completed the deal.",
+            "yes",
+        ),
+        ("On October 13, 2023, we acquired Orbit and paid off a lien on Orbit.", "yes"),
+        (
+            "On October 13, 2023, we paid cash and completed the previously announced "
+            "acquisition of Orbit.",
+            "yes",
+        ),
+        (
+            "The acquisition of Orbit by Summit, paid for in cash, "
+            "was completed on October 13, 2023.",
+            "yes",
+        ),
+        ("On October 13, 2023, we acquired all of the business and assets of Orbit.", "yes"),
+        (
+            "On October 13, 2023, we acquired all of the outstanding membership units of Orbit.",
+            "yes",
+        ),
+    ],
+)
+def test_scope_follows_the_purchase_across_different_sentence_structures(
+    text: str, expected: str
+) -> None:
+    assert scoped(text, check=BuyerCheck.TRANSFER) == "yes"
+    assert scoped(text) == expected

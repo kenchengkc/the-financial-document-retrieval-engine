@@ -922,3 +922,30 @@ def test_event_pairs_replay_role_and_date_edits(
             assert row[method + "_unavailable"] == "unknown"
             assert row[method + "_earlier"] == row[method]
             assert row[method + "_before"] == ("no" if row[method] == "yes" else "unknown")
+
+
+def test_scope_study_compares_the_retained_transfer_reader(tmp_path: Path) -> None:
+    def predict(_: str, __: str) -> Probabilities:
+        return (0.01, 0.98, 0.01)
+
+    with pytest.raises(ValueError, match="overlap"):
+        compare_paired(DATA / "results/temporal-hybrid-v8", predict, scope=True)
+    with pytest.raises(ValueError, match="Select one"):
+        compare_paired(tmp_path, predict, scope=True, transfer=True)
+    write_cases(tmp_path)
+    case = {**EXAMPLE, "text": "On August 1, 2025, Summit purchased Orbit."}
+    (tmp_path / "temporal_acquisitions.json").write_text(json.dumps([case]))
+    rows = compare_paired(tmp_path, predict, scope=True)
+    assert summarize(rows)["methods"][0]["correct"] == 14
+    pair = {
+        "buyer": "Summit",
+        "target": "Orbit",
+        "positive": "On October 13, 2023, Summit bought Orbit.",
+        "negative": "On October 13, 2023, Summit bought the machinery of Orbit.",
+    }
+    path = tmp_path / "pairs.json"
+    path.write_text(json.dumps([pair]))
+    positive, negative = contrast_predictions(path, predict, scope=True)
+    assert positive["transfer"] == positive["scope"] == positive["scope_earlier"] == "yes"
+    assert positive["scope_before"] == "no" and positive["scope_unavailable"] == "unknown"
+    assert negative["transfer"] == "yes" and negative["scope"] == "unknown"
