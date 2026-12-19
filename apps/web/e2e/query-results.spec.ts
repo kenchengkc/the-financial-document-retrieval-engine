@@ -5,6 +5,7 @@ const appleQuestion =
   "In its latest 10-K, what significant risks and uncertainties does Apple associate with changes or additions to its supply chain?";
 
 async function mockHealthAndCoverage(page: import("@playwright/test").Page) {
+  await page.route("**/fdre-api/**", (route) => route.abort());
   await page.route("**/health", (route) =>
     route.fulfill({
       status: 200,
@@ -35,10 +36,10 @@ async function mockHealthAndCoverage(page: import("@playwright/test").Page) {
   );
 }
 
-async function mockApi(page: import("@playwright/test").Page) {
+async function mockApi(page: import("@playwright/test").Page, pending?: Promise<void>) {
   await mockHealthAndCoverage(page);
   await page.route("**/answer", async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 250));
+    await pending;
     await route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -156,14 +157,33 @@ async function mockApi(page: import("@playwright/test").Page) {
 }
 
 test("presents a compact evidence-first result for an earnings query", async ({ page }) => {
-  await mockApi(page);
+  let release = () => {};
+  await mockApi(page, new Promise<void>((resolve) => { release = resolve; }));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
 
   await page.getByRole("textbox", { name: "Ask a financial filing question" }).fill(question);
   await page.getByRole("button", { name: "Search", exact: true }).click();
 
-  await expect(page.locator(".loading-state h3")).toHaveText("Searching SEC filings");
-  await expect(page.getByText(question, { exact: true })).toBeVisible();
+  const handoff = page.locator("[data-handoff]");
+  await expect(handoff).toHaveAttribute("aria-busy", "true");
+  await expect(handoff.getByRole("heading", { name: "Searching SEC filings" })).toBeVisible();
+  await expect(handoff.getByText(question, { exact: true })).toBeVisible();
+  await handoff.evaluate((shell) => {
+    shell.addEventListener("transitionrun", (event) => {
+      if (!(event instanceof TransitionEvent) || event.target !== shell || event.propertyName !== "--fdre-result-edge") return;
+      const sweep = shell.getAnimations().find((animation) =>
+        animation instanceof CSSTransition && animation.transitionProperty === event.propertyName,
+      );
+      if (!sweep || !sweep.effect) return;
+      sweep.currentTime = Number(sweep.effect.getTiming().duration) / 2;
+      const masks = Array.from(shell.children).map((layer) => getComputedStyle(layer).maskPosition);
+      const edge = parseFloat(getComputedStyle(shell).getPropertyValue("--fdre-result-edge"));
+      shell.dataset.swept = String(edge > 0 && edge < 100 && masks[0] === masks[1]);
+    });
+  });
+  release();
+  await expect(handoff).toHaveAttribute("data-swept", "true");
   await expect(page.locator(".answer").getByText("$26.77 billion", { exact: false })).toBeVisible();
   await expect(page.getByText("META · 10-Q · 2026-04-30")).toBeVisible();
 
@@ -280,7 +300,7 @@ test("keeps the earnings result within a mobile viewport", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("textbox", { name: "Ask a financial filing question" }).fill(question);
   await page.getByRole("button", { name: "Search", exact: true }).click();
-  await expect(page.getByText(question, { exact: true })).toBeVisible();
+  await expect(page.locator(".answer-question")).toHaveText(question);
 
   const dimensions = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,

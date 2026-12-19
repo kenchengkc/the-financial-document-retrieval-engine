@@ -13,7 +13,7 @@ const MAX_ESTIMATE_MS = 15_000;
  * the API returns. The bar follows elapsed wall-clock time against a learned
  * request-duration estimate rather than using random jumps. It reaches about
  * 95% at the expected duration, then drifts slowly toward 100% during overruns;
- * the parent unmounts it when the response actually arrives.
+ * the timer stops when the response arrives.
  *
  * The pipeline checklist is intentionally approximate because the answer API is
  * not streamed. Its purpose is to explain the work while the bar communicates
@@ -22,13 +22,16 @@ const MAX_ESTIMATE_MS = 15_000;
 export function ScanProgress({
   estimateMs,
   stages,
+  running,
 }: {
   estimateMs: number;
   stages: string[];
+  running: boolean;
 }) {
   const [fraction, setFraction] = useState(0.04);
 
   useEffect(() => {
+    if (!running) return;
     const stored = Number(window.localStorage.getItem(STORAGE_KEY));
     const learnedEstimate =
       Number.isFinite(stored) && stored >= MIN_ESTIMATE_MS && stored <= MAX_ESTIMATE_MS
@@ -56,7 +59,7 @@ export function ScanProgress({
       );
       window.localStorage.setItem(STORAGE_KEY, String(nextEstimate));
     };
-  }, [estimateMs]);
+  }, [estimateMs, running]);
 
   const pct = Math.round(fraction * 100);
   const activeStage = Math.min(stages.length - 1, Math.floor(fraction * stages.length));

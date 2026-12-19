@@ -7,7 +7,6 @@ import {
   FileText,
   Filter,
   Layers,
-  LoaderCircle,
   Route,
   ShieldCheck,
   Timer,
@@ -27,6 +26,7 @@ import {
   type SessionRun,
 } from "./instruments";
 import { ScanProgress } from "./scan-progress";
+import { ResultHandoff } from "./result-handoff";
 
 export type AskWorkspaceFunnel = {
   retrieved: number;
@@ -91,7 +91,15 @@ export function AskWorkspace({
   const primaryAccession = metadataValue(primaryMetadata.accession_number, "");
   const primaryAcceptedAt = metadataValue(primaryMetadata.accepted_at, "");
   return (
-    <div aria-live="polite">
+    <ResultHandoff
+      shape="ask" loading={loading} ready={!!result}
+      status={loading ? "Searching SEC filings" : result ? "Filing question complete" : ""}
+      progress={<>
+        <h3>Searching SEC filings</h3><p>{question}</p>
+        <ScanProgress running={loading} estimateMs={estimateMs}
+          stages={["Identify company", "Search filings", "Rank passages", "Check citations"]} />
+      </>}
+    >
       {error && (
         <div className="notice error" role="alert">
           <CircleAlert size={19} />
@@ -108,22 +116,8 @@ export function AskWorkspace({
             <div className="section-heading workspace-heading">
               <div>
                 <p className="eyebrow">Question and answer</p>
-                <h2>{loading ? "Searching SEC filings" : "Ready for a question"}</h2>
+                <h2>Ready for a question</h2>
               </div>
-            </div>
-          )}
-
-          {loading && (
-            <div className="loading-state" role="status">
-              <LoaderCircle className="spin" size={24} />
-              <div>
-                <h3>Searching SEC filings</h3>
-                <p>{question}</p>
-              </div>
-              <ScanProgress
-                estimateMs={estimateMs}
-                stages={["Identify company", "Search filings", "Rank passages", "Check citations"]}
-              />
             </div>
           )}
 
@@ -366,7 +360,7 @@ export function AskWorkspace({
           </aside>
         )}
       </div>
-    </div>
+    </ResultHandoff>
   );
 }
 

@@ -24,6 +24,7 @@ import {
   type SessionRun,
 } from "./instruments";
 import { RetrieveResearchTool } from "./retrieve-research-tool";
+import { ResultHandoff } from "./result-handoff";
 
 const FORM_OPTIONS = ["10-K", "10-Q", "8-K"];
 type RetrieveTool = "search" | "compare" | "facts" | "dataset";
@@ -83,6 +84,7 @@ export function RetrievePanel({ onRun }: { onRun?: (run: SessionRun) => void }) 
     event.preventDefault();
     if (!query.trim() || loading) return;
     setLoading(true);
+    setResult(null);
     setError(null);
     const filters: SearchFilters = {};
     const tickerList = splitList(tickers).map((item) => item.toUpperCase());
@@ -220,43 +222,46 @@ export function RetrievePanel({ onRun }: { onRun?: (run: SessionRun) => void }) 
             </div>
           )}
 
-          {result && (
-            <div className="retrieve-results">
-              <div className="rr-summary">
-                <span>
-                  <strong>{result.results.length}</strong> ranked passages
-                </span>
-                <span>{formatLatency(result.latency_ms)}</span>
-                <span className={asOf ? "pit-on" : "pit-off"}>
-                  <CalendarClock size={13} aria-hidden="true" />
-                  {asOf ? `As-of date: ${asOf}` : "Latest available"}
-                </span>
+          <ResultHandoff shape="retrieve" loading={loading} ready={!!result}
+            status={loading ? "Searching filings" : result ? `${result.results.length} passages found` : ""}>
+            {result && (
+              <div className="retrieve-results">
+                <div className="rr-summary">
+                  <span>
+                    <strong>{result.results.length}</strong> ranked passages
+                  </span>
+                  <span>{formatLatency(result.latency_ms)}</span>
+                  <span className={asOf ? "pit-on" : "pit-off"}>
+                    <CalendarClock size={13} aria-hidden="true" />
+                    {asOf ? `As-of date: ${asOf}` : "Latest available"}
+                  </span>
+                </div>
+                {result.results.length === 0 ? (
+                  <p className="muted">No passages matched these filters.</p>
+                ) : (
+                  (() => {
+                    const deltas = rankDeltas(result.results);
+                    return (
+                      <>
+                        <ResultAnalysis candidates={result.results} />
+                        <div className="evidence-list">
+                          {result.results.map((candidate, index) => (
+                            <EvidenceCard
+                              key={candidate.chunk_id}
+                              candidate={candidate}
+                              index={index}
+                              defaultOpen={index === 0}
+                              rankDelta={deltas.get(candidate.chunk_id)}
+                            />
+                          ))}
+                        </div>
+                      </>
+                    );
+                  })()
+                )}
               </div>
-              {result.results.length === 0 ? (
-                <p className="muted">No passages matched these filters.</p>
-              ) : (
-                (() => {
-                  const deltas = rankDeltas(result.results);
-                  return (
-                    <>
-                      <ResultAnalysis candidates={result.results} />
-                      <div className="evidence-list">
-                        {result.results.map((candidate, index) => (
-                          <EvidenceCard
-                            key={candidate.chunk_id}
-                            candidate={candidate}
-                            index={index}
-                            defaultOpen={index === 0}
-                            rankDelta={deltas.get(candidate.chunk_id)}
-                          />
-                        ))}
-                      </div>
-                    </>
-                  );
-                })()
-              )}
-            </div>
-          )}
+            )}
+          </ResultHandoff>
 
           {!result && !error && !loading && (
             <div className="empty-state compact">

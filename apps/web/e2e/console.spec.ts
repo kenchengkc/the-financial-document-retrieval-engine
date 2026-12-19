@@ -1,6 +1,7 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 
 async function mockBase(page: Page) {
+  await page.route("**/fdre-api/**", (route) => route.abort());
   await page.route("**/health", (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ status: "ok" }) }),
   );
@@ -126,6 +127,84 @@ test("keeps AAPL search controls from overlapping on mobile", async ({ page }) =
   await page.locator(".retrieve-form button[type=submit]").click();
   await expect(page.locator(".retrieve-results .evidence").first()).toBeVisible();
   await expectNoHorizontalOverflow(page);
+});
+
+test("clears old passages on repeat searches and respects reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await mockBase(page);
+  let release = () => {};
+  const pending = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/search", async (route) => {
+    const { query } = route.request().postDataJSON();
+    if (query === "no match") await pending;
+    await route.fulfill({ json: {
+      query, rewritten_queries: [query], filters: {}, latency_ms: 23,
+      results: query === "no match" ? [] : [candidate("2025-10-31", "10-K", 1)],
+    } });
+  });
+  await page.goto("/");
+  await page.getByRole("tab", { name: /Retrieve/ }).click();
+  const field = page.getByLabel("Search query");
+  await field.fill("services");
+  await field.press("Enter");
+  await expect(page.locator(".retrieve-results .evidence")).toBeVisible();
+  await field.fill("no match");
+  await field.press("Enter");
+  const shell = page.locator("[data-handoff]");
+  await expect(shell).toHaveAttribute("data-handoff", "pending");
+  await expect(page.locator(".retrieve-results")).toHaveCount(0);
+  await expect(shell).toHaveCSS("display", "none", { pseudo: "after" });
+  release();
+  await expect(shell).toContainText("No passages matched these filters.");
+  await expect(shell).toHaveCSS("transition-property", "none");
+  await expect(shell.locator("[inert]")).toBeHidden();
+});
+
+test("replaces the scan skeleton with an error and lets the next scan finish", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await mockBase(page);
+  let release = () => {};
+  const pending = new Promise<void>((resolve) => { release = resolve; });
+  let finishRetry = () => {};
+  const retry = new Promise<void>((resolve) => { finishRetry = resolve; });
+  await page.route("**/research/thematic-scan", async (route) => {
+    const { query } = route.request().postDataJSON();
+    if (query === "data center constructions") {
+      await pending;
+      await route.fulfill({ status: 503, json: { detail: "Service unavailable" } });
+    } else {
+      await retry;
+      await route.fulfill({ json: { query, filters: {}, issuer_count: 0, issuers: [], latency_ms: 10 } });
+    }
+  });
+  await page.goto("/");
+  await page.getByRole("tab", { name: /Screen/ }).click();
+  const theme = page.getByRole("textbox", { name: "Theme to scan" });
+  await theme.fill("data center constructions");
+  await theme.press("Enter");
+  await expect(page.locator("[data-handoff=pending] .issuer-grid")).toBeVisible();
+  release();
+  const scanError = page.locator(".mode-panel").getByRole("alert");
+  await expect(scanError).toContainText("Scan failed");
+  await expect(page.locator("[data-handoff]")).toHaveCount(0);
+  await theme.fill("data center capacity");
+  await theme.press("Enter");
+  const shell = page.locator("[data-handoff]");
+  await expect(shell).toHaveAttribute("data-handoff", "pending");
+  const height = await shell.evaluate((el) => {
+    const before = el.getBoundingClientRect().height;
+    el.addEventListener("transitionrun", (event) => {
+      if (!(event instanceof TransitionEvent) || event.target !== el || event.propertyName !== "--fdre-result-edge") return;
+      el.dataset.preservedHeight = String(el.getBoundingClientRect().height >= before - 1);
+    });
+    return before;
+  });
+  finishRetry();
+  await expect(page.locator(".screen-results")).toContainText("0 issuers");
+  await expect(shell).toHaveAttribute("data-preserved-height", "true");
+  await expect.poll(() => shell.evaluate((el) => el.getBoundingClientRect().height)).toBeLessThan(height / 2);
+  await expect(scanError).toHaveCount(0);
 });
 
 test("renders the company coverage in data status", async ({ page }) => {

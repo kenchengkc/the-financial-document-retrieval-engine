@@ -1,0 +1,86 @@
+@property --fdre-result-edge {
+  syntax: "<percentage>";
+  initial-value: 100%;
+  inherits: true;
+}
+
+.shell {
+  --fdre-result-edge: 100%;
+  --sweep-duration: 420ms;
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+}
+
+.content, .placeholder {
+  grid-area: 1 / 1;
+  align-self: start;
+  min-width: 0;
+  mask-repeat: no-repeat;
+  mask-size: 300% 100%;
+  mask-position: var(--fdre-result-edge) 0;
+}
+
+.content { mask-image: linear-gradient(90deg, #000 46%, transparent 54%); }
+.placeholder {
+  display: grid;
+  grid-template-rows: 1fr;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent 46%, #000 54%);
+}
+.shapes { min-height: 0; overflow: hidden; }
+
+/* Both masks and the light between them cross the same edge. */
+.shell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 46%, rgb(242 225 206 / .35) 50%, transparent 54%);
+  background-size: 300% 100%;
+  background-position: var(--fdre-result-edge) 0;
+}
+.shell[data-handoff="pending"]::after { animation: searching 1.6s linear infinite; }
+@keyframes searching { to { background-position: 0% 0; } }
+
+.shell[data-handoff="ready"] {
+  --fdre-result-edge: 0%;
+  transition: --fdre-result-edge var(--sweep-duration) cubic-bezier(.25, .75, .35, 1);
+}
+.shell[data-handoff="ready"] .placeholder {
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  /* A short answer must not clip the outgoing cards while they are still visible. */
+  transition: grid-template-rows 160ms ease-out var(--sweep-duration), visibility 0s var(--sweep-duration);
+}
+.shell[data-handoff="ready"] .placeholder :global(.spin) { animation-play-state: paused; }
+.content:focus-within { mask-image: none; }
+.shell:focus-within .placeholder, .shell:focus-within::after { display: none; }
+
+.rows { display: grid; gap: 12px; }
+.paper, .progress {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.paper { gap: 12px; }
+.paper i { display: block; height: 10px; border-radius: 3px; background: var(--line); }
+.paper .label { width: 35%; height: 13px; margin-bottom: 10px; }
+.paper .short { width: 72%; }
+.placeholder :global(.issuer-grid) .paper { min-height: 168px; }
+.summary { margin: 20px 0 12px; color: var(--muted); font-size: 13px; }
+.summary h3, .progress h3 { margin: 0 0 6px; font-size: 15px; }
+.summary p, .progress p { margin: 0; overflow-wrap: anywhere; }
+.progress { align-self: start; }
+
+@media (prefers-reduced-motion: reduce) {
+  .shell::after { display: none; }
+  .shell[data-handoff="ready"] { transition: none; }
+  .shell[data-handoff="ready"] .placeholder { display: none; }
+  .progress :global(.spin), .summary :global(.spin) { animation: none; }
+}

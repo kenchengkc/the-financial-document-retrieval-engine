@@ -13,6 +13,7 @@ import type { ThematicScanResponse } from "@/lib/types";
 
 import { metadataValue, score, formatLatency, type SessionRun } from "./instruments";
 import { ScanProgress } from "./scan-progress";
+import { ResultHandoff } from "./result-handoff";
 
 // Starting guess before we have measured a real scan; refined adaptively below.
 // Post-optimization prod scans run ~3.5-5.5s (plus a possible Neon cold start).
@@ -131,17 +132,6 @@ export function ScreenPanel({ onRun }: { onRun?: (run: SessionRun) => void }) {
         </div>
       </form>
 
-      {loading && (
-        <div className="loading-state" role="status">
-          <LoaderCircle className="spin" size={24} />
-          <div>
-            <h3>Searching across companies</h3>
-            <p>{query}</p>
-          </div>
-          <ScanProgress estimateMs={estimateMs} stages={SCAN_STAGES} />
-        </div>
-      )}
-
       {error && (
         <div className="notice error" role="alert">
           <CircleAlert size={19} />
@@ -152,40 +142,47 @@ export function ScreenPanel({ onRun }: { onRun?: (run: SessionRun) => void }) {
         </div>
       )}
 
-      {result && !loading && (
-        <div className="screen-results">
-          <div className="rr-summary">
-            <span>
-              <strong>{result.issuer_count}</strong> issuers
-            </span>
-            <span>{formatLatency(result.latency_ms)}</span>
+      <ResultHandoff shape="screen" loading={loading} ready={!!result}
+        status={loading ? "Searching across companies" : result ? `${result.issuer_count} companies found` : ""}
+        progress={<>
+          <h3>Searching across companies</h3>
+          <ScanProgress running={loading} estimateMs={estimateMs} stages={SCAN_STAGES} />
+        </>}>
+        {result && (
+          <div className="screen-results">
+            <div className="rr-summary">
+              <span>
+                <strong>{result.issuer_count}</strong> {result.issuer_count === 1 ? "issuer" : "issuers"}
+              </span>
+              <span>{formatLatency(result.latency_ms)}</span>
+            </div>
+            <div className="issuer-grid">
+              {result.issuers.map((issuer, index) => {
+                const top = issuer.evidence[0];
+                const meta = top?.metadata ?? {};
+                return (
+                  <article key={issuer.ticker} className="issuer-card">
+                    <header>
+                      <span className="issuer-rank">{String(index + 1).padStart(2, "0")}</span>
+                      <div>
+                        <strong>{issuer.ticker}</strong>
+                        <small>{issuer.company_name}</small>
+                      </div>
+                      <span className="issuer-score">{score(top?.rerank_score ?? null)}</span>
+                    </header>
+                    {top && <p className="issuer-quote">{top.text}</p>}
+                    <footer>
+                      <span>{metadataValue(meta.form_type, "Filing")}</span>
+                      <span>{metadataValue(meta.section, "Unsectioned")}</span>
+                      <span>{metadataValue(meta.filing_date, "")}</span>
+                    </footer>
+                  </article>
+                );
+              })}
+            </div>
           </div>
-          <div className="issuer-grid">
-            {result.issuers.map((issuer, index) => {
-              const top = issuer.evidence[0];
-              const meta = top?.metadata ?? {};
-              return (
-                <article key={issuer.ticker} className="issuer-card">
-                  <header>
-                    <span className="issuer-rank">{String(index + 1).padStart(2, "0")}</span>
-                    <div>
-                      <strong>{issuer.ticker}</strong>
-                      <small>{issuer.company_name}</small>
-                    </div>
-                    <span className="issuer-score">{score(top?.rerank_score ?? null)}</span>
-                  </header>
-                  {top && <p className="issuer-quote">{top.text}</p>}
-                  <footer>
-                    <span>{metadataValue(meta.form_type, "Filing")}</span>
-                    <span>{metadataValue(meta.section, "Unsectioned")}</span>
-                    <span>{metadataValue(meta.filing_date, "")}</span>
-                  </footer>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      )}
+        )}
+      </ResultHandoff>
 
       {!result && !error && !loading && (
         <div className="empty-state compact">
