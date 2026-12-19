@@ -220,7 +220,7 @@ def scoped(
     *,
     buyer: str = "Summit",
     target: str = "Orbit",
-    check: BuyerCheck = BuyerCheck.SCOPE,
+    check: BuyerCheck = BuyerCheck.TRANSACTION,
 ) -> str:
     def confirm(masked: str) -> bool:
         assert masked == text.replace("October 13, 2023", "that date")
@@ -815,3 +815,67 @@ def test_scope_follows_the_purchase_across_different_sentence_structures(
 ) -> None:
     assert scoped(text, check=BuyerCheck.TRANSFER) == "yes"
     assert scoped(text) == expected
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "On October 13, 2023, Summit acquired all the warehouses owned by Orbit.",
+        "On October 13, 2023, we bought 100% of the loans held by Orbit.",
+        "Summit acquired a plant from Orbit on October 13, 2023.",
+        "Our acquisition of the fleet operated by Orbit closed on October 13, 2023.",
+        "On October 13, 2023, we acquired 1,000 acres owned by Orbit.",
+        "On October 13, 2023, we acquired all the notes issued by Orbit.",
+        "The financing for our acquisition of Orbit closed on October 13, 2023.",
+        "The right of first refusal on all shares of Orbit was acquired on October 13, 2023.",
+        "On October 13, 2023, the depots belonging to Orbit were acquired by Summit.",
+        "Summit bought a right of first offer on all shares of Orbit on October 13, 2023.",
+        "On October 13, 2023, we acquired a right of first refusal over the stock of Orbit.",
+        "On October 13, 2023, we acquired the exclusive right to bid for Orbit.",
+        "On October 13, 2023, we completed the final payment for our acquisition of Orbit.",
+        "Summit closed the financing for its purchase of Orbit on October 13, 2023.",
+        "Payment for the acquisition of Orbit was completed on October 13, 2023.",
+        "On October 13, 2023, we completed payment for the acquisition of Orbit, "
+        "which closed last year.",
+        "On October 13, 2023, the acquisition of Orbit was paid for in full.",
+    ],
+)
+def test_related_transactions_cannot_supply_a_closing(text: str) -> None:
+    result = verify_acquisition(
+        "Orbit",
+        CLOSED,
+        FILED,
+        [Passage(text, FILED, "deal")],
+        scoped_buyer="Summit",
+        confirm_completion=lambda _: pytest.fail("related transaction reached the classifier"),
+    )
+    assert (result.verdict, result.event_date, result.citation) == ("unknown", None, None)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Summit acquired Orbit from Delta on October 13, 2023.",
+        "On October 13, 2023, we acquired Orbit, previously owned by Delta.",
+        "On October 13, 2023, after we exercised our right of first refusal, "
+        "Orbit was acquired by Summit.",
+        "On October 13, 2023, we completed financing for our purchase of Orbit "
+        "and acquired all shares of Orbit.",
+        "On October 13, 2023, we acquired all outstanding shares issued by Orbit.",
+        "On October 13, 2023, we acquired all the shares and voting rights of Orbit.",
+        "On October 13, 2023, we acquired 100% of the common stock issued by Orbit.",
+        "On October 13, 2023, we closed our acquisition of distribution rights for Orbit.",
+        "On October 13, 2023, we completed financing for Orbit and bought Orbit.",
+        "On October 13, 2023, we closed financing for our purchase of Orbit, then bought Orbit.",
+        "On October 13, 2023, we acquired all the shares of Orbit held by Delta.",
+        "On October 13, 2023, we exercised our right of first refusal and bought Orbit.",
+        "On October 13, 2023, Summit acquired Orbit and its contract rights.",
+        "On October 13, 2023, we completed payment and acquired Orbit.",
+        "On October 13, 2023, we completed the acquisition of Orbit for a cash payment.",
+        "The acquisition of Orbit, financed by Delta, closed on October 13, 2023.",
+        "We completed the financing and acquired Orbit on October 13, 2023.",
+        "The funds were used for the acquisition of Orbit, which closed on October 13, 2023.",
+    ],
+)
+def test_independent_purchase_survives_other_transaction_details(text: str) -> None:
+    assert scoped(text) == "yes"

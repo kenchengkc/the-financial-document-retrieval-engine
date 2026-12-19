@@ -58,6 +58,11 @@ def main() -> None:
         action="store_true",
         help="Compare purchase scope and payment dates against the dated transfer reader",
     )
+    study.add_argument(
+        "--transaction",
+        action="store_true",
+        help="Test related transactions against the purchase scope reader",
+    )
     args = parser.parse_args()
     if args.output.exists():
         parser.error("The output must be a new file")
@@ -71,9 +76,18 @@ def main() -> None:
             transfer=args.transfer,
             ownership=args.ownership,
             scope=args.scope,
+            transaction=args.transaction,
         )
         if any(
-            (args.grammar, args.direction, args.payment, args.transfer, args.ownership, args.scope)
+            (
+                args.grammar,
+                args.direction,
+                args.payment,
+                args.transfer,
+                args.ownership,
+                args.scope,
+                args.transaction,
+            )
         )
         else compare(
             args.input, predict, hybrid=args.hybrid, revised=args.revised, scoped=args.scoped

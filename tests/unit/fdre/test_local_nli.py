@@ -973,3 +973,33 @@ def test_scope_study_compares_the_retained_transfer_reader(tmp_path: Path) -> No
     assert positive["transfer"] == positive["scope"] == positive["scope_earlier"] == "yes"
     assert positive["scope_before"] == "no" and positive["scope_unavailable"] == "unknown"
     assert negative["transfer"] == "yes" and negative["scope"] == "unknown"
+
+
+def test_transaction_comparison_uses_purchase_scope_and_rejects_old_buyers(tmp_path: Path) -> None:
+    def predict(_: str, __: str) -> Probabilities:
+        return (0.01, 0.98, 0.01)
+
+    with pytest.raises(ValueError, match="overlap"):
+        compare_paired(DATA / "results/temporal-hybrid-v9", predict, transaction=True)
+    with pytest.raises(ValueError, match="Select one"):
+        compare_paired(tmp_path, predict, scope=True, transaction=True)
+    write_cases(tmp_path)
+    rows = compare_paired(tmp_path, predict, transaction=True)
+    assert summarize(rows)["transaction_only"] == 0
+    assert summarize(rows)["scope_only"] == 0
+
+    path = tmp_path / "pairs.json"
+    pair = {
+        "buyer": "Summit",
+        "target": "Orbit",
+        "positive": "On October 13, 2023, Summit bought Orbit.",
+        "negative": "On October 13, 2023, Summit bought the notes of Orbit.",
+    }
+    property_sale = "On October 13, 2023, Summit bought a building owned by Orbit."
+    path.write_text(json.dumps([pair, {**pair, "negative": property_sale}]))
+    positive, notes, _, building = contrast_predictions(path, predict, transaction=True)
+    assert notes["scope"] == notes["transaction"] == "unknown"
+    assert building["scope"] == "yes" and building["transaction"] == "unknown"
+    assert positive["transaction"] == positive["transaction_earlier"] == "yes"
+    assert positive["transaction_before"] == "no"
+    assert positive["transaction_unavailable"] == "unknown"

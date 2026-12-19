@@ -55,6 +55,7 @@ class BuyerCheck(Enum):
     TRANSFER = "transfer"
     OWNERSHIP = "ownership"
     SCOPE = "scope"
+    TRANSACTION = "transaction"
 
 
 @dataclass(frozen=True)
@@ -377,13 +378,62 @@ def _dates_payment(text: str) -> bool:
     return not re.match(r"[^,]*, (?:was completed|closed) on $", before[payment.end() :], re.I)
 
 
+_DEAL_NOUN = r"(?:acquisition|purchase|buyout) of"
+_DEAL_ACTION = re.compile(rf"\b(?:{_PURCHASE}|{_DEAL_NOUN}) ", re.I)
+_SOURCE = re.compile(
+    r"\b(?:from|belonging to|(?:owned|held|operated|issued|leased|sold) by) $", re.I
+)
+_PURCHASE_RIGHT = re.compile(
+    r"\b(?:rights? (?:of|over|on|to (?:bid|match|negotiate|make|acquire|buy|purchase))|"
+    r"(?:pre[- ]?emptive|purchase) rights?)\b",
+    re.I,
+)
+_DEAL_FINANCE = re.compile(
+    rf"\b(?:payments?|installments?|funding|financing|settlement|loan|deposit) "
+    rf"(?:for|on|of|towards?|in connection with) (?:the |its |our )?{_DEAL_NOUN} ",
+    re.I,
+)
+
+
+def _indirect_target(text: str) -> bool:
+    """Distinguish the object of a purchase from a company mentioned inside it."""
+    lead, _, tail = text.partition("TargetCo")
+    # A separate acquisition clause can still date a closing alongside financing.
+    if _DEAL_FINANCE.search(lead):
+        return not re.search(
+            rf"\bwhich (?:was completed|closed) on that date\b|\b{_PURCHASE} {_BUSINESS}\b",
+            tail,
+            re.I,
+        )
+
+    # Use the nearest purchase predicate. In passive sentences its object comes first.
+    if re.match(rf"{_LEGAL_SUFFIX} (?:was|were) {_PURCHASE}\b", tail, re.I):
+        obj = lead.rpartition(", ")[2]
+    else:
+        parts = _DEAL_ACTION.split(lead)
+        if len(parts) == 1:
+            return False
+        obj = parts[-1]
+    if _PURCHASE_RIGHT.search(obj) and not _BUSINESS_OBJECT.search(obj.removesuffix(" of ")):
+        return True
+    source = _SOURCE.search(obj)
+    if not source:
+        return False
+    # Shares issued by the target can convey ownership. Its debt cannot.
+    return not (
+        source[0].casefold() == "issued by " and _OWNERSHIP.search(obj[: source.start()].rstrip())
+    )
+
+
 def _other_asset_or_payment_date(masked: str, target: str, buyer: str, check: BuyerCheck) -> bool:
     """Check what was bought and which action the date modifies."""
     text = parse_input(masked, buyer, target)
     if text is None:
         return True
+    if check is BuyerCheck.TRANSACTION and _indirect_target(text):
+        return True
     obj = _PURCHASE_OBJECT.search(text)
-    if check is BuyerCheck.SCOPE:
+    if check is not BuyerCheck.OWNERSHIP:
         if _LIMITED_RIGHT.search(text) or _COLLATERAL.search(text) or _dates_payment(text):
             return True
         if not obj:
@@ -398,7 +448,7 @@ def _other_asset_or_payment_date(masked: str, target: str, buyer: str, check: Bu
     # of a company is different from buying all its stock.
     if obj and "TargetCo" not in obj[1] and not _OWNERSHIP.search(obj[1]):
         return True
-    if check is BuyerCheck.SCOPE:
+    if check is not BuyerCheck.OWNERSHIP:
         return False
 
     # Preserve the stricter ownership experiment for offline replay.
@@ -509,6 +559,7 @@ def _extract(
             if buyer_check in (
                 BuyerCheck.OWNERSHIP,
                 BuyerCheck.SCOPE,
+                BuyerCheck.TRANSACTION,
             ) and _other_asset_or_payment_date(masked, target, scoped_buyer, buyer_check):
                 return None
         if scoped_buyer and parse is not None:
@@ -552,7 +603,8 @@ def _extract(
             return (event, "nli") if confirm_completion(masked) else None
         if (
             scoped_buyer
-            and buyer_check in (BuyerCheck.TRANSFER, BuyerCheck.OWNERSHIP, BuyerCheck.SCOPE)
+            and buyer_check
+            in (BuyerCheck.TRANSFER, BuyerCheck.OWNERSHIP, BuyerCheck.SCOPE, BuyerCheck.TRANSACTION)
             and _dated_transfer(
                 masked, target, scoped_buyer, ownership=buyer_check is BuyerCheck.OWNERSHIP
             )
@@ -585,7 +637,7 @@ def verify_acquisition(
     expanded: bool = False,
     scoped_buyer: str | None = None,
     parse: Parser | None = None,
-    buyer_check: BuyerCheck = BuyerCheck.SCOPE,
+    buyer_check: BuyerCheck = BuyerCheck.TRANSACTION,
 ) -> Decision:
     """Compare an inclusive event date with evidence available at an inclusive instant."""
     if cutoff.utcoffset() is None:

@@ -113,6 +113,17 @@ class ScopePrediction(PairedPrediction):
     event_scores: dict[str, Probabilities]
 
 
+class TransactionPrediction(PairedPrediction):
+    readers = {"scope": "Purchase scope", "transaction": "Related transactions"}
+    scope: Verdict
+    scope_citation: str | None
+    scope_date: date | None
+    transaction: Verdict
+    transaction_citation: str | None
+    transaction_date: date | None
+    event_scores: dict[str, Probabilities]
+
+
 class PaymentPrediction(PairedPrediction):
     readers = {"direction": "Seller check", "payment": "Payment check"}
     direction: Verdict
@@ -157,6 +168,7 @@ _BUYER_CHECKS = {
     "transfer": BuyerCheck.TRANSFER,
     "ownership": BuyerCheck.OWNERSHIP,
     "scope": BuyerCheck.SCOPE,
+    "transaction": BuyerCheck.TRANSACTION,
 }
 
 
@@ -214,6 +226,35 @@ def _record_parser(parse: Parser, trees: dict[str, Tree]) -> Parser:
     return record
 
 
+def _paired_study(
+    *,
+    grammar: bool,
+    direction: bool = False,
+    payment: bool,
+    transfer: bool,
+    ownership: bool,
+    scope: bool,
+    transaction: bool,
+) -> tuple[type[PairedPrediction], int]:
+    """Use the same readers on both tasks and freeze each study's exclusion count."""
+    if sum((grammar, direction, payment, transfer, ownership, scope, transaction)) > 1:
+        raise ValueError("Select one comparison")
+    if transaction:
+        return TransactionPrediction, 11
+    if scope:
+        return ScopePrediction, 10
+    if ownership:
+        return OwnershipPrediction, 9
+    if transfer:
+        return TransferPrediction, 8
+    if payment:
+        return PaymentPrediction, 7
+    if grammar:
+        return GrammarPrediction, 5
+    # The original paired filing study defaults to the seller check.
+    return DirectionPrediction, 6
+
+
 def contrast_predictions(
     path: Path,
     predict: Predictor,
@@ -224,23 +265,22 @@ def contrast_predictions(
     transfer: bool = False,
     ownership: bool = False,
     scope: bool = False,
+    transaction: bool = False,
 ) -> list[dict[str, Any]]:
     """Score both sides of independent fictional pairs, separate from the SEC sample."""
-    if sum((parse is not None, direction, payment, transfer, ownership, scope)) > 1:
-        raise ValueError("Select one comparison")
-    methods: Collection[str] = ("revised", "scoped")
-    if scope:
-        methods = ScopePrediction.readers
-    elif ownership:
-        methods = OwnershipPrediction.readers
-    elif transfer:
-        methods = TransferPrediction.readers
-    elif payment:
-        methods = PaymentPrediction.readers
-    elif direction:
-        methods = DirectionPrediction.readers
-    elif parse is not None:
-        methods = GrammarPrediction.readers
+    record, _ = _paired_study(
+        grammar=parse is not None,
+        direction=direction,
+        payment=payment,
+        transfer=transfer,
+        ownership=ownership,
+        scope=scope,
+        transaction=transaction,
+    )
+    methods: Collection[str] = record.readers
+    if record is DirectionPrediction and not direction:
+        # The earliest fictional pairs predate the seller study.
+        methods = ("revised", "scoped")
     return _score_pairs(json.loads(path.read_text()), predict, methods, parse=parse)
 
 
@@ -295,7 +335,7 @@ def _score_pairs(
         for side in ("positive", "negative"):
             source = Passage(pair[side], cutoff, None)
             trials = {"": (deadline, cutoff, source)}
-            if "transfer" in methods or "ownership" in methods:
+            if "transfer" in methods or "ownership" in methods or "scope" in methods:
                 if source.text.count(written_date(deadline)) != 1:
                     raise ValueError("Each transfer example needs one benchmark date")
                 before = deadline - timedelta(days=1)
@@ -418,6 +458,7 @@ _COHORTS = (
     DATA / "results/temporal-hybrid-v6",
     DATA / "results/temporal-hybrid-v7",
     DATA / "results/temporal-hybrid-v8",
+    DATA / "results/temporal-hybrid-v9",
 )
 
 
@@ -430,26 +471,20 @@ def compare_paired(
     transfer: bool = False,
     ownership: bool = False,
     scope: bool = False,
+    transaction: bool = False,
 ) -> list[PairedPrediction]:
     """Run each experiment against the reader in use when it was frozen."""
-    if sum((parse is not None, payment, transfer, ownership, scope)) > 1:
-        raise ValueError("Select one comparison")
-    record: type[PairedPrediction]
-    previous: Sequence[Path]
-    if scope:
-        record, previous = ScopePrediction, _COHORTS
-    elif ownership:
-        record, previous = OwnershipPrediction, _COHORTS[:9]
-    elif transfer:
-        record, previous = TransferPrediction, _COHORTS[:8]
-    elif payment:
-        record, previous = PaymentPrediction, _COHORTS[:7]
-    elif parse is not None:
-        record, previous = GrammarPrediction, _COHORTS[:5]
+    record, previous = _paired_study(
+        grammar=parse is not None,
+        payment=payment,
+        transfer=transfer,
+        ownership=ownership,
+        scope=scope,
+        transaction=transaction,
+    )
+    if parse is not None:
         parse = lru_cache(maxsize=512)(parse)
-    else:
-        record, previous = DirectionPrediction, _COHORTS[:6]
-    deals, prior = _fresh_cohort(directory, previous)
+    deals, prior = _fresh_cohort(directory, _COHORTS[:previous])
     rows: list[PairedPrediction] = []
     for deal in deals:
         predict_event = lru_cache(maxsize=16)(predict)
@@ -458,7 +493,7 @@ def compare_paired(
             trees: dict[str, Tree] = {}
             check = _event_check(deal.issuer, deal.target, predict_event, scores)
             args = (deal.target, trial.by, trial.cutoff, trial.evidence)
-            outputs: dict[str, Any] = {}
+            outputs: dict[str, Any] = {"event_scores": scores}
             for method in record.readers:
                 parser = None
                 if method == "grammar" and parse is not None:
@@ -483,7 +518,6 @@ def compare_paired(
                     variant=trial.variant,
                     expected=trial.expected,
                     accessions=[p.accession for p in trial.evidence if p.accession],
-                    event_scores=scores,
                     **outputs,
                 )
             )
