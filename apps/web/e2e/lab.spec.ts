@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import comparison from "../app/lab/comparison.json";
 import hybrid from "../app/lab/hybrid.json";
+import revised from "../app/lab/revised.json";
 
 test("checks the claim date independently of the evidence cutoff", async ({ page }) => {
   await page.goto("/lab");
@@ -102,5 +103,24 @@ test("shows all four readers on the same earlier-close trials at 320px", async (
     hybrid.methods.map((method) => `${method.earlier}/${hybrid.issuers}`),
   );
   await expect(section.getByRole("link")).toHaveAttribute("href", /\/docs\/evaluations\/hybrid_nli\.md$/);
+  expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
+});
+
+test("compares recognition and date reversals on the fourth set of buyers", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/lab#closing-recognition");
+  const section = page.getByRole("region", { name: /revised hybrid recognize/ });
+  const table = section.getByRole("table");
+  const readers = revised.methods.filter(({ name }) =>
+    ["DeBERTa v3 small", "Hybrid", "Revised hybrid"].includes(name),
+  );
+  await expect(table.getByRole("columnheader")).toHaveText(["Measure", ...readers.map((m) => m.name)]);
+  await expect(table.getByRole("row", { name: /both dates correct/ }).getByRole("cell")).toHaveText(
+    readers.map((m) => `${m.both_dates}/${revised.issuers}`),
+  );
+  await expect(table.getByRole("row", { name: /Yes changed to no/ }).getByRole("cell")).toHaveText(
+    readers.map((m) => String(m.reversals)),
+  );
+  await expect(section.getByRole("link")).toHaveAttribute("href", /\/docs\/evaluations\/closing_recognition\.md$/);
   expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
 });

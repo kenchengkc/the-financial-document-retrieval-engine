@@ -199,4 +199,5 @@
 @media (max-width: 390px) {
   .comparisonTable th, .comparisonTable td { padding-inline: 2px; font-size: 12px; }
   .results .comparisonTable td { min-width: 42px; white-space: normal; }
+  .results .comparisonTable:has(th:nth-child(4):last-child) td { min-width: 56px; }
 }

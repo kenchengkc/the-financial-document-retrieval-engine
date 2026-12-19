@@ -5,6 +5,7 @@ import { type ReactNode, useState } from "react";
 import comparison from "./comparison.json";
 import hybrid from "./hybrid.json";
 import report from "./report.json";
+import revised from "./revised.json";
 import styles from "./lab.module.css";
 
 const variants = [
@@ -31,8 +32,10 @@ const originals = allTrials.filter((trial) => trial.variant === "original");
 const originalCorrect = originals.filter((trial) => trial.verdict === trial.expected).length;
 const originalBaselineCorrect = originals.filter((trial) => trial.baseline === trial.expected).length;
 
+const recognition = { ...revised, methods: revised.methods.slice(-3) };
+
 function ComparisonTable({ study, heading, children }: {
-  study: typeof comparison | typeof hybrid;
+  study: Pick<typeof comparison, "issuers" | "total" | "pairs" | "methods">;
   heading: string;
   children?: ReactNode;
 }) {
@@ -282,6 +285,34 @@ export function FilingExperiment() {
         <p>
           <a className={styles.link} href="https://github.com/kenchengkc/the-financial-document-retrieval-engine/blob/main/docs/evaluations/hybrid_nli.md">
             Read the results and reproduce the test <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        </p>
+      </section>
+      <section className={styles.results} aria-labelledby="closing-recognition">
+        <h2 id="closing-recognition">Did the revised hybrid recognize more deals?</h2>
+        <p>
+          <strong>
+            The two versions tied on {recognition.issuers} new buyers.
+            Each got the same {recognition.methods[2].both_dates} deals right.
+          </strong>{" "}
+          The revised reader accepts more ways to state a closing date, including “effective”
+          followed by a date. We also changed how we asked the model about the deal.
+          The code that compares dates stayed the same.
+        </p>
+        <ComparisonTable study={recognition} heading="closing-recognition">
+          <tr>
+            <th scope="row">Yes changed to no after an earlier close</th>
+            {recognition.methods.map((method) => <td key={method.name}>{method.reversals}</td>)}
+          </tr>
+        </ComparisonTable>
+        <p>
+          The revised filters stopped all four missed passages before they reached the model.
+          CF Industries, for example, bought the interests it “did not already own.”
+          The word “not” made the reader stop, even though the purchase went through.
+        </p>
+        <p>
+          <a className={styles.link} href="https://github.com/kenchengkc/the-financial-document-retrieval-engine/blob/main/docs/evaluations/closing_recognition.md">
+            See all four misses and rerun the test <ArrowUpRight size={14} aria-hidden="true" />
           </a>
         </p>
       </section>
