@@ -6,6 +6,7 @@ import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import date, datetime
+from enum import Enum
 from typing import Literal
 from zoneinfo import ZoneInfo
 
@@ -40,7 +41,17 @@ _OTHER_EVENT = re.compile(
 _COMPLETED = re.compile(
     r"\b(?:acquired|bought|completed|consummated|closed|completion of|closing of .+ occurred)\b"
 )
+_LEGAL_SUFFIX = r"(?:,? (?:Inc|Corp|LLC|Ltd|Limited|Corporation|Incorporated)\.?)?"
+_SHARES = r"(?:(?:all |the |remaining |outstanding )*(?:shares|stock|interests) (?:of|in) )?"
 Verdict = Literal["yes", "no", "unknown"]
+
+
+class BuyerCheck(Enum):
+    """Earlier checks remain available for replaying published comparisons."""
+
+    CLAUSE = "clause"
+    SELLER = "seller"
+    PAYMENT = "payment"
 
 
 @dataclass(frozen=True)
@@ -186,17 +197,56 @@ def _buyer_is_seller(masked: str, target: str, buyer: str) -> bool:
     """Tie 'from' to the purchase, not to a phrase such as 'financing from'."""
     if " from " not in masked.casefold():
         return False
-    suffix = r"(?:,? (?:Inc|Corp|LLC|Ltd|Limited|Corporation|Incorporated)\.?)?"
-    shares = r"(?:(?:all |the |remaining |outstanding )*(?:shares|stock|interests) (?:of|in) )?"
-    asset = rf"{shares}{re.escape(target)}{suffix}"
+    asset = rf"{_SHARES}{re.escape(target)}{_LEGAL_SUFFIX}"
     verb = rf"(?:acquired|bought|purchased)(?: {asset})?"
     transfer = rf"\b(?:{verb}|(?:acquisition|purchase) of {asset})"
     party = r"(?-i:[A-Z0-9][\w&'\u2019.,-]*|&|of|the|and)"
     agent = rf"(?: by (?:us|the company|{party}(?: {party})*))?"
-    seller = rf"(?:{re.escape(buyer)}{suffix}|the company|us)"
+    seller = rf"(?:{re.escape(buyer)}{_LEGAL_SUFFIX}|the company|us)"
     # A longer name (Summit Energy) need not refer to the issuer (Summit).
     end = r"(?=$|[.,;:()]| (?:by|for|on|in|at|as|under|pursuant to|all|the|was|closed)\b)"
     return bool(re.search(rf"{transfer}{agent},? (?:directly )?from {seller}{end}", masked, re.I))
+
+
+def _payment_recipient_only(masked: str, target: str, buyer: str) -> bool:
+    """A receipt can accompany a purchase. Require a separate link to the purchase."""
+    if not re.search(r"\b(?:received|collected|paid|remitted|payment|proceeds)\b", masked, re.I):
+        return False
+    issuer = rf"(?:the company|{re.escape(buyer)}{_LEGAL_SUFFIX})"
+    # A name at the end of a longer subject (North Summit) cannot identify Summit.
+    start = r"(?:^|, |\b(?:when|after|as|once|while|and|that date) )"
+    subject = rf"{start}(?:we|{issuer})"
+    end = r"(?=$|[.,;:]| (?:when|after|as|for|on|at|in|by|and|was|the)\b| [$£€\d])"
+    recipient = rf"(?:us|{issuer}){end}"
+    amount = r"[$£€]?\d[\d,.]*(?: (?:million|billion|thousand))?"
+    cash = (
+        rf"(?:{amount}|payments?|proceeds|consideration|purchase price|cash|funds"
+        r"|rebate|refund|financing|loan)"
+    )
+    received = rf"(?:received|collected) (?:a |the |full |net |gross |total )*{cash}"
+    receipt = rf"{subject} (?:{received}|(?:was|were) paid\b)"
+    payment = rf"\b(?:paid|received by|(?:payment|proceeds|paid|remitted|{amount}) to) {recipient}"
+    payee = re.search(rf"{receipt}|{payment}", masked, re.I)
+    if not payee:
+        return False
+
+    # A date on a later (or earlier) receipt cannot date the purchase itself.
+    if masked.casefold().startswith(("on that date", "effective that date")):
+        tail = masked[payee.end() :].casefold()
+        split = re.search(r"\b(?:after|before|following)\b", tail)
+        if split and _COMPLETED.search(tail, split.end()):
+            return True
+
+    asset = rf"(?:all of )?{_SHARES}{re.escape(target)}(?!\w){_LEGAL_SUFFIX}"
+    verb = r"(?:bought|acquired|purchased)"
+    deal = r"(?:acquisition|purchase) of"
+    action = rf"(?:{verb}|(?:completed|closed|consummated) (?:its |our |the )?{deal}) {asset}"
+    # A refund or loan can go to the buyer, including with a shared subject.
+    detail = r"(?: (?:in )?(?:cash|financing|refund|rebate|proceeds|full))?"
+    shared = rf"{receipt}{detail} (?:and|when it|after it)"
+    active = rf"(?:{subject}|{shared}) {action}"
+    passive = rf"(?:{asset} (?:was|were) {verb}|{deal} {asset}) by {recipient}"
+    return not re.search(rf"{active}|{passive}", masked, re.I)
 
 
 def _extract(
@@ -207,7 +257,7 @@ def _extract(
     expanded: bool,
     scoped_buyer: str | None,
     parse: Parser | None,
-    check_seller: bool,
+    buyer_check: BuyerCheck,
 ) -> tuple[date, str] | None:
     text = " ".join(source.text.casefold().split())
     dates = list(_DATE.finditer(text))
@@ -225,8 +275,13 @@ def _extract(
         return event, "date only"
     if confirm_completion is not None:
         masked = _DATE.sub("that date", " ".join(source.text.split()))
-        if scoped_buyer and check_seller and _buyer_is_seller(masked, target, scoped_buyer):
-            return None
+        if scoped_buyer and buyer_check is not BuyerCheck.CLAUSE:
+            if _buyer_is_seller(masked, target, scoped_buyer):
+                return None
+            if buyer_check is BuyerCheck.PAYMENT and _payment_recipient_only(
+                masked, target, scoped_buyer
+            ):
+                return None
         if scoped_buyer and parse is not None:
             # Approximate prices do not qualify the closing date.
             scope = re.sub(r"\b(?:around|approximately) (?=[$£€]\s*\d)", "", masked, flags=re.I)
@@ -289,7 +344,7 @@ def verify_acquisition(
     expanded: bool = False,
     scoped_buyer: str | None = None,
     parse: Parser | None = None,
-    check_seller: bool = True,
+    buyer_check: BuyerCheck = BuyerCheck.PAYMENT,
 ) -> Decision:
     """Compare an inclusive event date with evidence available at an inclusive instant."""
     if cutoff.utcoffset() is None:
@@ -325,7 +380,7 @@ def verify_acquisition(
             expanded,
             scoped_buyer,
             parse,
-            check_seller,
+            buyer_check,
         ):
             matches.append((*found, source.accession))
     if not matches:

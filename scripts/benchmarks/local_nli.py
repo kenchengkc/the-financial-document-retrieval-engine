@@ -37,13 +37,20 @@ def main() -> None:
         action="store_true",
         help="Compare the seller check with the clause-based hybrid on new buyers",
     )
+    study.add_argument(
+        "--payment",
+        action="store_true",
+        help="Compare the payment recipient check with the seller check on new buyers",
+    )
     args = parser.parse_args()
     if args.output.exists():
         parser.error("The output must be a new file")
     predict = local_predictor()
     rows = (
-        compare_paired(args.input, predict, local_parser() if args.grammar else None)
-        if args.grammar or args.direction
+        compare_paired(
+            args.input, predict, local_parser() if args.grammar else None, payment=args.payment
+        )
+        if args.grammar or args.direction or args.payment
         else compare(
             args.input, predict, hybrid=args.hybrid, revised=args.revised, scoped=args.scoped
         )

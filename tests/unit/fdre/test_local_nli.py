@@ -11,6 +11,7 @@ from fdre.evals.local_nli import (
     DirectionPrediction,
     GrammarPrediction,
     HybridPrediction,
+    PaymentPrediction,
     Prediction,
     Probabilities,
     RevisedPrediction,
@@ -21,6 +22,7 @@ from fdre.evals.local_nli import (
     contrast_predictions,
     direction_controls,
     input_digest,
+    payment_controls,
     summarize,
 )
 from fdre.evals.temporal_entailment import DATA, acquisition_trials, load_excerpts
@@ -638,3 +640,86 @@ def test_frozen_seller_check_keeps_every_filing_answer_and_corrects_direction() 
                 )
                 == correct
             )
+
+
+def test_payment_study_rejects_previous_seller_buyers_before_scoring(tmp_path: Path) -> None:
+    write_cases(tmp_path)
+    previous = DATA / "results/temporal-hybrid-v5/temporal_acquisitions.json"
+    (tmp_path / previous.name).write_bytes(previous.read_bytes())
+    with pytest.raises(ValueError, match="overlap"):
+        compare_paired(tmp_path, lambda *_: pytest.fail("scored an earlier buyer"), payment=True)
+
+
+def test_payment_baseline_includes_seller_check_and_shares_model_scores(tmp_path: Path) -> None:
+    write_cases(tmp_path)
+    inputs = []
+
+    def predict(premise: str, claim: str) -> Probabilities:
+        inputs.append(premise)
+        return (0.01, 0.98, 0.01)
+
+    rows = compare_paired(tmp_path, predict, payment=True)
+    for row in rows:
+        assert isinstance(row, PaymentPrediction)
+        assert row.payment == row.direction == row.expected
+    assert len(inputs) == 2
+    assert summarize(rows)["payment_only"] == 0
+    pairs = [
+        {
+            "buyer": "Summit",
+            "target": "Orbit",
+            "positive": "On October 13, 2023, Delta received cash when Summit bought Orbit.",
+            "negative": "On October 13, 2023, Summit received cash when Delta bought Orbit.",
+        },
+        {
+            "buyer": "Summit",
+            "target": "Orbit",
+            "positive": "On October 13, 2023, Orbit was acquired by Summit.",
+            "negative": "On October 13, 2023, Orbit was acquired from Summit.",
+        },
+    ]
+    (tmp_path / "pairs.json").write_text(json.dumps(pairs))
+    results = contrast_predictions(tmp_path / "pairs.json", predict, payment=True)
+    assert [(r["direction"], r["payment"]) for r in results] == [
+        ("yes", "yes"),
+        ("yes", "unknown"),
+        ("yes", "yes"),
+        ("unknown", "unknown"),
+    ]
+    assert len(inputs) == 5
+
+
+def test_payment_controls_rotate_the_other_party_without_changing_the_target(
+    tmp_path: Path,
+) -> None:
+    write_cases(tmp_path)
+    calls = []
+
+    def predict(premise: str, claim: str) -> Probabilities:
+        calls.append((premise, claim))
+        return (0.01, 0.98, 0.01)
+
+    with pytest.raises(ValueError, match="two distinct buyers"):
+        payment_controls(tmp_path, predict)
+    other = {
+        **EXAMPLE,
+        "id": "delta-nova",
+        "issuer": "Delta",
+        "target": "Nova",
+        "text": "On August 1, 2025, Delta acquired Nova.",
+        "accession": "0000000456-25-123456",
+        "url": EXAMPLE["url"].replace("123/", "456/").replace("012325", "045625"),
+    }
+    (tmp_path / "temporal_acquisitions.json").write_text(json.dumps([EXAMPLE, other]))
+    rows = payment_controls(tmp_path, predict)
+    assert len(calls) == 4
+    assert [r["payment"] for r in rows] == ["yes", "unknown", "yes", "unknown"]
+    for i, (buyer, recipient, target) in enumerate(
+        [("Summit", "Delta", "Orbit"), ("Delta", "Summit", "Nova")]
+    ):
+        claim = f"The acquisition of {target} by {buyer} was completed."
+        for offset, (a, b) in enumerate([(recipient, buyer), (buyer, recipient)]):
+            premise = (
+                f"{buyer}: {a} received payment in full when {b} bought {target} on that date."
+            )
+            assert calls[2 * i + offset] == (premise, claim)

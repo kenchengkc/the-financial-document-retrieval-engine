@@ -408,3 +408,103 @@ def test_acquired_by_and_from_preserve_the_filing_and_closing_boundaries() -> No
         assert result.verdict == expected
         assert result.citation == (None if expected == "unknown" else "by")
         assert result.event_date == (None if expected == "unknown" else CLOSED)
+
+
+@pytest.mark.parametrize(
+    "clause",
+    [
+        "Summit received payment in full when Delta bought Orbit.",
+        "we received cash after we acquired Orbit in 2022.",
+        "Summit received a refund after it acquired Orbit.",
+        "Delta acquired Orbit and paid Summit $6 million.",
+        "Summit was paid when Delta acquired Orbit.",
+        "Orbit was acquired by Delta and the proceeds were paid to Summit.",
+        "Payment was received by Summit when Delta acquired Orbit.",
+        "We received the cash proceeds after Delta bought Orbit.",
+        "The Company received $5 million when Delta completed its acquisition of Orbit.",
+        "Delta paid us for Orbit when it completed the acquisition.",
+        "Summit received consideration when Orbit was acquired.",
+        "Summit received payment when Summit Energy bought Orbit.",
+        "Summit received payment in full when North Summit bought Orbit.",
+        "Summit received total consideration of $5 million when Delta bought Orbit.",
+        "Summit received gross proceeds when Delta bought Orbit.",
+        "Summit received the purchase price when Delta bought Orbit.",
+        "Delta paid $6 million to Summit when it acquired Orbit.",
+        "Summit received payment from Delta when it bought Orbit.",
+        "Summit received payment when Orbit was acquired by Summit Energy.",
+        "Summit received cash when Delta acquired Orbit and Summit bought Nova.",
+    ],
+)
+def test_payment_recipient_is_not_evidence_of_a_purchase(clause: str) -> None:
+    source = Passage(f"On October 13, 2023, {clause}", FILED, "report")
+    for deadline in (BEFORE, CLOSED):
+        result = verify_acquisition(
+            "Orbit",
+            deadline,
+            FILED,
+            [source],
+            scoped_buyer="Summit",
+            confirm_completion=lambda _: pytest.fail("payment recipient reached the model"),
+        )
+        assert (result.verdict, result.citation, result.event_date) == ("unknown", None, None)
+
+
+@pytest.mark.parametrize(
+    "clause",
+    [
+        "Delta received payment in full when Summit bought Orbit.",
+        "we acquired Orbit and paid Delta $6 million.",
+        "the Company received a rebate when it acquired Orbit.",
+        "Summit received financing and acquired Orbit.",
+        "Summit received $6 million in financing and acquired Orbit.",
+        "Summit received a cash rebate when it bought Orbit.",
+        "Summit received a refund when it acquired all of the outstanding shares of Orbit.",
+        "We received a refund when Orbit, Inc. was acquired by us.",
+        "Summit received a refund when Summit acquired Orbit.",
+        "Orbit was acquired by Summit, which received a refund.",
+        "we received cash when we completed our acquisition of Orbit.",
+        "Summit received cash when the acquisition of Orbit by Summit was completed.",
+        "we received the funds when Orbit was acquired by us.",
+        "Summit acquired Orbit for a cash payment of $20 million.",
+        "Summit acquired Orbit, net of cash received.",
+        "we acquired Orbit and received cash after closing.",
+        "Summit Energy received payment when Summit acquired Orbit.",
+    ],
+)
+def test_paying_or_receiving_money_does_not_disqualify_a_buyer(clause: str) -> None:
+    assert scoped(f"On October 13, 2023, {clause}") == "yes"
+
+
+def test_payment_recipient_cannot_supply_or_displace_the_closing_date() -> None:
+    purchase = Passage(
+        "Carvellan Forge received payment in full when Belmorren Rail bought Tarnoss Axles "
+        "on October 13, 2023.",
+        FILED,
+        "purchase",
+    )
+    receipt = Passage(
+        "Belmorren Rail received payment in full when Carvellan Forge bought Tarnoss Axles "
+        "on October 12, 2023.",
+        FILED - timedelta(seconds=1),
+        "receipt",
+    )
+    for cutoff, by, expected in [
+        (receipt.available_at, BEFORE, "unknown"),
+        (FILED, BEFORE, "no"),
+        (FILED, CLOSED, "yes"),
+    ]:
+        result = verify_acquisition(
+            "Tarnoss Axles",
+            by,
+            cutoff,
+            [purchase, receipt],
+            scoped_buyer="Belmorren Rail",
+            confirm_completion=lambda _: True,
+        )
+        assert result.verdict == expected
+        assert result.citation == (None if expected == "unknown" else "purchase")
+        assert result.event_date == (None if expected == "unknown" else CLOSED)
+
+
+def test_date_on_purchase_can_precede_the_payment_date() -> None:
+    assert scoped("We received cash after we acquired Orbit on October 13, 2023.") == "yes"
