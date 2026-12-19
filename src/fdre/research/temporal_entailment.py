@@ -9,6 +9,8 @@ from datetime import date, datetime
 from typing import Literal
 from zoneinfo import ZoneInfo
 
+from fdre.research.acquisition_grammar import Parser, Relation, analyze, parse_input
+
 EASTERN = ZoneInfo("America/New_York")
 MONTHS = (
     "January",
@@ -118,13 +120,19 @@ def _eligible_closing(masked: str, target: str) -> bool:
     )
 
 
+def _ambiguous_date_or_scope(masked: str) -> bool:
+    return masked.casefold().count("that date") != 1 or bool(
+        re.search(
+            r"\b(?:except|excluding|or|around|approximately|at (?:the )?(?:latest|earliest))\b",
+            masked,
+            re.I,
+        )
+    )
+
+
 def _scoped_closing(masked: str, target: str, buyer: str) -> bool:
     """Admit a dated clause only when its subject and object identify the deal."""
-    if masked.casefold().count("that date") != 1 or re.search(
-        r"\b(?:except|excluding|or|around|approximately|at (?:the )?(?:latest|earliest))\b",
-        masked,
-        re.I,
-    ):
+    if _ambiguous_date_or_scope(masked):
         return False
     name = re.escape(target)
     actor = rf"(?:we|the company|{re.escape(buyer)})"
@@ -181,6 +189,7 @@ def _extract(
     confirm_completion: Callable[[str], bool] | None,
     expanded: bool,
     scoped_buyer: str | None,
+    parse: Parser | None,
 ) -> tuple[date, str] | None:
     text = " ".join(source.text.casefold().split())
     dates = list(_DATE.finditer(text))
@@ -198,6 +207,24 @@ def _extract(
         return event, "date only"
     if confirm_completion is not None:
         masked = _DATE.sub("that date", " ".join(source.text.split()))
+        if scoped_buyer and parse is not None:
+            # Approximate prices do not qualify the closing date.
+            scope = re.sub(r"\b(?:around|approximately) (?=[$£€]\s*\d)", "", masked, flags=re.I)
+            if _ambiguous_date_or_scope(scope):
+                return None
+            sentence = parse_input(masked, scoped_buyer, target)
+            if sentence is None:
+                return None
+            relation = analyze(parse(sentence), scoped_buyer)
+            if relation is Relation.CONFLICT:
+                return None
+            eligibility = masked
+            if relation is Relation.REMAINDER:
+                eligibility = re.sub(
+                    r"\bnot (?=(?:already |previously )?own\b)", "", masked, count=1, flags=re.I
+                )
+            if relation is not Relation.UNKNOWN and _eligible_closing(eligibility, target):
+                return (event, relation.value) if confirm_completion(masked) else None
         if scoped_buyer and _scoped_closing(masked, target, scoped_buyer):
             return (event, "nli") if confirm_completion(masked) else None
     # Restrict the rule to one event clause, dated at its start or end.
@@ -241,10 +268,13 @@ def verify_acquisition(
     confirm_completion: Callable[[str], bool] | None = None,
     expanded: bool = False,
     scoped_buyer: str | None = None,
+    parse: Parser | None = None,
 ) -> Decision:
     """Compare an inclusive event date with evidence available at an inclusive instant."""
     if cutoff.utcoffset() is None:
         raise ValueError("Evidence cutoff needs a timezone")
+    if parse is not None and scoped_buyer is None:
+        raise ValueError("Grammar requires a buyer")
     if scoped_buyer is not None:
         scoped_buyer = " ".join(scoped_buyer.split())
         if not scoped_buyer:
@@ -266,7 +296,9 @@ def verify_acquisition(
         return Decision("unknown", "No selected passage was available at this cutoff.")
     matches = []
     for source in available:
-        if found := _extract(source, target, date_only, confirm_completion, expanded, scoped_buyer):
+        if found := _extract(
+            source, target, date_only, confirm_completion, expanded, scoped_buyer, parse
+        ):
             matches.append((*found, source.accession))
     if not matches:
         return Decision("unknown", "The rule found no clear closing date for this acquisition.")

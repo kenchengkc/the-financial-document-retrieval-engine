@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from fdre.evals.local_nli import compare, local_predictor, summarize
+from fdre.evals.local_nli import compare, compare_grammar, local_parser, local_predictor, summarize
 
 
 def main() -> None:
@@ -27,11 +27,21 @@ def main() -> None:
         action="store_true",
         help="Compare closing clauses with the previous hybrid on new buyers",
     )
+    study.add_argument(
+        "--grammar",
+        action="store_true",
+        help="Compare grammatical role and date analysis against the current hybrid",
+    )
     args = parser.parse_args()
     if args.output.exists():
         parser.error("The output must be a new file")
-    rows = compare(
-        args.input, local_predictor(), hybrid=args.hybrid, revised=args.revised, scoped=args.scoped
+    predict = local_predictor()
+    rows = (
+        compare_grammar(args.input, predict, local_parser())
+        if args.grammar
+        else compare(
+            args.input, predict, hybrid=args.hybrid, revised=args.revised, scoped=args.scoped
+        )
     )
     result = summarize(rows)
     with args.output.open("x", encoding="utf-8") as stream:

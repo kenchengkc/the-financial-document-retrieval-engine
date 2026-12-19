@@ -15,11 +15,13 @@ from fdre.evals.local_nli import (
     ScopedPrediction,
     _event_check,
     compare,
+    compare_grammar,
     contrast_predictions,
     input_digest,
     summarize,
 )
 from fdre.evals.temporal_entailment import DATA, acquisition_trials, load_excerpts
+from fdre.research.acquisition_grammar import Arc, Tree
 from fdre.research.temporal_entailment import verify_acquisition
 
 EXAMPLE = {
@@ -433,3 +435,56 @@ def test_scope_excludes_last_study_before_inference(tmp_path: Path) -> None:
     (tmp_path / "temporal_acquisitions.json").write_text(data.read_text())
     with pytest.raises(ValueError, match="overlap"):
         compare(tmp_path, lambda *_: pytest.fail("previous cohort scored"), scoped=True)
+
+
+def test_grammar_study_excludes_all_previous_buyers_before_parsing(tmp_path: Path) -> None:
+    write_cases(tmp_path)
+    previous = DATA / "results/temporal-hybrid-v3/temporal_acquisitions.json"
+    (tmp_path / previous.name).write_bytes(previous.read_bytes())
+    with pytest.raises(ValueError, match="overlap"):
+        compare_grammar(
+            tmp_path,
+            lambda *_: pytest.fail("scored an earlier buyer"),
+            lambda _: pytest.fail("parsed an earlier buyer"),
+        )
+
+
+def test_grammar_benchmark_shares_masked_inputs_and_scores_between_readers(tmp_path: Path) -> None:
+    write_cases(tmp_path)
+    case = {**EXAMPLE, "text": "On August 1, 2025 Summit purchased Orbit."}
+    (tmp_path / "temporal_acquisitions.json").write_text(json.dumps([case]))
+    parses = []
+    calls = []
+
+    def parse(text: str) -> Tree:
+        parses.append(text)
+        if text == "On that date BuyerCo purchased TargetCo.":
+            return (
+                Arc("On", "prep", 4),
+                Arc("that", "det", 2),
+                Arc("date", "pobj", 0),
+                Arc("BuyerCo", "nsubj", 4),
+                Arc("purchased", "ROOT", 4),
+                Arc("TargetCo", "dobj", 4),
+                Arc(".", "punct", 4),
+            )
+        return (Arc(text, "ROOT", 0),)
+
+    def predict(premise: str, hypothesis: str) -> Probabilities:
+        assert hypothesis == "The acquisition of Orbit by Summit was completed."
+        calls.append(premise)
+        return (0.05, 0.9, 0.05)
+
+    rows = compare_grammar(tmp_path, predict, parse)
+    assert len(parses) == 4  # Original, plan, paraphrase and partnership.
+    assert calls == [
+        "Summit: On that date Summit purchased Orbit.",
+        "Summit: The acquisition of Orbit by Summit closed on that date.",
+    ]
+    assert not rows[0].trees and not rows[0].event_scores
+    assert rows[1].trees == rows[5].trees
+    assert rows[1].scoped == "unknown" and rows[1].grammar == "no"
+    assert rows[1].cue == "purchase" and rows[1].grammar_citation == EXAMPLE["accession"]
+    result = summarize(rows)
+    assert (result["grammar_only"], result["scoped_only"]) == (1, 0)
+    assert result["methods"][1]["correct"] == 14

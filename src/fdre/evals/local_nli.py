@@ -6,7 +6,7 @@ import hashlib
 import json
 import math
 from collections import defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import UTC, date, datetime
 from functools import lru_cache
 from pathlib import Path
@@ -22,6 +22,7 @@ from fdre.evals.temporal_entailment import (
     load_excerpts,
     written_date,
 )
+from fdre.research.acquisition_grammar import Arc, Parser, Tree
 from fdre.research.temporal_entailment import Passage, Verdict, verify_acquisition
 
 MODEL = "cross-encoder/nli-deberta-v3-small"
@@ -65,6 +66,26 @@ class ScopedPrediction(RevisedPrediction):
     scoped: Verdict
     scoped_citation: str | None
     scoped_date: date | None
+
+
+class GrammarPrediction(BaseModel):
+    """Head-to-head run. No direct-model or superseded hybrid calls."""
+
+    deal_id: str
+    by: date
+    cutoff: datetime
+    variant: str
+    expected: Verdict
+    accessions: list[str]
+    scoped: Verdict
+    scoped_citation: str | None
+    scoped_date: date | None
+    grammar: Verdict
+    grammar_citation: str | None
+    grammar_date: date | None
+    cue: str | None
+    event_scores: dict[str, Probabilities]
+    trees: dict[str, Tree]
 
 
 def input_digest(premise: str, hypothesis: str) -> str:
@@ -113,7 +134,17 @@ def _event_check(
     return confirm
 
 
-def contrast_predictions(path: Path, predict: Predictor) -> list[dict[str, Any]]:
+def _record_parser(parse: Parser, trees: dict[str, Tree]) -> Parser:
+    def record(text: str) -> Tree:
+        trees[text] = parse(text)
+        return trees[text]
+
+    return record
+
+
+def contrast_predictions(
+    path: Path, predict: Predictor, *, parse: Parser | None = None
+) -> list[dict[str, Any]]:
     """Score both sides of independent fictional pairs, separate from the SEC sample."""
     results = []
     cutoff = datetime(2023, 10, 24, tzinfo=UTC)
@@ -124,7 +155,11 @@ def contrast_predictions(path: Path, predict: Predictor) -> list[dict[str, Any]]
             scores: dict[str, Probabilities] = {}
             confirm = _event_check(buyer, target, lru_cache(maxsize=1)(predict), scores)
             row: dict[str, Any] = {"buyer": buyer, "side": side, "event_scores": scores}
-            for method, actor in (("revised", None), ("scoped", buyer)):
+            methods: dict[str, Parser | None] = {"revised": None, "scoped": None}
+            if parse is not None:
+                row["trees"] = {}
+                methods = {"scoped": None, "grammar": _record_parser(parse, row["trees"])}
+            for method, parser in methods.items():
                 decision = verify_acquisition(
                     target,
                     date(2023, 10, 13),
@@ -132,7 +167,8 @@ def contrast_predictions(path: Path, predict: Predictor) -> list[dict[str, Any]]
                     [source],
                     confirm_completion=confirm,
                     expanded=True,
-                    scoped_buyer=actor,
+                    scoped_buyer=None if method == "revised" else buyer,
+                    parse=parser,
                 )
                 row[method] = decision.verdict
             results.append(row)
@@ -197,6 +233,68 @@ def _with_hybrid(
     )
 
 
+def _fresh_cohort(
+    directory: Path, previous: Sequence[Path]
+) -> tuple[list[Acquisition], dict[str, Source]]:
+    deals, prior = load_excerpts(directory)
+    if {d.split for d in deals} != {"evaluation"}:
+        raise ValueError("Expected an evaluation-only cohort")
+    identities = _identities(deals, prior)
+    for cohort in previous:
+        if identities & _identities(*load_excerpts(cohort)):
+            raise ValueError("Company, acquisition or filing overlap with a previous cohort")
+    return deals, prior
+
+
+_COHORTS = (
+    DATA,
+    DATA / "results/temporal-nli-v1",
+    DATA / "results/temporal-hybrid-v1",
+    DATA / "results/temporal-hybrid-v2",
+    DATA / "results/temporal-hybrid-v3",
+)
+
+
+def compare_grammar(directory: Path, predict: Predictor, parse: Parser) -> list[GrammarPrediction]:
+    deals, prior = _fresh_cohort(directory, _COHORTS)
+    parse = lru_cache(maxsize=512)(parse)
+    rows = []
+    for deal in deals:
+        predict_event = lru_cache(maxsize=16)(predict)
+        for trial in acquisition_trials(deal, prior.get(deal.id), partnership=True):
+            scores_by_input: dict[str, Probabilities] = {}
+            trees: dict[str, Tree] = {}
+            check = _event_check(deal.issuer, deal.target, predict_event, scores_by_input)
+            args = (deal.target, trial.by, trial.cutoff, trial.evidence)
+            current = verify_acquisition(*args, confirm_completion=check, scoped_buyer=deal.issuer)
+            grammar = verify_acquisition(
+                *args,
+                confirm_completion=check,
+                scoped_buyer=deal.issuer,
+                parse=_record_parser(parse, trees),
+            )
+            rows.append(
+                GrammarPrediction(
+                    deal_id=deal.id,
+                    by=trial.by,
+                    cutoff=trial.cutoff,
+                    variant=trial.variant,
+                    expected=trial.expected,
+                    accessions=[p.accession for p in trial.evidence if p.accession],
+                    scoped=current.verdict,
+                    scoped_citation=current.citation,
+                    scoped_date=current.event_date,
+                    grammar=grammar.verdict,
+                    grammar_citation=grammar.citation,
+                    grammar_date=grammar.event_date,
+                    cue=grammar.cue,
+                    event_scores=scores_by_input,
+                    trees=trees,
+                )
+            )
+    return rows
+
+
 def compare(
     directory: Path,
     predict: Predictor,
@@ -207,24 +305,11 @@ def compare(
 ) -> list[Prediction]:
     revised = revised or scoped
     hybrid = hybrid or revised
-    deals, prior = load_excerpts(directory)
-    if {d.split for d in deals} != {"evaluation"}:
-        raise ValueError("Expected an evaluation-only cohort")
-    previous = [DATA]
-    if hybrid:
-        previous.append(DATA / "results/temporal-nli-v1")
-    if revised:
-        previous.append(DATA / "results/temporal-hybrid-v1")
-    if scoped:
-        previous.append(DATA / "results/temporal-hybrid-v2")
-    identities = _identities(deals, prior)
-    for cohort in previous:
-        if identities & _identities(*load_excerpts(cohort)):
-            raise ValueError("Company, acquisition or filing overlap with a previous cohort")
-
+    # Earlier published experiments must retain their own exclusion sets.
+    previous = 4 if scoped else 3 if revised else 2 if hybrid else 1
+    deals, prior = _fresh_cohort(directory, _COHORTS[:previous])
     rows = []
     for deal in deals:
-        # Changing the deadline or moving only the closing date preserves the masked text.
         predict_event = lru_cache(maxsize=16)(predict)
         for trial in acquisition_trials(deal, prior.get(deal.id), partnership=hybrid):
             digest = None
@@ -263,19 +348,20 @@ def compare(
     return rows
 
 
-def summarize(rows: list[Prediction]) -> dict[str, Any]:
-    by_buyer: dict[str, list[Prediction]] = defaultdict(list)
+def summarize(rows: Sequence[Prediction | GrammarPrediction]) -> dict[str, Any]:
+    by_buyer: dict[str, list[Prediction | GrammarPrediction]] = defaultdict(list)
     for row in rows:
         by_buyer[row.deal_id].append(row)
     if not by_buyer:
         raise ValueError("Incomplete evaluation")
+    grammar = isinstance(rows[0], GrammarPrediction)
     hybrid = isinstance(rows[0], HybridPrediction)
     revised = isinstance(rows[0], RevisedPrediction)
     scoped = isinstance(rows[0], ScopedPrediction)
     if any(type(r) is not type(rows[0]) for r in rows):
         raise ValueError("Mixed benchmark versions")
     variants = {"original", "removed", "planned", "paraphrase", "earlier"}
-    if hybrid:
+    if hybrid or grammar:
         variants.add("partnership")
     for group in by_buyer.values():
         keys = {(r.by, r.cutoff, r.variant) for r in group}
@@ -311,6 +397,8 @@ def summarize(rows: list[Prediction]) -> dict[str, Any]:
         readers.update(expanded_only="Expanded filters", revised="Revised hybrid")
     if scoped:
         readers["scoped"] = "Clause-aware hybrid"
+    if grammar:
+        readers = {"scoped": "Current hybrid", "grammar": "Grammar hybrid"}
     winners = {}
     results: dict[str, dict[str, Any]] = {}
     for field, name in readers.items():
@@ -327,7 +415,7 @@ def summarize(rows: list[Prediction]) -> dict[str, Any]:
             "answered": len(answers) - answers.count("unknown"),
             "wrong": sum(a != "unknown" and not ok for a, ok in zip(answers, correct, strict=True)),
         }
-        if hybrid:
+        if hybrid or grammar:
             results[field]["partnership"] = sum(
                 correct[i] for i, r in enumerate(rows) if r.variant == "partnership"
             )
@@ -337,14 +425,14 @@ def summarize(rows: list[Prediction]) -> dict[str, Any]:
                 if rows[edited].variant == "earlier" and rows[original].expected == "yes"
             )
 
-        if revised:
+        if revised or grammar:
             results[field]["reversals"] = sum(
                 answers[a] == "yes" and answers[b] == "no"
                 for a, b in pairs
                 if rows[b].variant == "earlier" and rows[a].expected == "yes"
             )
 
-        if scoped:
+        if scoped or grammar:
             results[field]["early_answers"] = sum(
                 a != "unknown" and r.variant == "original" and r.expected == "unknown"
                 for a, r in zip(answers, rows, strict=True)
@@ -356,6 +444,8 @@ def summarize(rows: list[Prediction]) -> dict[str, Any]:
         challenger, reference = "revised", "hybrid"
     if scoped:
         challenger, reference = "scoped", "revised"
+    if grammar:
+        challenger, reference = "grammar", "scoped"
     wins = len(winners[challenger] - winners[reference])
     losses = len(winners[reference] - winners[challenger])
     n = wins + losses
@@ -375,6 +465,20 @@ def summarize(rows: list[Prediction]) -> dict[str, Any]:
         f"{reference}_only": losses,
         "p_value": min(1.0, 2 * tail / 2**n),
     }
+
+
+def local_parser() -> Parser:
+    """Only the optional grammar experiment loads the local English parser."""
+    import spacy
+
+    nlp = spacy.load("en_core_web_sm", exclude=["ner", "tagger", "attribute_ruler", "lemmatizer"])
+    if spacy.__version__ != "3.8.21" or nlp.meta["version"] != "3.8.0":
+        raise ValueError("Unexpected parser version")
+
+    def parse(text: str) -> Tree:
+        return tuple(Arc(t.text, t.dep_, t.head.i) for t in nlp(text))
+
+    return parse
 
 
 def local_predictor() -> Predictor:
