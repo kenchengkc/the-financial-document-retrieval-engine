@@ -1,0 +1,728 @@
+[
+  {
+    "buyer": "Aldroven Foundry",
+    "side": "positive",
+    "event_scores": {
+      "ea68cbc9be93792bbb3f5c002d779d18092870ac00e92c1a4ecc0b185a997e9a": [
+        0.001392705482430756,
+        0.9954162836074829,
+        0.003190959570929408
+      ]
+    },
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Aldroven Foundry",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Talnoric Freight",
+    "side": "positive",
+    "event_scores": {
+      "dee7de53df81348a286258eb7f2c02ebaf28f1bd47e600baf9763a400bbf4f47": [
+        0.0004175109206698835,
+        0.9961978793144226,
+        0.0033845407888293266
+      ]
+    },
+    "payment": "yes",
+    "payment_before": "no",
+    "payment_earlier": "yes",
+    "payment_unavailable": "unknown",
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Talnoric Freight",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Gresmarin Works",
+    "side": "positive",
+    "event_scores": {
+      "889d5b2afd62968fc679f379f0bc00fa7a9f035df30ad57c050748500cf9d06e": [
+        0.00033890322083607316,
+        0.9955939650535583,
+        0.004067104309797287
+      ]
+    },
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Gresmarin Works",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Lavarden Optical",
+    "side": "positive",
+    "event_scores": {
+      "08dbfd86dc1a7ee0b6ed554c35153caffa3ee006803641bbcdacef58a9bb2fe9": [
+        0.002713314723223448,
+        0.9942030310630798,
+        0.003083588555455208
+      ]
+    },
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Lavarden Optical",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Sildovan Machines",
+    "side": "positive",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Sildovan Machines",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Vestamir Timber",
+    "side": "positive",
+    "event_scores": {
+      "db4a5e8f869df4eca86a571eb1169d29fa0c46f177b44861fc4a830b854b7997": [
+        0.017912087962031364,
+        0.9662317037582397,
+        0.015856152400374413
+      ]
+    },
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Vestamir Timber",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Averstell Group",
+    "side": "positive",
+    "event_scores": {
+      "fb1bc1f1a96ca053d659f3092cae9d9e11603e8fc1947f9f9b61125e880c461a": [
+        0.0020918205846101046,
+        0.996179461479187,
+        0.0017286816146224737
+      ]
+    },
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Averstell Group",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Nyrdell Holdings",
+    "side": "positive",
+    "event_scores": {
+      "618d87faeb5c947649e3f0cf6e8772493c05ec9daedcecff3d28830f029a7958": [
+        0.0005599549040198326,
+        0.9966352581977844,
+        0.0028047733940184116
+      ]
+    },
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Nyrdell Holdings",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Carodell Power",
+    "side": "positive",
+    "event_scores": {
+      "a200cd4f1f92a11ba66fc2ac352bc9fbdc2db84da09809925230448e76d9c22c": [
+        0.0003274354385212064,
+        0.9859845638275146,
+        0.013687890022993088
+      ]
+    },
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Carodell Power",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Anverith Chemicals",
+    "side": "positive",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Anverith Chemicals",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Elderran Parts",
+    "side": "positive",
+    "event_scores": {
+      "d80689fa828065430b3aca0c6c53d0d8685415114bc612c637b28d3f801deed2": [
+        0.202609583735466,
+        0.7410644292831421,
+        0.056326016783714294
+      ]
+    },
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Elderran Parts",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Ralveth Industries",
+    "side": "positive",
+    "event_scores": {
+      "a948a92789ecca944feec6410277d8f3ae61a9c39810068047fee34809e5abe5": [
+        0.0002932629140559584,
+        0.9971054196357727,
+        0.002601367887109518
+      ]
+    },
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Ralveth Industries",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Solmerrin Paper",
+    "side": "positive",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Solmerrin Paper",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Velcarrow Water",
+    "side": "positive",
+    "event_scores": {
+      "f457c1a8e1791dce68e98609ef2069b0a0fd0c3ffd26fca839cc6a3146d1d286": [
+        0.0005375663749873638,
+        0.9917839765548706,
+        0.0076784188859164715
+      ]
+    },
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Velcarrow Water",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Renavith Solar",
+    "side": "positive",
+    "event_scores": {
+      "6c370b4b77faad085a93b89462911c511b69899c22aec8a1a5b48bf70e15025a": [
+        0.020217640325427055,
+        0.9473901987075806,
+        0.03239215165376663
+      ]
+    },
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Renavith Solar",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Braemaril Foods",
+    "side": "positive",
+    "event_scores": {
+      "cddddc987827883a9edf301c7ff3f5e56d04bef6d6c2aac4df4771366b02c94e": [
+        0.021300332620739937,
+        0.9686504602432251,
+        0.010049189440906048
+      ]
+    },
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Braemaril Foods",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Carmodren",
+    "side": "positive",
+    "event_scores": {
+      "32db845426b5f189dc8fc10e156613c92da22154c970bd96454a1929bab3cd79": [
+        0.0031660133972764015,
+        0.9911372661590576,
+        0.005696712993085384
+      ]
+    },
+    "payment": "yes",
+    "payment_before": "no",
+    "payment_earlier": "yes",
+    "payment_unavailable": "unknown",
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Carmodren",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Taldeross",
+    "side": "positive",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Taldeross",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Galmareth",
+    "side": "positive",
+    "event_scores": {
+      "e1e5e5b90c74f147cd84c5a5085a3018a8d9682179466367ef9d3ca264d888bd": [
+        0.003585066646337509,
+        0.9931602478027344,
+        0.0032546569127589464
+      ]
+    },
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Galmareth",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Cressavon",
+    "side": "positive",
+    "event_scores": {
+      "1a0ea2a40252d6828f383f98d42e9053ae35a5843224255474d8676017320019": [
+        0.001448861905373633,
+        0.9893359541893005,
+        0.009215232916176319
+      ]
+    },
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Cressavon",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Yarndrelle",
+    "side": "positive",
+    "event_scores": {
+      "59cda9d7551f730b8e8d9fb98fba67806726fdced8287c5922d1e054504877c1": [
+        0.0008652856922708452,
+        0.992591142654419,
+        0.006543561350554228
+      ]
+    },
+    "payment": "yes",
+    "payment_before": "no",
+    "payment_earlier": "yes",
+    "payment_unavailable": "unknown",
+    "transfer": "yes",
+    "transfer_before": "no",
+    "transfer_earlier": "yes",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Yarndrelle",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Haldevran",
+    "side": "positive",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Haldevran",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Hovessan",
+    "side": "positive",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Hovessan",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Belvaren",
+    "side": "positive",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  },
+  {
+    "buyer": "Belvaren",
+    "side": "negative",
+    "event_scores": {},
+    "payment": "unknown",
+    "payment_before": "unknown",
+    "payment_earlier": "unknown",
+    "payment_unavailable": "unknown",
+    "transfer": "unknown",
+    "transfer_before": "unknown",
+    "transfer_earlier": "unknown",
+    "transfer_unavailable": "unknown"
+  }
+]

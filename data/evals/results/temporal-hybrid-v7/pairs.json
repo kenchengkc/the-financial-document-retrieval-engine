@@ -1,0 +1,226 @@
+[
+  {
+    "category": "active",
+    "buyer": "Dorrimont",
+    "target": "Sveylan Drives",
+    "positive": "Dorrimont bought every issued share of Sveylan Drives through a tender offer that closed on October 13, 2023.",
+    "negative": "Dorrimont sought every issued share of Sveylan Drives through a tender offer that opened on October 13, 2023."
+  },
+  {
+    "category": "active",
+    "buyer": "Caldrithen",
+    "target": "Lonneth Packaging",
+    "positive": "After a competitive auction, Caldrithen bought Lonneth Packaging outright on October 13, 2023.",
+    "negative": "After a competitive auction, Caldrithen bought the presses of Lonneth Packaging on October 13, 2023."
+  },
+  {
+    "category": "active",
+    "buyer": "Kessloran",
+    "target": "Darbryn Engines",
+    "positive": "Kessloran completed its buyout of Darbryn Engines at the close of business on October 13, 2023.",
+    "negative": "Kessloran financed management’s buyout of Darbryn Engines at the close of business on October 13, 2023."
+  },
+  {
+    "category": "active",
+    "buyer": "Telvaross",
+    "target": "Duvelin Marine",
+    "positive": "The parent company, Telvaross, acquired its former supplier Duvelin Marine on October 13, 2023.",
+    "negative": "The former supplier, Duvelin Marine, acquired its customer Telvaross on October 13, 2023."
+  },
+  {
+    "category": "active",
+    "buyer": "Ellsadon",
+    "target": "Thromset Paper",
+    "positive": "Chassoril divested its paper business when Ellsadon purchased its wholly owned subsidiary Thromset Paper on October 13, 2023.",
+    "negative": "Ellsadon divested its paper business when Chassoril purchased its wholly owned subsidiary Thromset Paper on October 13, 2023."
+  },
+  {
+    "category": "active",
+    "buyer": "Keramont",
+    "target": "Brendolic Stores",
+    "positive": "In the October 13, 2023 transaction, Keramont exercised its call and bought out the sole owner of Brendolic Stores.",
+    "negative": "In the October 13, 2023 transaction, Keramont secured a call allowing it to buy out the sole owner of Brendolic Stores."
+  },
+  {
+    "category": "active",
+    "buyer": "Lentavoss",
+    "target": "Vorcliff Filtration",
+    "positive": "As the winning bidder, Lentavoss bought Vorcliff Filtration out of receivership on October 13, 2023.",
+    "negative": "As receiver, Lentavoss sold Vorcliff Filtration to the winning bidder on October 13, 2023."
+  },
+  {
+    "category": "active",
+    "buyer": "Altherwick",
+    "target": "Korlune Gas",
+    "positive": "Altherwick bought all of Korlune Gas, including its storage subsidiary, effective October 13, 2023.",
+    "negative": "Altherwick bought the storage subsidiary of Korlune Gas, including its reserves, effective October 13, 2023."
+  },
+  {
+    "category": "passive",
+    "buyer": "Caltorrin",
+    "target": "Veremont Gaskets",
+    "positive": "All equity in Veremont Gaskets was transferred from Kirraval to Caltorrin at the October 13, 2023 closing.",
+    "negative": "All equity in Veremont Gaskets was transferred from Caltorrin to Kirraval at the October 13, 2023 closing."
+  },
+  {
+    "category": "passive",
+    "buyer": "Derravor",
+    "target": "Sembryth Filters",
+    "positive": "The partners of Sembryth Filters sold their combined 100% interest to Derravor on October 13, 2023.",
+    "negative": "The partners of Sembryth Filters sold their combined 100% interest through broker Derravor on October 13, 2023."
+  },
+  {
+    "category": "passive",
+    "buyer": "Vermaken",
+    "target": "Skeldane Glass",
+    "positive": "Skeldane Glass was purchased on October 13, 2023 by its long-standing customer, Vermaken.",
+    "negative": "Skeldane Glass was purchased on October 13, 2023 from its former parent, Vermaken."
+  },
+  {
+    "category": "passive",
+    "buyer": "Prenmire",
+    "target": "Gallvern Works",
+    "positive": "Upon settlement on October 13, 2023, all outstanding shares of Gallvern Works were delivered to purchaser Prenmire.",
+    "negative": "Under an escrow agreement dated October 13, 2023, all outstanding shares of Gallvern Works were deposited with escrow agent Prenmire."
+  },
+  {
+    "category": "passive",
+    "buyer": "Thalrindon",
+    "target": "Osvett Meters",
+    "positive": "The sale of Osvett Meters closed on October 13, 2023 with Thalrindon recorded as the purchaser.",
+    "negative": "The sale of Osvett Meters closed on October 13, 2023 with Thalrindon recorded as the vendor."
+  },
+  {
+    "category": "passive",
+    "buyer": "Varmicott",
+    "target": "Erlisane Transit",
+    "positive": "Tovrelle exited the bus market on October 13, 2023 by selling its subsidiary Erlisane Transit to Varmicott.",
+    "negative": "Varmicott exited the bus market on October 13, 2023 by selling its subsidiary Erlisane Transit to Tovrelle."
+  },
+  {
+    "category": "passive",
+    "buyer": "Pervandell",
+    "target": "Molleran Fiber",
+    "positive": "The entire ownership interest in Molleran Fiber was conveyed to Pervandell under the purchase completed on October 13, 2023.",
+    "negative": "The entire ownership interest in Molleran Fiber was pledged to Pervandell under the loan completed on October 13, 2023."
+  },
+  {
+    "category": "passive",
+    "buyer": "Relcavin",
+    "target": "Sardeneth Ceramics",
+    "positive": "In the cash merger effective October 13, 2023, Sardeneth Ceramics was merged into Relcavin, the surviving acquirer.",
+    "negative": "In the cash merger effective October 13, 2023, Relcavin was merged into Sardeneth Ceramics, the surviving acquirer."
+  },
+  {
+    "category": "consideration",
+    "buyer": "Trevamic",
+    "target": "Glenrusk Pumps",
+    "positive": "For the October 13, 2023 acquisition of Glenrusk Pumps, purchaser Trevamic delivered cash and notes to seller Ildacroft.",
+    "negative": "For the October 13, 2023 acquisition of Glenrusk Pumps, seller Trevamic received cash and notes from purchaser Ildacroft."
+  },
+  {
+    "category": "consideration",
+    "buyer": "Ormbrann",
+    "target": "Calvesset Brass",
+    "positive": "Ormbrann paid the founders in shares and acquired Calvesset Brass outright on October 13, 2023.",
+    "negative": "Ormbrann paid the founders in shares and acquired the trademarks of Calvesset Brass on October 13, 2023."
+  },
+  {
+    "category": "consideration",
+    "buyer": "Rensavick",
+    "target": "Envelmere Controls",
+    "positive": "Rensavick bought Envelmere Controls from Dastorrin on October 13, 2023 and received a refund of excess escrow funding.",
+    "negative": "Dastorrin bought Envelmere Controls from Rensavick on October 13, 2023 and received a refund of excess escrow funding."
+  },
+  {
+    "category": "consideration",
+    "buyer": "Varithorn",
+    "target": "Nembroke Valves",
+    "positive": "Cash from the term loan funded the purchase of Nembroke Valves by Varithorn on October 13, 2023.",
+    "negative": "A term loan from Varithorn funded the purchase of Nembroke Valves by its employees on October 13, 2023."
+  },
+  {
+    "category": "consideration",
+    "buyer": "Lysverill",
+    "target": "Damkellan Air",
+    "positive": "On October 13, 2023, Lysverill cancelled the seller’s debt in exchange for all outstanding stock of Damkellan Air.",
+    "negative": "On October 13, 2023, Lysverill extended the seller’s debt against a pledge of all outstanding stock of Damkellan Air."
+  },
+  {
+    "category": "consideration",
+    "buyer": "Trevinloch",
+    "target": "Kelvorric Screens",
+    "positive": "At closing on October 13, 2023, the owners of Kelvorric Screens exchanged all their shares for cash from acquirer Trevinloch.",
+    "negative": "At closing on October 13, 2023, management paid the owners of Kelvorric Screens for all their shares with a loan from Trevinloch."
+  },
+  {
+    "category": "consideration",
+    "buyer": "Orlascen",
+    "target": "Vardensor Boards",
+    "positive": "On October 13, 2023, Orlascen bought the remaining interests in Vardensor Boards, settling the balance with treasury shares.",
+    "negative": "On October 13, 2023, Orlascen bought an option on the remaining interests in Vardensor Boards, settling the premium with treasury shares."
+  },
+  {
+    "category": "consideration",
+    "buyer": "Thandrellis",
+    "target": "Ivenwick Textiles",
+    "positive": "The cash payment on October 13, 2023 completed the acquisition of Ivenwick Textiles by Thandrellis.",
+    "negative": "The cash payment on October 13, 2023 settled deferred consideration for the earlier acquisition of Ivenwick Textiles by Thandrellis."
+  },
+  {
+    "category": "timing_scope",
+    "buyer": "Donmerith",
+    "target": "Brelvoss Timber",
+    "positive": "Following regulatory clearance, Donmerith purchased Brelvoss Timber on October 13, 2023.",
+    "negative": "Following regulatory clearance on October 13, 2023, Donmerith purchased Brelvoss Timber."
+  },
+  {
+    "category": "timing_scope",
+    "buyer": "Halrasten",
+    "target": "Tunvessar Coal",
+    "positive": "The court approved the terms under which Halrasten purchased Tunvessar Coal effective October 13, 2023.",
+    "negative": "On October 13, 2023, the court approved the terms under which Halrasten could purchase Tunvessar Coal."
+  },
+  {
+    "category": "timing_scope",
+    "buyer": "Kyrdallan",
+    "target": "Nevrett Electric",
+    "positive": "Kyrdallan reported October 13, 2023 as the date it took ownership of Nevrett Electric.",
+    "negative": "Kyrdallan reported on October 13, 2023 that it had previously taken ownership of Nevrett Electric."
+  },
+  {
+    "category": "timing_scope",
+    "buyer": "Paltorrin",
+    "target": "Grevath Steel",
+    "positive": "Under an agreement reached earlier, Paltorrin bought Grevath Steel on October 13, 2023.",
+    "negative": "Under an agreement reached on October 13, 2023, Paltorrin would buy Grevath Steel upon clearance."
+  },
+  {
+    "category": "timing_scope",
+    "buyer": "Velorath",
+    "target": "Tessrill Bronze",
+    "positive": "Velorath completed its purchase of Tessrill Bronze effective October 13, 2023, the first day of its new reporting period.",
+    "negative": "Velorath began consolidating an earlier purchase of Tessrill Bronze effective October 13, 2023, the first day of its new reporting period."
+  },
+  {
+    "category": "timing_scope",
+    "buyer": "Fellondar",
+    "target": "Dromareth Pumps",
+    "positive": "On October 13, 2023, Fellondar acquired the outstanding stock of Dromareth Pumps and assumed its borrowings.",
+    "negative": "On October 13, 2023, Fellondar acquired the outstanding bonds of Dromareth Pumps and refinanced its borrowings."
+  },
+  {
+    "category": "timing_scope",
+    "buyer": "Tarnadric",
+    "target": "Gestovan Hoists",
+    "positive": "Tarnadric acquired Gestovan Hoists on October 13, 2023 and later paid the final installment.",
+    "negative": "Tarnadric acquired Gestovan Hoists and later paid the final installment on October 13, 2023."
+  },
+  {
+    "category": "timing_scope",
+    "buyer": "Werrastro",
+    "target": "Fennadar Foils",
+    "positive": "The October 13, 2023 closing made Werrastro the sole owner of Fennadar Foils.",
+    "negative": "The October 13, 2023 closing made Werrastro a noncontrolling investor in Fennadar Foils."
+  }
+]

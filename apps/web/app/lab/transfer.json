@@ -1,0 +1,36 @@
+{
+  "issuers": 32,
+  "total": 448,
+  "pairs": 320,
+  "methods": [
+    {
+      "name": "Payment check",
+      "both_dates": 21,
+      "at_filing": 42,
+      "correct": 402,
+      "paired": 208,
+      "answered": 146,
+      "wrong": 0,
+      "partnership": 64,
+      "earlier": 21,
+      "reversals": 0,
+      "early_answers": 0
+    },
+    {
+      "name": "Dated transfers",
+      "both_dates": 21,
+      "at_filing": 42,
+      "correct": 402,
+      "paired": 208,
+      "answered": 146,
+      "wrong": 0,
+      "partnership": 64,
+      "earlier": 21,
+      "reversals": 0,
+      "early_answers": 0
+    }
+  ],
+  "transfer_only": 0,
+  "payment_only": 0,
+  "p_value": 1.0
+}
