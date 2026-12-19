@@ -11,6 +11,7 @@ from fdre.evals.local_nli import (
     DirectionPrediction,
     GrammarPrediction,
     HybridPrediction,
+    OwnershipPrediction,
     PaymentPrediction,
     Prediction,
     Probabilities,
@@ -826,3 +827,98 @@ def test_ownership_study_rejects_the_first_transfer_sample_and_keeps_its_baselin
     summary = summarize(rows)
     assert (summary["ownership_only"], summary["payment_only"]) == (1, 0)
     assert summary["methods"][1]["correct"] == 14
+
+
+@pytest.mark.parametrize(
+    ("version", "record", "gained", "lost"),
+    [("v7", TransferPrediction, 0, 0), ("v8", OwnershipPrediction, 1, 1)],
+)
+def test_frozen_event_studies_replay_on_the_same_filing_evidence(
+    version: str, record: type[TransferPrediction | OwnershipPrediction], gained: int, lost: int
+) -> None:
+    directory = DATA / f"results/temporal-hybrid-{version}"
+    check_manifest(directory)
+    saved = [
+        record.model_validate_json(line)
+        for line in (directory / "first_run.jsonl").read_text().splitlines()
+    ]
+    scores = {key: value for row in saved for key, value in row.event_scores.items()}
+
+    def replay(premise: str, claim: str) -> Probabilities:
+        return scores[input_digest(premise, claim)]
+
+    rows = compare_paired(directory, replay, transfer=version == "v7", ownership=version == "v8")
+    assert rows == saved and len(rows) == 448
+    _, candidate = record.readers
+    summary = summarize(rows)
+    assert summary == json.loads(Path(f"apps/web/app/lab/{candidate}.json").read_text())
+    assert (summary[f"{candidate}_only"], summary["payment_only"]) == (gained, lost)
+    for row in saved:
+        for method in record.readers:
+            verdict = getattr(row, method)
+            event = getattr(row, method + "_date")
+            citation = getattr(row, method + "_citation")
+            if verdict == "unknown":
+                assert event is None and citation is None
+            else:
+                assert verdict == row.expected
+                assert (verdict == "yes") == (event <= row.by)
+                assert citation == (row.accessions[-1] if row.variant == "original" else None)
+
+    if version == "v8":
+        # Post-hoc replay of the retained first reader on the second sample.
+        retained = compare_paired(directory, replay, transfer=True)
+        result = summarize(retained)
+        assert (result["transfer_only"], result["payment_only"]) == (1, 0)
+        assert result["methods"][1]["wrong"] == result["methods"][1]["reversals"] == 0
+        for trial in retained:
+            assert isinstance(trial, TransferPrediction)
+            if trial.payment != "unknown":
+                assert trial.transfer == trial.payment
+
+
+@pytest.mark.parametrize(
+    ("version", "pairs_version", "filename", "passed", "errors"),
+    [
+        ("v7", "v6", "development_results.json", (3, 17), (0, 0)),
+        ("v7", "v7", "pair_results.json", (4, 5), (6, 6)),
+        ("v8", "v6", "development_results.json", (3, 17), (0, 0)),
+        ("v8", "v7", "previous_pairs.json", (4, 11), (6, 0)),
+        ("v8", "v8", "pair_results.json", (4, 4), (0, 0)),
+    ],
+)
+def test_event_pairs_replay_role_and_date_edits(
+    version: str,
+    pairs_version: str,
+    filename: str,
+    passed: tuple[int, int],
+    errors: tuple[int, int],
+) -> None:
+    directory = DATA / f"results/temporal-hybrid-{version}"
+    path = DATA / f"results/temporal-hybrid-{pairs_version}/pairs.json"
+    frozen = json.loads((directory / filename).read_text())
+    scores = {k: tuple(v) for row in frozen for k, v in row["event_scores"].items()}
+
+    def replay(premise: str, claim: str) -> Probabilities:
+        return scores[input_digest(premise, claim)]
+
+    rows = contrast_predictions(path, replay, transfer=version == "v7", ownership=version == "v8")
+    assert json.loads(json.dumps(rows)) == frozen
+    candidate = "transfer" if version == "v7" else "ownership"
+    positives, negatives = rows[::2], rows[1::2]
+    assert len(positives) == len(negatives) == (24 if pairs_version == "v6" else 32)
+    assert all(r[candidate] == "yes" for r in positives if r["payment"] == "yes")
+    assert all(r[candidate] == "unknown" for r in negatives if r["payment"] == "unknown")
+    for method, correct, wrong in zip(("payment", candidate), passed, errors, strict=True):
+        assert (
+            sum(
+                a[method] == "yes" and b[method] == "unknown"
+                for a, b in zip(positives, negatives, strict=True)
+            )
+            == correct
+        )
+        assert sum(b[method] == "yes" for b in negatives) == wrong
+        for row in rows:
+            assert row[method + "_unavailable"] == "unknown"
+            assert row[method + "_earlier"] == row[method]
+            assert row[method + "_before"] == ("no" if row[method] == "yes" else "unknown")

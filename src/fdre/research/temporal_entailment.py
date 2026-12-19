@@ -515,7 +515,7 @@ def verify_acquisition(
     expanded: bool = False,
     scoped_buyer: str | None = None,
     parse: Parser | None = None,
-    buyer_check: BuyerCheck = BuyerCheck.OWNERSHIP,
+    buyer_check: BuyerCheck = BuyerCheck.TRANSFER,
 ) -> Decision:
     """Compare an inclusive event date with evidence available at an inclusive instant."""
     if cutoff.utcoffset() is None:

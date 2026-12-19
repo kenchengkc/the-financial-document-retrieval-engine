@@ -1,0 +1,36 @@
+{
+  "issuers": 32,
+  "total": 448,
+  "pairs": 320,
+  "methods": [
+    {
+      "name": "Payment check",
+      "both_dates": 25,
+      "at_filing": 50,
+      "correct": 418,
+      "paired": 250,
+      "answered": 162,
+      "wrong": 0,
+      "partnership": 64,
+      "earlier": 25,
+      "reversals": 0,
+      "early_answers": 0
+    },
+    {
+      "name": "Ownership transfers",
+      "both_dates": 25,
+      "at_filing": 50,
+      "correct": 418,
+      "paired": 250,
+      "answered": 162,
+      "wrong": 0,
+      "partnership": 64,
+      "earlier": 25,
+      "reversals": 0,
+      "early_answers": 0
+    }
+  ],
+  "ownership_only": 1,
+  "payment_only": 1,
+  "p_value": 1.0
+}

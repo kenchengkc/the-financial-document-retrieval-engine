@@ -6,10 +6,12 @@ import comparison from "./comparison.json";
 import direction from "./direction.json";
 import grammar from "./grammar.json";
 import hybrid from "./hybrid.json";
+import ownership from "./ownership.json";
 import payment from "./payment.json";
 import report from "./report.json";
 import revised from "./revised.json";
 import scoped from "./scoped.json";
+import transfer from "./transfer.json";
 import styles from "./lab.module.css";
 
 const variants = [
@@ -474,6 +476,40 @@ export function FilingExperiment() {
         <p>
           <a className={styles.link} href="https://github.com/kenchengkc/the-financial-document-retrieval-engine/blob/main/docs/evaluations/acquisition_payments.md">
             See the five missed deals and rerun the test <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+        </p>
+      </section>
+      <section className={styles.results} aria-labelledby="acquisition-transfers">
+        <h2 id="acquisition-transfers">Which purchases did the reader miss?</h2>
+        <p>
+          “On October 13, 2023, Aldroven Foundry purchased Vorskell Dies and wired
+          the proceeds to Dentovar Metals.” The reader used to skip this sentence.
+          Checking who bought what and when recovered <strong>14 of the 21 missed
+          purchases</strong> in the earlier examples.
+        </p>
+        <p>
+          Each fictional pair describes a purchase and then changes one detail.
+          To pass, the reader has to confirm only the supported purchase.
+        </p>
+        <RoleTable study={transfer} heading="acquisition-transfers">
+          <tr><th scope="row">Earlier pairs passed</th><td>3/24</td><td>17/24</td></tr>
+          <tr><th scope="row">New pairs passed</th><td>4/32</td><td>5/32</td></tr>
+          <tr><th scope="row">False confirmations on new pairs</th><td>6/32</td><td>6/32</td></tr>
+        </RoleTable>
+        <p>
+          The only new pair the reader gained involved a refund. Both versions mistook
+          a later installment date for the closing date. On the {transfer.total} filing
+          trials they gave identical answers. Neither answered before disclosure or
+          reversed a yes when the closing moved earlier.
+        </p>
+        <p>
+          We also tried a stricter check for ownership on another {ownership.issuers} buyers.
+          It picked up one deal and missed one the previous reader got right.
+          We kept the first change.
+        </p>
+        <p>
+          <a className={styles.link} href="https://github.com/kenchengkc/the-financial-document-retrieval-engine/blob/main/docs/evaluations/acquisition_ownership.md">
+            Compare the two studies and rerun them <ArrowUpRight size={14} aria-hidden="true" />
           </a>
         </p>
       </section>

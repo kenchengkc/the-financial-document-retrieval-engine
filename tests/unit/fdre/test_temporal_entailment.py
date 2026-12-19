@@ -2,7 +2,7 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 
-from fdre.research.temporal_entailment import Passage, verify_acquisition
+from fdre.research.temporal_entailment import BuyerCheck, Passage, verify_acquisition
 
 FILED = datetime(2023, 10, 24, 20, 7, 40, tzinfo=UTC)
 CLOSED = date(2023, 10, 13)
@@ -215,7 +215,13 @@ def test_revised_reader_still_rejects_ambiguous_closings(text: str) -> None:
     assert (result.verdict, result.event_date, result.citation) == ("unknown", None, None)
 
 
-def scoped(text: str, *, buyer: str = "Summit", target: str = "Orbit") -> str:
+def scoped(
+    text: str,
+    *,
+    buyer: str = "Summit",
+    target: str = "Orbit",
+    check: BuyerCheck = BuyerCheck.TRANSFER,
+) -> str:
     def confirm(masked: str) -> bool:
         assert masked == text.replace("October 13, 2023", "that date")
         return True
@@ -227,6 +233,7 @@ def scoped(text: str, *, buyer: str = "Summit", target: str = "Orbit") -> str:
         [Passage(text, FILED, "filing")],
         confirm_completion=confirm,
         scoped_buyer=buyer,
+        buyer_check=check,
     ).verdict
 
 
@@ -631,6 +638,10 @@ def test_dated_transfer_cannot_override_the_model_or_conflicting_evidence(
     assert result.verdict == "unknown" and result.citation is None
 
 
+def ownership_reader(text: str, *, target: str = "Orbit") -> str:
+    return scoped(text, target=target, check=BuyerCheck.OWNERSHIP)
+
+
 @pytest.mark.parametrize(
     "phrase",
     [
@@ -646,7 +657,7 @@ def test_dated_transfer_cannot_override_the_model_or_conflicting_evidence(
     ],
 )
 def test_complete_equity_purchases_keep_the_price_and_name_for_the_model(phrase: str) -> None:
-    assert scoped(f"On October 13, 2023, we purchased {phrase}.") == "yes"
+    assert ownership_reader(f"On October 13, 2023, we purchased {phrase}.") == "yes"
 
 
 @pytest.mark.parametrize(
@@ -665,29 +676,33 @@ def test_complete_equity_purchases_keep_the_price_and_name_for_the_model(phrase:
     ],
 )
 def test_buying_property_or_rights_is_not_buying_the_company(phrase: str) -> None:
-    assert scoped(f"On October 13, 2023, Summit bought {phrase}.") == "unknown"
+    assert ownership_reader(f"On October 13, 2023, Summit bought {phrase}.") == "unknown"
 
 
 def test_installment_date_cannot_replace_the_purchase_date() -> None:
     payment = "Summit acquired Orbit and later paid the balance on October 13, 2023."
     acquisition = "Summit acquired Orbit on October 13, 2023 and later paid the balance."
-    assert scoped(payment) == "unknown"
+    assert ownership_reader(payment) == "unknown"
     assert (
-        scoped(
+        ownership_reader(
             "Summit acquired all issued and outstanding shares of Orbit "
             "and later paid the balance on October 13, 2023."
         )
         == "unknown"
     )
-    assert scoped(acquisition) == "yes"
+    assert ownership_reader(acquisition) == "yes"
 
 
 def test_option_veto_is_local_to_the_purchase_object() -> None:
     assert (
-        scoped("On October 13, 2023, Summit acquired Orbit and purchased an option to buy Delta.")
+        ownership_reader(
+            "On October 13, 2023, Summit acquired Orbit and purchased an option to buy Delta."
+        )
         == "yes"
     )
     assert (
-        scoped("On October 13, 2023, Summit acquired Option Systems.", target="Option Systems")
+        ownership_reader(
+            "On October 13, 2023, Summit acquired Option Systems.", target="Option Systems"
+        )
         == "yes"
     )

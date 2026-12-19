@@ -147,6 +147,13 @@ On the actual filings, both readers got both dates right for 27 of 32 buyers.
 Those passages tested coverage. None named a payment recipient.
 [See the five missed deals and rerun the test](docs/evaluations/acquisition_payments.md)
 
+[Which purchases did the reader miss?](https://thefdre.com/lab#acquisition-transfers)
+Checking who bought what and when recovered 14 of the 21 missed purchases.
+On new examples, the reader passed one more fictional pair (5 of 32) and gave
+the same answers on all 448 filing trials. A stricter ownership check picked
+up one deal and lost another on a second set of 32 buyers. We kept the first
+change. [Compare both studies and rerun them](docs/evaluations/acquisition_ownership.md)
+
 In the [filing evidence lab](https://thefdre.com/lab), ask whether Microsoft had acquired
 Activision Blizzard by October 13, 2023. Move the cutoff back one second to hide the
 quarterly report, or replace the closing notice with a plan. You can see what changed the

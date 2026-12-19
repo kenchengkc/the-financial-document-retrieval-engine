@@ -6,6 +6,7 @@ import hybrid from "../app/lab/hybrid.json";
 import payment from "../app/lab/payment.json";
 import revised from "../app/lab/revised.json";
 import scoped from "../app/lab/scoped.json";
+import transfer from "../app/lab/transfer.json";
 
 test("checks the claim date independently of the evidence cutoff", async ({ page }) => {
   await page.goto("/lab");
@@ -184,5 +185,20 @@ test("shows the payment comparison separately from the seller check", async ({ p
     payment.methods.map((m) => `${m.both_dates}/${payment.issuers}`),
   );
   await expect(section.getByRole("link")).toHaveAttribute("href", /acquisition_payments[.]md$/);
+  expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
+});
+
+test("reports prior misses, new examples and filing coverage separately", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/lab#acquisition-transfers");
+  const section = page.getByRole("region", { name: /which purchases did the reader miss/i });
+  const table = section.getByRole("table");
+  await expect(table.getByRole("row", { name: /Earlier pairs/ }).getByRole("cell")).toHaveText(["3/24", "17/24"]);
+  await expect(table.getByRole("row", { name: /New pairs passed/ }).getByRole("cell")).toHaveText(["4/32", "5/32"]);
+  await expect(table.getByRole("row", { name: /False confirmations/ }).getByRole("cell")).toHaveText(["6/32", "6/32"]);
+  await expect(table.getByRole("row", { name: /Real filings/ }).getByRole("cell")).toHaveText(
+    transfer.methods.map((m) => `${m.both_dates}/${transfer.issuers}`),
+  );
+  await expect(section.getByRole("link")).toHaveAttribute("href", /acquisition_ownership[.]md$/);
   expect(await table.evaluate((el) => el.scrollWidth <= el.parentElement!.clientWidth)).toBe(true);
 });

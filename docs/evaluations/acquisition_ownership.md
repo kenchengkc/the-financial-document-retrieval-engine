@@ -1,5 +1,61 @@
 # What did the buyer acquire?
 
+**We kept the [first change](acquisition_transfers.md) in the research reader.**
+It recovered 14 of 21 missed purchases. On unseen examples it passed one more
+fictional pair and preserved every filing answer. The stricter ownership
+check below lost a deal the original reader recognized. It remains available
+for experiments only. [See the comparison in the Lab](https://thefdre.com/lab#acquisition-transfers).
+
+## Second results
+
+Both studies compare against the reader that checks who received payment.
+After the first study we used its examples for development. The ownership
+check then recognized five more of those 32 deals and eliminated all six
+false confirmations on those fictional pairs. We froze the new rules before
+opening the second sample.
+
+| Second sample | Previous hybrid | Ownership check |
+| --- | ---: | ---: |
+| New fictional pairs passed | 4/32 | 4/32 |
+| New purchases recognized | 4/32 | 4/32 |
+| False confirmations on new pairs | 0/32 | 0/32 |
+| Both dates correct on new filings | 25/32 | 25/32 |
+| Answerable filing questions answered | 162/192 | 162/192 |
+| Wrong filing answers | 0/162 | 0/162 |
+| Answers before disclosure | 0/64 | 0/64 |
+| Reversals after moving the closing earlier | 0/25 | 0/25 |
+| Original and edited question both correct | 250/320 | 250/320 |
+| Correct across all filing trials | 418/448 | 418/448 |
+
+The tie hides two changes (paired p = 1).
+
+- [Real Brands](https://www.sec.gov/Archives/edgar/data/1084133/000126493124000027/real10q124.htm)
+  said it purchased DePetrillo Real Estate Holdings. The new reader recognized
+  the purchase and answered four more questions correctly.
+- [iAnthus](https://www.sec.gov/Archives/edgar/data/1643154/000095017024038196/ithuf-20231231.htm)
+  acquired substantially all the assets and liabilities of CBD For Life
+  through a subsidiary. The benchmark counts the deal. Requiring ownership of
+  the company left four previously correct questions unanswered. That loss
+  broke the coverage rule we set before scoring.
+
+Both readers missed 28 of 32 purchases in the [new fictional pairs](../../data/evals/results/temporal-hybrid-v8/pair_results.json).
+The date checks passed for all four recognized purchases. Neither study
+establishes a reliable improvement on unseen filings.
+
+### Follow-up after scoring
+
+We also replayed the **first** change on the second sample using the saved
+model scores. It got both dates right for 26 buyers against 25 for the
+previous hybrid. It picked up Real Brands and kept iAnthus. It answered
+166 of 192 supported questions with no errors, early answers or reversals.
+It passed the same four fictional pairs. We chose this comparison after
+seeing the results, so it carries less weight than the two planned tests.
+
+The [frozen revision](https://github.com/kenchengkc/the-financial-document-retrieval-engine/tree/ed60083da91583b610abe724a8587e7a6effebfb)
+records the second protocol and code. The [manifest](../../data/evals/results/temporal-hybrid-v8/manifest.json)
+identifies the model, runtime and inputs. The [filing results](../../data/evals/results/temporal-hybrid-v8/first_run.jsonl)
+include each decision, date, citation and model score.
+
 ## Second protocol fixed before scoring
 
 The [first comparison](acquisition_transfers.md) passed the adoption rule
@@ -81,3 +137,51 @@ model saw during training.
 
 The [first study](acquisition_transfers.md) uses `--transfer` on v7.
 The second uses `--ownership` on v8. Both use the same cached model.
+
+Replay the saved scores, including the follow-up on the second sample,
+without installing the model.
+
+```sh
+uv run --no-sync pytest -q tests/unit/fdre/test_temporal_entailment.py tests/unit/fdre/test_local_nli.py
+```
+
+To repeat inference, follow the [local model setup](local_nli.md#reproduce-the-results)
+first. Run these commands from the repository root.
+
+```sh
+work=$(mktemp -d)
+export HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false
+run_event_study() {
+  uv run --no-sync --with torch==2.9.1 --with transformers==4.57.6 python "$@"
+}
+check_filings() {
+  sample=data/evals/results/temporal-hybrid-$1
+  run_event_study -m scripts.benchmarks.local_nli --"$2" \
+    --input "$sample" --output "$work/$1.jsonl" > "$work/$2.json"
+  cmp "$work/$1.jsonl" "$sample/first_run.jsonl"
+  cmp "$work/$2.json" "apps/web/app/lab/$2.json"
+}
+check_filings v7 transfer
+check_filings v8 ownership
+run_event_study - <<'PYTHON'
+import json
+from fdre.evals.local_nli import DATA, contrast_predictions, local_predictor
+
+predict = local_predictor()
+for version in ("v7", "v8"):
+    study = DATA / "results" / f"temporal-hybrid-{version}"
+    cases = {"pair_results": version, "development_results": "v6"}
+    if version == "v8":
+        cases["previous_pairs"] = "v7"
+    for name, source in cases.items():
+        path = study.parent / f"temporal-hybrid-{source}" / "pairs.json"
+        rows = contrast_predictions(path, predict, transfer=version == "v7", ownership=version == "v8")
+        assert (json.dumps(rows, indent=2) + "\n").encode() == (study / f"{name}.json").read_bytes()
+PYTHON
+```
+
+On an Apple silicon Mac with the model cached, the filing runs took 5.50
+and 5.67 seconds. The two readers shared 53 distinct model inputs in the
+first run and 58 in the second. Offline reruns reproduced the files byte
+for byte on that machine. The Lab displays saved results. Live search
+and continuous integration need no new models, services or paid requests.

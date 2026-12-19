@@ -1,0 +1,226 @@
+[
+  {
+    "category": "active",
+    "buyer": "Wrenquay Group",
+    "target": "Lumodox Panels",
+    "positive": "Wrenquay Group closed its takeover of Lumodox Panels on October 13, 2023 after shareholders tendered all outstanding shares.",
+    "negative": "Wrenquay Group opened its takeover bid for Lumodox Panels on October 13, 2023 by inviting shareholders to tender all outstanding shares."
+  },
+  {
+    "category": "active",
+    "buyer": "Fenlattice",
+    "target": "Quillotra",
+    "positive": "Upon the October 13, 2023 closing, Fenlattice purchased Quillotra, its coatings supplier.",
+    "negative": "Upon the October 13, 2023 closing, Quillotra purchased its customer, Fenlattice."
+  },
+  {
+    "category": "active",
+    "buyer": "Aldacove Dynamics",
+    "target": "Motrixel Gear",
+    "positive": "Aldacove Dynamics acquired the privately owned Motrixel Gear outright on October 13, 2023, expanding its repair business.",
+    "negative": "Aldacove Dynamics acquired the repair business of privately owned Motrixel Gear on October 13, 2023, expanding its service network."
+  },
+  {
+    "category": "active",
+    "buyer": "Wexlore Health",
+    "target": "Lunarisque Devices",
+    "positive": "In an off-market transaction on October 13, 2023, Wexlore Health bought all outstanding stock of Lunarisque Devices from Cairnbine.",
+    "negative": "In an off-market transaction on October 13, 2023, Wexlore Health sold all outstanding stock of Lunarisque Devices to Cairnbine."
+  },
+  {
+    "category": "active",
+    "buyer": "Cladmeridian",
+    "target": "Rookmetric Instruments",
+    "positive": "Having secured clearance, Cladmeridian purchased Rookmetric Instruments in full on October 13, 2023.",
+    "negative": "Having secured clearance on October 13, 2023, Cladmeridian prepared to purchase Rookmetric Instruments in full."
+  },
+  {
+    "category": "active",
+    "buyer": "Hemlocken Services",
+    "target": "Inkborne Logistics",
+    "positive": "Hemlocken Services bought Inkborne Logistics out of administration effective October 13, 2023, retaining the entire delivery network.",
+    "negative": "Hemlocken Services bought the delivery network of Inkborne Logistics out of administration effective October 13, 2023."
+  },
+  {
+    "category": "active",
+    "buyer": "Aurelspoke",
+    "target": "Pyreneel Composites",
+    "positive": "At the close of business on October 13, 2023, Aurelspoke took ownership of Pyreneel Composites by redeeming the founders’ interests in full.",
+    "negative": "At the close of business on October 13, 2023, Aurelspoke took an option on Pyreneel Composites covering the founders’ interests in full."
+  },
+  {
+    "category": "active",
+    "buyer": "Emberchord",
+    "target": "Tallowisp Audio",
+    "positive": "Emberchord completed its acquisition of Tallowisp Audio on October 13, 2023 following a review by its independent directors.",
+    "negative": "Emberchord completed its review of the proposed acquisition of Tallowisp Audio on October 13, 2023 through its independent directors."
+  },
+  {
+    "category": "passive",
+    "buyer": "Kestraive Controls",
+    "target": "Alphorook Sensors",
+    "positive": "Title to all shares of Alphorook Sensors passed to Kestraive Controls at the October 13, 2023 sale closing.",
+    "negative": "Title to all shares of Alphorook Sensors passed from Kestraive Controls at the October 13, 2023 sale closing."
+  },
+  {
+    "category": "passive",
+    "buyer": "Reedsholt",
+    "target": "Wilderne Keyboards",
+    "positive": "In the sale effective October 13, 2023, Wilderne Keyboards was bought by Reedsholt for use in its instruments division.",
+    "negative": "In the sale effective October 13, 2023, the tooling of Wilderne Keyboards was bought by Reedsholt for use in its instruments division."
+  },
+  {
+    "category": "passive",
+    "buyer": "Corvatrix Ceramics",
+    "target": "Minthearth Glass",
+    "positive": "The owners of Minthearth Glass sold the company to Corvatrix Ceramics on October 13, 2023, with Uplatch acting as adviser.",
+    "negative": "The owners of Minthearth Glass sold the company to Uplatch on October 13, 2023, with Corvatrix Ceramics acting as adviser."
+  },
+  {
+    "category": "passive",
+    "buyer": "Arbordrift",
+    "target": "Northchime Press",
+    "positive": "October 13, 2023 was the effective date of the completed sale of Northchime Press to Arbordrift.",
+    "negative": "October 13, 2023 was the effective date of the completed sale of Northchime Press by Arbordrift."
+  },
+  {
+    "category": "passive",
+    "buyer": "Marlequin",
+    "target": "Velloptic Fibers",
+    "positive": "As recorded in the closing statement dated October 13, 2023, all interests in Velloptic Fibers were sold that day to Marlequin.",
+    "negative": "As recorded in the closing statement dated October 13, 2023, all interests in Velloptic Fibers were sold that day by Marlequin."
+  },
+  {
+    "category": "passive",
+    "buyer": "Goldentern Mills",
+    "target": "Plumerin Paper",
+    "positive": "Under the October 13, 2023 buyout, Plumerin Paper became a wholly owned subsidiary of Goldentern Mills.",
+    "negative": "Under the October 13, 2023 buyout, Goldentern Mills became a wholly owned subsidiary of Plumerin Paper."
+  },
+  {
+    "category": "passive",
+    "buyer": "Deltorill Partners",
+    "target": "Cinnabrook Valves",
+    "positive": "On October 13, 2023, the founder transferred Cinnabrook Valves to purchaser Deltorill Partners under the share sale agreement.",
+    "negative": "On October 13, 2023, the founder transferred Cinnabrook Valves shares to escrow agent Deltorill Partners pending completion of the share sale."
+  },
+  {
+    "category": "passive",
+    "buyer": "Sparquill Rail",
+    "target": "Iverjet Bogies",
+    "positive": "Iverjet Bogies was sold as a going concern on October 13, 2023, with Sparquill Rail taking title to the entire company.",
+    "negative": "Iverjet Bogies was sold as a going concern on October 13, 2023, with Sparquill Rail relinquishing title to the entire company."
+  },
+  {
+    "category": "consideration",
+    "buyer": "Motharch Holdings",
+    "target": "Kestrelume Wire",
+    "positive": "A cash payment to the sole shareholder on October 13, 2023 gave Motharch Holdings full ownership of Kestrelume Wire.",
+    "negative": "A cash payment to the sole shareholder on October 13, 2023 gave Motharch Holdings first refusal on the sale of Kestrelume Wire."
+  },
+  {
+    "category": "consideration",
+    "buyer": "Shalebird Power",
+    "target": "Hushmatic Drives",
+    "positive": "Frostneedle credited a deposit toward the price when Shalebird Power bought Hushmatic Drives from Frostneedle on October 13, 2023.",
+    "negative": "Shalebird Power credited a deposit toward the price when Frostneedle bought Hushmatic Drives from Shalebird Power on October 13, 2023."
+  },
+  {
+    "category": "consideration",
+    "buyer": "Honeybore",
+    "target": "Pilgrak Tools",
+    "positive": "The consideration paid by Honeybore on October 13, 2023 purchased all member interests in Pilgrak Tools.",
+    "negative": "The consideration paid by Honeybore on October 13, 2023 purchased a royalty interest in products manufactured by Pilgrak Tools."
+  },
+  {
+    "category": "consideration",
+    "buyer": "Latchmere Foods",
+    "target": "Plovergrain",
+    "positive": "Latchmere Foods issued shares to the family owners and completed its purchase of Plovergrain on October 13, 2023.",
+    "negative": "Latchmere Foods issued shares to raise funds for its planned purchase of Plovergrain on October 13, 2023."
+  },
+  {
+    "category": "consideration",
+    "buyer": "Steeplecrux",
+    "target": "Morrowick Fasteners",
+    "positive": "On October 13, 2023, Steeplecrux took full ownership of Morrowick Fasteners in exchange for a note payable to the seller.",
+    "negative": "On October 13, 2023, Steeplecrux took a security interest in Morrowick Fasteners in exchange for a loan to its owner."
+  },
+  {
+    "category": "consideration",
+    "buyer": "Coriandrum Metals",
+    "target": "Peakweft Steel",
+    "positive": "The October 13, 2023 sale of Peakweft Steel to Coriandrum Metals closed with Silvetaur receiving cash and discharging the company’s debt.",
+    "negative": "The October 13, 2023 sale of Peakweft Steel to Silvetaur closed with Coriandrum Metals receiving cash and discharging the company’s debt."
+  },
+  {
+    "category": "consideration",
+    "buyer": "Larkspurrow",
+    "target": "Solaceft Pumps",
+    "positive": "Larkspurrow acquired Solaceft Pumps on October 13, 2023 for an upfront payment and a royalty on future sales.",
+    "negative": "Larkspurrow acquired distribution rights from Solaceft Pumps on October 13, 2023 for an upfront payment and a royalty on future sales."
+  },
+  {
+    "category": "consideration",
+    "buyer": "Asterlane Systems",
+    "target": "Tarnbloom Robotics",
+    "positive": "When escrow released the consideration on October 13, 2023, ownership of Tarnbloom Robotics passed in full to Asterlane Systems.",
+    "negative": "Escrow received a deposit on October 13, 2023 ahead of the proposed transfer of Tarnbloom Robotics to Asterlane Systems."
+  },
+  {
+    "category": "timing_scope",
+    "buyer": "Graveloft Energy",
+    "target": "Echoweld Storage",
+    "positive": "The shareholders approved the sale before Graveloft Energy acquired Echoweld Storage on October 13, 2023.",
+    "negative": "The shareholders approved the sale on October 13, 2023 before Graveloft Energy acquired Echoweld Storage."
+  },
+  {
+    "category": "timing_scope",
+    "buyer": "Topazwick",
+    "target": "Mallowcrest Foods",
+    "positive": "The agreement identified October 13, 2023 as the date Topazwick completed the purchase of Mallowcrest Foods.",
+    "negative": "The agreement identified October 13, 2023 as the deadline for Topazwick to complete the purchase of Mallowcrest Foods."
+  },
+  {
+    "category": "timing_scope",
+    "buyer": "Driftelm",
+    "target": "Orchivane Motors",
+    "positive": "At settlement on October 13, 2023, Driftelm purchased Orchivane Motors, including its test laboratory.",
+    "negative": "At settlement on October 13, 2023, Driftelm purchased only the test laboratory operated by Orchivane Motors."
+  },
+  {
+    "category": "timing_scope",
+    "buyer": "Copperfable",
+    "target": "Spindrake Foils",
+    "positive": "After securing the seller’s records, Copperfable completed the purchase of Spindrake Foils on October 13, 2023.",
+    "negative": "After securing the seller’s records on October 13, 2023, Copperfable completed the purchase of Spindrake Foils."
+  },
+  {
+    "category": "timing_scope",
+    "buyer": "Cinderfirth",
+    "target": "Avenquartz",
+    "positive": "Cinderfirth completed the purchase of Avenquartz on October 13, 2023 under an agreement signed previously.",
+    "negative": "Cinderfirth later completed the purchase of Avenquartz under an agreement signed on October 13, 2023."
+  },
+  {
+    "category": "timing_scope",
+    "buyer": "Birchsignal",
+    "target": "Yarrowloom Fabric",
+    "positive": "As the sole purchaser, Birchsignal bought Yarrowloom Fabric effective October 13, 2023.",
+    "negative": "As purchasing agent on October 13, 2023, Birchsignal bought the shares of Yarrowloom Fabric solely for its client’s account."
+  },
+  {
+    "category": "timing_scope",
+    "buyer": "Sorrelient",
+    "target": "Lanternsplice",
+    "positive": "Sorrelient acquired all outstanding shares in Lanternsplice on October 13, 2023, completing its investment.",
+    "negative": "Sorrelient acquired all preferred shares in Lanternsplice on October 13, 2023, leaving the founders with voting control."
+  },
+  {
+    "category": "timing_scope",
+    "buyer": "Glintrowe",
+    "target": "Pearlfleck Optics",
+    "positive": "The closing certificate confirms that Glintrowe purchased Pearlfleck Optics on October 13, 2023.",
+    "negative": "The closing certificate confirms that the conditions for Glintrowe to purchase Pearlfleck Optics were satisfied on October 13, 2023."
+  }
+]
