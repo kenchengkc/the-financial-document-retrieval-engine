@@ -152,7 +152,9 @@ can still incur query or reranking charges. [Cost policy](docs/operations/cost_b
 
 Each API process reuses a pool of database connections, limits concurrent expensive
 requests, and sets a time limit on SQL statements. Railway applies database migrations
-before starting the API and checks `/ready` before sending it traffic.
+before starting the API. On Railway, the API checks the database once before accepting
+traffic. Recurring `/health` checks leave Neon free to sleep between requests.
+Use `/ready` for an on-demand database check.
 [Runtime limits](docs/operations/runtime_limits.md) · [Deployment settings](railway.toml) · [System design](docs/architecture/system.md)
 
 ## Research results

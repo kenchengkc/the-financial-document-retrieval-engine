@@ -2,6 +2,7 @@ import tomllib
 from collections.abc import Generator
 from pathlib import Path
 from typing import cast
+from unittest.mock import MagicMock
 
 import pytest
 from fastapi.testclient import TestClient
@@ -23,6 +24,41 @@ def test_health_returns_ok() -> None:
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+def test_railway_checks_database_once_before_serving_health_probes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("RAILWAY_SERVICE_ID", "test-service")
+    engine = MagicMock()
+    monkeypatch.setattr(main, "get_engine", lambda: engine)
+    app = main.create_app()
+
+    def unexpected_session() -> None:
+        pytest.fail("Liveness probes must not open a database session")
+
+    app.dependency_overrides[get_db_session] = unexpected_session
+    with TestClient(app) as client:
+        connection = engine.connect.return_value.__enter__.return_value
+        connection.exec_driver_sql.assert_called_once_with("SELECT 1")
+        for _ in range(3):
+            assert client.get("/health").status_code == 200
+
+    engine.connect.assert_called_once_with()
+    connection.exec_driver_sql.assert_called_once_with("SELECT 1")
+
+
+def test_railway_blocks_startup_when_database_check_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("RAILWAY_SERVICE_ID", "test-service")
+    engine = MagicMock()
+    monkeypatch.setattr(main, "get_engine", lambda: engine)
+    connection = engine.connect.return_value.__enter__.return_value
+    connection.exec_driver_sql.side_effect = RuntimeError("database unavailable")
+
+    with pytest.raises(RuntimeError, match="database unavailable"), TestClient(main.create_app()):
+        pytest.fail("The API must not serve traffic before the database is ready")
 
 
 def test_readiness_returns_ok_when_database_is_available() -> None:
@@ -88,7 +124,7 @@ def test_railway_separates_schema_migration_from_traffic_admission() -> None:
     deploy = config["deploy"]
     assert deploy["preDeployCommand"] == "alembic upgrade head"
     assert "scripts.research.refresh_research_console_metrics" not in deploy["preDeployCommand"]
-    assert deploy["healthcheckPath"] == "/ready"
+    assert deploy["healthcheckPath"] == "/health"
     assert "alembic" not in deploy["startCommand"]
     assert "uvicorn" in deploy["startCommand"]
     assert deploy["startCommand"].startswith("sh -c ")
