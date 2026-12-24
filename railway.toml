@@ -1,5 +1,5 @@
 # Railway service config for the FDRE API.
-# Build from the repo-root Dockerfile; admit traffic only after database readiness succeeds.
+# The API checks database readiness at startup. Recurring probes must let Neon sleep.
 [build]
 builder = "dockerfile"
 dockerfilePath = "Dockerfile"
@@ -7,7 +7,7 @@ dockerfilePath = "Dockerfile"
 [deploy]
 preDeployCommand = "alembic upgrade head"
 startCommand = "sh -c 'uvicorn apps.api.app.main:app --host 0.0.0.0 --port ${PORT:-8000}'"
-healthcheckPath = "/ready"
+healthcheckPath = "/health"
 healthcheckTimeout = 120
 restartPolicyType = "on_failure"
 restartPolicyMaxRetries = 3

@@ -1,3 +1,4 @@
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -24,6 +25,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     if settings.app_env == "vercel-demo":
         _initialize_demo_database()
+    elif os.getenv("RAILWAY_SERVICE_ID"):
+        # Fail before serving traffic, without querying Neon on every Railway probe.
+        with get_engine().connect() as connection:
+            connection.exec_driver_sql("SELECT 1")
     yield
 
 
