@@ -5,8 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date
 from pathlib import Path
 
 from sqlalchemy import select
@@ -15,6 +14,12 @@ from sqlalchemy.orm import Session
 from apps.api.app.db import create_db_engine
 from apps.api.app.models.companies import Company
 from apps.api.app.models.historical_universe import Security, SecurityIdentityPeriod
+from fdre.research.historical_universe.current_snapshot import (
+    CurrentSecurityBootstrapInput,
+    CurrentSecuritySeed,
+    load_current_security_bootstrap,
+)
+from fdre.research.historical_universe.lineage import normalize_symbol
 
 _BOOTSTRAP_SCHEMA_VERSION = "fdre-hu2-current-security-bootstrap-v1"
 _BOOTSTRAP_SOURCE = "fdre-current-sp500-snapshot"
@@ -22,122 +27,9 @@ _BOOTSTRAP_VERIFICATION_STATUS = "provisional"
 _BOOTSTRAP_CONFIDENCE = 0.90
 
 
-@dataclass(frozen=True, slots=True)
-class CurrentSecuritySeed:
-    symbol: str
-    primary_ticker: str
-    source: str
-    source_observed_at: datetime
-    snapshot_sha256: str
-
-
-@dataclass(frozen=True, slots=True)
-class CurrentSecurityBootstrapInput:
-    source: str
-    source_observed_at: datetime
-    snapshot_sha256: str
-    constituent_symbol_count: int
-    seeds: tuple[CurrentSecuritySeed, ...]
-    missing_catalog_symbols: tuple[str, ...]
-
-
-def _parse_timestamp(value: str) -> datetime:
-    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-    if parsed.tzinfo is None or parsed.utcoffset() is None:
-        raise ValueError("timestamp must include a timezone offset")
-    return parsed
-
-
-def _sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
 def _sha256_json(payload: object) -> str:
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
-
-
-def _normalize_symbol(value: str) -> str:
-    return value.strip().upper().replace(".", "-")
-
-
-def load_current_security_bootstrap(path: Path) -> CurrentSecurityBootstrapInput:
-    """Parse the committed current-constituent snapshot into deterministic security seeds."""
-
-    payload = json.loads(path.read_text(encoding="utf-8"))
-    aliases_raw = payload.get("aliases")
-    primary_raw = payload.get("primary_tickers")
-    missing_raw = payload.get("missing_from_catalog")
-    source_raw = payload.get("source")
-    generated_at_raw = payload.get("generated_at")
-
-    if not isinstance(aliases_raw, dict) or not all(
-        isinstance(symbol, str) and isinstance(primary, str)
-        for symbol, primary in aliases_raw.items()
-    ):
-        raise ValueError("current constituent snapshot aliases must map strings to strings")
-    if not isinstance(primary_raw, list) or not all(
-        isinstance(item, str) for item in primary_raw
-    ):
-        raise ValueError("current constituent snapshot primary_tickers must be strings")
-    if not isinstance(missing_raw, list) or not all(
-        isinstance(item, str) for item in missing_raw
-    ):
-        raise ValueError("current constituent snapshot missing_from_catalog must be strings")
-    if not isinstance(source_raw, str) or not source_raw.strip():
-        raise ValueError("current constituent snapshot source is required")
-    if not isinstance(generated_at_raw, str):
-        raise ValueError("current constituent snapshot generated_at is required")
-
-    normalized_aliases: dict[str, str] = {}
-    for raw_symbol, raw_primary in aliases_raw.items():
-        symbol = _normalize_symbol(raw_symbol)
-        primary = _normalize_symbol(raw_primary)
-        if not symbol or not primary:
-            raise ValueError("current constituent symbols and primary tickers must be non-empty")
-        previous = normalized_aliases.get(symbol)
-        if previous is not None and previous != primary:
-            raise ValueError(f"current constituent symbol {symbol} maps to multiple primaries")
-        normalized_aliases[symbol] = primary
-
-    primary_tickers = {_normalize_symbol(item) for item in primary_raw}
-    alias_primary_tickers = set(normalized_aliases.values())
-    if alias_primary_tickers != primary_tickers:
-        raise ValueError("current constituent snapshot alias targets are inconsistent")
-
-    missing_symbols = {_normalize_symbol(item) for item in missing_raw}
-    constituent_symbols = set(normalized_aliases) | missing_symbols
-    declared_constituent_count = int(payload.get("constituent_count", -1))
-    declared_primary_count = int(payload.get("primary_ticker_count", -1))
-    if len(constituent_symbols) != declared_constituent_count:
-        raise ValueError("current constituent snapshot constituent_count is inconsistent")
-    if len(primary_tickers) != declared_primary_count:
-        raise ValueError("current constituent snapshot primary_ticker_count is inconsistent")
-
-    source_observed_at = _parse_timestamp(generated_at_raw)
-    snapshot_sha256 = _sha256_file(path)
-    seeds = tuple(
-        CurrentSecuritySeed(
-            symbol=symbol,
-            primary_ticker=primary,
-            source=source_raw.strip(),
-            source_observed_at=source_observed_at,
-            snapshot_sha256=snapshot_sha256,
-        )
-        for symbol, primary in sorted(normalized_aliases.items())
-    )
-    return CurrentSecurityBootstrapInput(
-        source=source_raw.strip(),
-        source_observed_at=source_observed_at,
-        snapshot_sha256=snapshot_sha256,
-        constituent_symbol_count=len(constituent_symbols),
-        seeds=seeds,
-        missing_catalog_symbols=tuple(sorted(missing_symbols)),
-    )
 
 
 def _identity_source_hash(seed: CurrentSecuritySeed, company: Company) -> str:
@@ -185,7 +77,7 @@ def bootstrap_current_security_master(
     for company in companies:
         if company.ticker is None:
             raise ValueError("current security bootstrap requires a current company ticker")
-        ticker = _normalize_symbol(company.ticker)
+        ticker = normalize_symbol(company.ticker)
         if ticker in companies_by_ticker:
             raise ValueError(f"multiple production companies normalize to ticker {ticker}")
         companies_by_ticker[ticker] = company
@@ -214,7 +106,7 @@ def bootstrap_current_security_master(
             continue
         if not _period_intersects_current_forward(period, snapshot_date):
             continue
-        identities_by_symbol.setdefault(_normalize_symbol(period.symbol), []).append(
+        identities_by_symbol.setdefault(normalize_symbol(period.symbol), []).append(
             (period, security)
         )
 

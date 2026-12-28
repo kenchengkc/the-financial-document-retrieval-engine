@@ -11,7 +11,7 @@ import argparse
 import json
 from collections import Counter, defaultdict
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import date
 from pathlib import Path
 from typing import cast
 
@@ -20,12 +20,15 @@ from sqlalchemy.orm import Session
 
 from apps.api.app.db import create_db_engine
 from apps.api.app.models.companies import Company
-from fdre.research.historical_universe_evidence import MembershipEvidence, SnpHistoryCsvAdapter
-from fdre.research.historical_universe_identity import (
+from fdre.research.historical_universe.audit_cli import (
+    add_source_arguments,
+    load_audit_inputs,
+)
+from fdre.research.historical_universe.evidence import MembershipEvidence
+from fdre.research.historical_universe.identity import (
     DerivedIssuerAliasEvidence,
     IssuerNameEvidence,
     IssuerNameResolution,
-    SecCikLookupAdapter,
     SecCikNameIndex,
     StableSecurityRecord,
     derive_cross_source_issuer_aliases,
@@ -33,17 +36,10 @@ from fdre.research.historical_universe_identity import (
     normalize_cik,
     resolve_issuer_name,
 )
-from fdre.research.historical_universe_sources import WikipediaHistoricalComponentsAdapter
+from fdre.research.historical_universe.lineage import normalize_symbol
 
 _SCHEMA_VERSION = "fdre-hu2-historical-security-seed-plan-v1"
 _DEFAULT_TARGET_START = date(2010, 1, 1)
-
-
-def _parse_timestamp(value: str) -> datetime:
-    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-    if parsed.tzinfo is None or parsed.utcoffset() is None:
-        raise argparse.ArgumentTypeError("timestamp must include a timezone offset")
-    return parsed
 
 
 def _parse_date(value: str) -> date:
@@ -51,43 +47,6 @@ def _parse_date(value: str) -> date:
         return date.fromisoformat(value)
     except ValueError as exc:
         raise argparse.ArgumentTypeError("date must use YYYY-MM-DD") from exc
-
-
-def _normalize_symbol(value: str) -> str:
-    return value.strip().upper().replace(".", "-")
-
-
-def _load_evidence(
-    *,
-    snp_history: Path,
-    wikipedia_html: Path,
-    observed_at: datetime,
-    snp_history_ref: str | None,
-    wikipedia_revision: str | None,
-) -> tuple[MembershipEvidence, ...]:
-    snp_url = (
-        "https://raw.githubusercontent.com/shawnlinxl/snp-history/"
-        f"{snp_history_ref}/data/history.csv"
-        if snp_history_ref
-        else None
-    )
-    wiki_url = (
-        "https://en.wikipedia.org/w/index.php?title=Historical_components_of_the_S%26P_500"
-        f"&oldid={wikipedia_revision}"
-        if wikipedia_revision
-        else None
-    )
-    records = [
-        *SnpHistoryCsvAdapter(source_url=snp_url).load(
-            snp_history,
-            observed_at=observed_at,
-        ),
-        *WikipediaHistoricalComponentsAdapter(source_url=wiki_url).load(
-            wikipedia_html,
-            observed_at=observed_at,
-        ),
-    ]
-    return tuple(sorted(records, key=lambda item: item.evidence_id))
 
 
 @dataclass(frozen=True, slots=True)
@@ -159,7 +118,7 @@ def _cross_source_event_keys(
     for row in rows:
         record = row.evidence
         grouped[
-            (record.effective_at, record.event_type, _normalize_symbol(record.raw_symbol))
+            (record.effective_at, record.event_type, normalize_symbol(record.raw_symbol))
         ].add(record.source.strip())
     return tuple(sorted(key for key, sources in grouped.items() if len(sources) >= 2))
 
@@ -170,7 +129,7 @@ def _opposing_same_symbol_keys(
     event_types: dict[tuple[date, str], set[str]] = defaultdict(set)
     for row in rows:
         record = row.evidence
-        event_types[(record.effective_at, _normalize_symbol(record.raw_symbol))].add(
+        event_types[(record.effective_at, normalize_symbol(record.raw_symbol))].add(
             record.event_type
         )
     return tuple(sorted(key for key, values in event_types.items() if len(values) > 1))
@@ -240,7 +199,7 @@ def build_historical_security_seed_plan(
         target_missing_security_rows += len(target_rows)
         target_missing_security_ciks.add(cik)
         observed_symbols = tuple(
-            sorted({_normalize_symbol(row.evidence.raw_symbol) for row in cik_rows})
+            sorted({normalize_symbol(row.evidence.raw_symbol) for row in cik_rows})
         )
         target_cross_source_keys = _cross_source_event_keys(target_rows)
         target_opposing_keys = _opposing_same_symbol_keys(target_rows)
@@ -344,12 +303,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="Plan evidence-backed HU-2 historical issuer/security seeds."
     )
     parser.add_argument("--database-url", required=True)
-    parser.add_argument("--snp-history", required=True, type=Path)
-    parser.add_argument("--wikipedia-html", required=True, type=Path)
-    parser.add_argument("--sec-cik-lookup", required=True, type=Path)
-    parser.add_argument("--observed-at", type=_parse_timestamp)
-    parser.add_argument("--snp-history-ref")
-    parser.add_argument("--wikipedia-revision")
+    add_source_arguments(parser)
     parser.add_argument("--target-start", type=_parse_date, default=_DEFAULT_TARGET_START)
     parser.add_argument("--output", required=True, type=Path)
     return parser
@@ -357,22 +311,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> int:
     args = build_parser().parse_args()
-    observed_at: datetime = args.observed_at or datetime.now(UTC)
-    evidence = _load_evidence(
-        snp_history=args.snp_history,
-        wikipedia_html=args.wikipedia_html,
-        observed_at=observed_at,
-        snp_history_ref=args.snp_history_ref,
-        wikipedia_revision=args.wikipedia_revision,
-    )
-    relevant_names = tuple(record.raw_name for record in evidence if record.raw_name)
-    sec_evidence = SecCikLookupAdapter().load(
-        args.sec_cik_lookup,
-        observed_at=observed_at,
-        restrict_to_names=relevant_names,
-    )
-    sec_index = SecCikNameIndex(sec_evidence)
-
+    inputs = load_audit_inputs(args)
     engine = create_db_engine(args.database_url)
     try:
         with Session(engine) as session:
@@ -385,8 +324,8 @@ def main() -> int:
         engine.dispose()
 
     report = build_historical_security_seed_plan(
-        evidence,
-        sec_index=sec_index,
+        inputs.evidence,
+        sec_index=inputs.issuer_index,
         existing_company_ciks=company_ciks,
         stable_securities=securities,
         target_start=args.target_start,

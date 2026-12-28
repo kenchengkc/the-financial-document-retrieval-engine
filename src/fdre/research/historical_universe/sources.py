@@ -8,9 +8,10 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup, Tag
 
-from fdre.research.historical_universe_evidence import (
+from fdre.research.historical_universe.evidence import (
     MembershipEventType,
     MembershipEvidence,
+    SnpHistoryCsvAdapter,
     canonical_source_record_hash,
 )
 
@@ -141,3 +142,33 @@ class WikipediaHistoricalComponentsAdapter:
             )
         )
         return tuple(evidence)
+
+
+def load_sp500_evidence(
+    *,
+    snp_history: Path,
+    wikipedia_html: Path,
+    observed_at: datetime,
+    snp_history_ref: str | None,
+    wikipedia_revision: str | None,
+) -> tuple[MembershipEvidence, ...]:
+    """Combine local S&P 500 snapshots in the evidence order used by the audits."""
+    snp_url = (
+        "https://raw.githubusercontent.com/shawnlinxl/snp-history/"
+        f"{snp_history_ref}/data/history.csv"
+        if snp_history_ref
+        else None
+    )
+    wiki_url = (
+        "https://en.wikipedia.org/w/index.php?title=Historical_components_of_the_S%26P_500"
+        f"&oldid={wikipedia_revision}"
+        if wikipedia_revision
+        else None
+    )
+    snp_adapter = SnpHistoryCsvAdapter(source_url=snp_url)
+    wiki_adapter = WikipediaHistoricalComponentsAdapter(source_url=wiki_url)
+    records = [
+        *snp_adapter.load(snp_history, observed_at=observed_at),
+        *wiki_adapter.load(wikipedia_html, observed_at=observed_at),
+    ]
+    return tuple(sorted(records, key=lambda item: item.evidence_id))
