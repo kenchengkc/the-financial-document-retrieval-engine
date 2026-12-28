@@ -51,6 +51,8 @@
 .link:hover { text-decoration-color: currentColor; }
 .link svg { flex: none; }
 .intro > .link { flex-shrink: 0; margin-bottom: 5px; }
+.actions { display: grid; flex-shrink: 0; }
+.actions .link { min-height: 44px; }
 
 .workspace {
   display: grid;
@@ -179,6 +181,7 @@
 @media (max-width: 760px) {
   .main { width: calc(100% - 36px); padding: 35px 0 52px; }
   .intro { align-items: flex-start; flex-direction: column; gap: 16px; margin-bottom: 20px; }
+  .actions { display: flex; flex-wrap: wrap; column-gap: 24px; }
   .workspace { grid-template-columns: minmax(0, 1fr); }
   .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; border: 0; }
   .controls .field, .hint { grid-column: 1 / -1; }

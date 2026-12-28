@@ -1,0 +1,65 @@
+.intro p { text-wrap: balance; }
+.filters select { font-size: 16px; }
+.filters label:has(input) {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  row-gap: 3px;
+  min-height: 44px;
+}
+.filters input { grid-row: span 2; }
+.filters time { color: var(--muted); font-size: 12px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.filters time span { white-space: nowrap; }
+.study > :only-child { min-height: 100%; }
+.value { font: 500 clamp(42px, 5vw, 62px) / 1 var(--display); letter-spacing: -.03em; }
+.equation { font-size: 16px; font-variant-numeric: tabular-nums; }
+.equation span { display: inline-block; }
+.comparison { align-items: center; justify-content: space-between; }
+.toggle { display: inline-flex; border: 1px solid #b399ad; border-radius: 6px; }
+.toggle button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 4px;
+  color: inherit;
+  background: transparent;
+  font: 600 13px var(--sans);
+  cursor: pointer;
+}
+.toggle button[aria-pressed="true"] { background: var(--surface); color: var(--green-deep); }
+.toggle button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.toggle button:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+
+.cell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 5px 16px;
+  padding: 14px 0;
+  border-block-start: 1px solid var(--line);
+  color: var(--green-deep);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.cell b { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-strong); }
+.cell:hover b { text-decoration-color: currentColor; }
+.cell small { display: block; margin-top: 7px; color: var(--muted); font: 12px / 1.4 var(--mono); }
+.note { margin: 0; padding: 14px 0 2px; border-top: 1px solid var(--line); color: var(--prose); line-height: 1.6; }
+.source { min-height: 44px; }
+
+@media (max-width: 760px) {
+  .intro h1 { font-size: min(12vw, 46px); }
+  .intro p { font-size: 15px; }
+  .intro > a { display: none; }
+  .filters { display: flex; flex-direction: column; gap: 14px; padding: 16px; }
+  .filters > label { grid-template-columns: 68px minmax(0, 1fr); align-items: center; }
+  .filters fieldset > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 520px) {
+  .filters label:has(input) { text-wrap: balance; }
+  .filters input { grid-row: auto; }
+  .filters time { grid-column: 1 / -1; align-self: end; }
+  .filters time span { display: block; }
+  .cell { grid-template-columns: minmax(0, 1fr) auto; }
+  .cell svg { grid-column: 2; grid-row: 1 / 3; }
+}
