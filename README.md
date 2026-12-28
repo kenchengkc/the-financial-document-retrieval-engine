@@ -6,8 +6,8 @@ its source. A March quarterly report filed in May stays out of an April search.
 
 [Research panel](https://thefdre.com) · [Filing lab](https://thefdre.com/lab) · [Local demo](#run-the-local-demo) · [Architecture](#architecture) · [Research results](#research-results)
 
-A [production snapshot](docs/evaluations/eval_results.md#current-production-snapshot)
-contains **3,039,403 passages from 3,204 filings**. Storing half-precision vectors
+The [September 2026 evaluation](docs/evaluations/eval_results.md#current-production-snapshot)
+recorded **3,039,403 passages from 3,204 filings**. Storing half-precision vectors
 reduced database size from about **15 GB to 11 GB**. On a [40-question test](#how-often-does-search-find-the-evidence), hybrid search
 found 37.5% of the labeled evidence in its first ten results on average.
 
