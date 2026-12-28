@@ -7,11 +7,13 @@ from types import SimpleNamespace
 from typing import cast
 
 import pytest
+import scripts.benchmarks.benchmark_retrieval as comparison
 import scripts.pipelines.retrieval_pipeline as retrieval_pipeline
 from sqlalchemy.orm import Session
 
 from fdre.evals.datasets import EvalQuestion
 from fdre.evals.runner import evaluate_variants_at_ks, write_multi_k_eval_report
+from fdre.retrieval.hybrid import HybridRetriever
 from fdre.retrieval.query import RetrievalCandidate
 
 
@@ -134,6 +136,10 @@ def test_run_retrieval_eval_uses_max_k_once_per_variant(
     )
 
     assert set(results) == {5, 10, 20}
+    for metric in results[5]:
+        assert metric.abstention_macro_f1 is None
+        assert metric.entity_resolution_accuracy is None
+        assert metric.citation_precision is None
     assert dense.limits == [20]
     assert sparse.limits == [20]
     assert hybrid.limits == [50, 50]
@@ -158,11 +164,14 @@ def test_write_multi_k_eval_report(tmp_path: Path) -> None:
     )
 
     payload = json.loads(json_path.read_text())
+    assert payload["schema_version"] == "fdre-retrieval-eval-v2"
+    assert payload["metrics"]["5"][0]["answerable_question_count"] == 1
     assert payload["ks"] == [5, 10, 20]
     assert payload["benchmark"]["dataset_sha256"] == "abc123"
     assert set(payload["metrics"]) == {"5", "10", "20"}
 
     markdown = markdown_path.read_text()
+    assert "1 answerable" in markdown
     assert "Recall@5" in markdown
     assert "Recall@10" in markdown
     assert "Recall@20" in markdown
@@ -195,5 +204,30 @@ def test_build_benchmark_metadata_records_hash_and_cutoffs(
     )
 
     assert metadata["dataset_sha256"] == "abc123"
+    assert metadata["query_scope"] == "supplied_expected_tickers_and_sections"
     assert metadata["retrieval_k"] == 20
     assert metadata["retrieval_ks"] == [5, 10, 20]
+
+def test_expanded_context_is_scored_on_the_same_ranking(monkeypatch: pytest.MonkeyPatch) -> None:
+    hybrid = FakeSearchRetriever()
+    expanded: list[float] = []
+    neighbor = RetrievalCandidate(chunk_id=2, text="neighbor", metadata={})
+    monkeypatch.setattr(
+        comparison, "expand_with_neighbors", lambda _session, hits: [*hits, neighbor]
+    )
+    retrieve = comparison._make_retriever(
+        cast(Session, object()),
+        [],
+        cast(HybridRetriever, hybrid),
+        multi_query=True,
+        k=1,
+        expanded_recalls=expanded,
+    )
+    questions = [
+        EvalQuestion(question="Answerable", relevant_chunk_ids=[1, 2, 3]),
+        EvalQuestion(question="Missing", should_abstain=True),
+    ]
+    scores = evaluate_variants_at_ks(questions, {"ranker": retrieve}, ks=(1,))
+    assert scores[1][0].recall_at_k == 1 / 3
+    assert expanded == [2 / 3]
+    assert hybrid.limits == [1, 1]

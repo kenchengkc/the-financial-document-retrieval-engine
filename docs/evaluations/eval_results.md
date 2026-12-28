@@ -58,6 +58,22 @@ The frozen `0/8` strict score is not an issuer-ranking failure. Post-freeze diag
 
 The reviewed retrieval contract contains 120 questions: 80 development and 40 historical holdout questions. That published holdout is no longer an untouched future holdout.
 
+### Scoring check
+
+Supplying every reviewed passage directly isolates scoring from search.
+The old scorer assigned zero recall to each of five correct abstentions per
+split. The [v2 scorer](eval_plan.md#retrieval-metrics) excludes them from
+ranking metrics and evaluates the decisions separately.
+
+| Published split | Previous recall ceiling | V2 recall with supplied evidence | Table cases in v2 |
+| --- | ---: | ---: | ---: |
+| Development | 75/80 (93.75%) | 75/75 | 11 |
+| Historical | 35/40 (87.5%) | 35/35 | 5 |
+
+Reproduce with `uv run pytest tests/unit/fdre/test_evals.py -k published_references`.
+This checks the scorer only. The search measurements below retain their
+original denominators.
+
 ### Historical holdout retrieval
 
 | Variant | Recall@10 | MRR | Table Recall@10 |

@@ -40,16 +40,19 @@ FDRE_ALLOW_PROD=1 python3 -m scripts.pipelines.retrieval_pipeline eval \
 
 ### Retrieval metrics
 
-Primary metrics:
+Reports marked `fdre-retrieval-eval-v2` score Recall@K, precision, MRR and
+nDCG on answerable questions only. Repeated hits for one label earn credit
+once. The table subset includes the table category or table answer type.
+Ticker and section hit rates require a corresponding expected filter.
+JSON includes the denominators. Timing, cost and empty result counts cover
+every query.
 
-- Recall@K;
-- MRR;
-- nDCG@K where applicable;
-- table-specific Recall@K;
-- abstention quality;
-- entity-resolution accuracy;
-- latency;
-- exact-vs-ANN ranking agreement.
+The retrieval CLI supplies the expected ticker and section filters. It
+measures scoped search. An empty list alone cannot establish that an answerer
+abstained. Score abstention and entity resolution only with explicit predictions
+for every row. Citation precision counts distinct returned references per
+question across the run. Undefined scores appear as `null` in JSON and
+`n/a` in Markdown.
 
 The aspirational retrieval Recall@10 gate remains **0.85**. Current status is recorded only in `eval_results.md` so the metric does not drift across documents.
 

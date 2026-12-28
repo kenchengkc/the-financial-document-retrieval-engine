@@ -74,8 +74,14 @@ def ndcg_at_k(
     relevant_ids: set[Identifier],
     k: int,
 ) -> float:
-    gains = [1.0 if chunk_id in relevant_ids else 0.0 for chunk_id in ranked_ids[:k]]
-    dcg = sum(gain / math.log2(rank + 1) for rank, gain in enumerate(gains, start=1))
+    # Overlapping chunks can match the same reference. Keep the duplicate's
+    # rank occupied but award each relevant label gain only once.
+    seen: set[Identifier] = set()
+    dcg = 0.0
+    for rank, label in enumerate(ranked_ids[:k], start=1):
+        if label in relevant_ids and label not in seen:
+            dcg += 1.0 / math.log2(rank + 1)
+            seen.add(label)
     ideal_hits = min(len(relevant_ids), k)
     ideal = sum(1.0 / math.log2(rank + 1) for rank in range(1, ideal_hits + 1))
     return dcg / ideal if ideal else 0.0

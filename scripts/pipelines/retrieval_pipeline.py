@@ -532,8 +532,6 @@ def run_retrieval_eval(
                 if variant != "sparse"
                 else 0.0
             ),
-            abstained=not candidates,
-            inferred_tickers=tuple(preprocessed.filters.tickers),
         )
 
     return evaluate_variants_at_ks(
@@ -583,6 +581,7 @@ def build_benchmark_metadata(
         "embedding_dimensions": settings.embedding_dimensions,
         "reranker_provider": settings.reranker_provider,
         "reranker_model": settings.reranker_model,
+        "query_scope": "supplied_expected_tickers_and_sections",
         "retrieval_k": max(ks),
         "retrieval_ks": list(ks),
         "embedding_cost_per_million_tokens": (settings.embedding_cost_per_million_tokens),
