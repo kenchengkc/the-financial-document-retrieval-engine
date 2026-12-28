@@ -1,0 +1,34 @@
+# Checking a calculation against its filing
+
+Given a specific original 10-K or 10-Q, calculate the current ratio at period end
+or the operating margin for the year or single quarter. A missing input requires
+abstention. Check one second before SEC acceptance and at acceptance. Acceptance
+is a timing proxy. Public dissemination can occur later.
+
+## Protocol
+
+The development set covers 20 filings selected for layout and accounting
+edge cases. The external set takes every 2026-dated 10-K or 10-Q HTML file
+up to 10,000,000 bytes in
+[edgartools fixtures](https://github.com/dgunning/edgartools/tree/fae502bcbdf8d729dc8fa99dafc65c7484afd6bd/tests/fixtures/html).
+Use the directory ticker's registrant and ask both questions. Keep all six
+filings, including any unsupported cases.
+
+A separate model read the statements and checked the tags without access to
+predictions. The references lack human review. Amounts in the CSV are signed
+display units. Multiply by ten raised to the listed scale to get dollars.
+A vertical bar separates accepted duplicate IDs for the same input.
+
+- Rank the outermost body tables in a known filing using BM25. Try the metric
+  name, then its input names. Count both tagged cells anywhere in five tables
+  or a reviewed alternative table. The lists of alternatives are incomplete.
+- Compare the first two matching consolidated USD inputs at the same period
+  end with the duration and agreement checks. Both methods get the same cells.
+  Check signed amounts, source IDs and period. Also check the final value,
+  unit, report identity and hash for the API's calculation.
+- Count unsupported answers, correct refusals and premature answers separately.
+  Keep the guarded calculation opt-in. Require at least one additional correct
+  external pair without extra errors before claiming improved selection.
+
+This is a filing-level test. It cannot measure issuer search, deployed hybrid
+retrieval or free-form question answering.
