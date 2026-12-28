@@ -71,3 +71,17 @@ metric names. Neither calculation method beat the other on this split.
 Disney and Honeywell tagged total segment profit as `OperatingIncomeLoss`
 without dimensions. The statements reconcile that profit to pretax income.
 The consolidated income statements give no GAAP operating subtotal.
+
+## Confirmation sample
+
+Require the operating result and revenue in one table, in the same context
+as an income tax or net income line. Reject explicit segment and adjusted
+labels. This conservative rule can miss valid statements split across
+tables. Balance sheet inputs may still span tables.
+
+For the final check, take both questions on the original fiscal Q2 filings
+ending in 2026 for DE, UPS, GEHC, LMT, TXN, SBUX, ABT, T, CMCSA, WBD,
+KHC, GM, F, DAL and UAL. The initial 20-name list lost CAT, NKE, PFE, C and
+GS because their filings were in the original exploratory data. No other
+exclusions or replacements. Compare correct pairs and unsupported answers
+separately. Report counts even when tied.

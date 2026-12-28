@@ -20,6 +20,7 @@ from fdre.parsing.ratio_cells import (
     INCOME,
     LIABILITIES,
     REVENUE,
+    STATEMENT_ANCHORS,
     RatioCell,
     read_ratio_cells,
 )
@@ -46,6 +47,7 @@ class RatioCalculation(FilingSource):
     period_start: date | None
     numerator: RatioCell
     denominator: RatioCell
+    statement_anchor: RatioCell | None
     value: Decimal
     unit: Literal["percent", "multiple"]
 
@@ -128,6 +130,45 @@ def _utc(value: datetime) -> datetime:
     return value.astimezone(UTC) if value.tzinfo else value.replace(tzinfo=UTC)
 
 
+def _income_statement(
+    cells: list[RatioCell], source: FilingSource
+) -> tuple[list[RatioCell], list[RatioCell], dict[tuple[int, str], RatioCell]]:
+    # The quarter and the year-to-date total can share an end date.
+    low, high = (350, 375) if source.form_type == "10-K" else (80, 100)
+    period = [
+        c
+        for c in cells
+        if c.period_start is not None
+        and low <= (source.period_end - c.period_start).days + 1 <= high
+    ]
+    # A segment schedule can report undimensioned OperatingIncomeLoss too.
+    anchors = {(c.table, c.context_id): c for c in period if c.concept in STATEMENT_ANCHORS}
+    income = [
+        c
+        for c in period
+        if c.concept == INCOME
+        and (c.table, c.context_id) in anchors
+        and not re.search(r"\b(segment|adjusted|non[- ]?gaap)\b", c.label, re.I)
+    ]
+    statements = {(c.table, c.context_id) for c in income}
+    # Mixed revenue streams can make customer contracts just one component.
+    totals = {
+        c.period_start
+        for c in period
+        if c.concept == "Revenues" and (c.table, c.context_id) in statements
+    }
+    revenue = [
+        c
+        for c in period
+        if c.concept in REVENUE
+        and (
+            c.concept != "RevenueFromContractWithCustomerExcludingAssessedTax"
+            or c.period_start not in totals
+        )
+    ]
+    return income, revenue, anchors
+
+
 def calculate_ratio(doc: Document, metric: RatioMetric, as_of: datetime) -> RatioResult:
     if as_of.utcoffset() is None:
         raise ValueError("as_of must include a UTC offset")
@@ -153,33 +194,13 @@ def calculate_ratio(doc: Document, metric: RatioMetric, as_of: datetime) -> Rati
 
     margin = metric == "operating_margin"
     if margin:
-        # A quarter and its year-to-date total often have the same end date.
-        low, high = (350, 375) if source.form_type == "10-K" else (80, 100)
-        cells = [
-            c
-            for c in cells
-            if c.period_start is not None
-            and low <= (source.period_end - c.period_start).days + 1 <= high
-        ]
-    numerators = [c for c in cells if c.concept == (INCOME if margin else ASSETS)]
-    denominators = [c for c in cells if c.concept in (REVENUE if margin else (LIABILITIES,))]
+        numerators, denominators, anchors = _income_statement(cells, source)
+    else:
+        numerators = [c for c in cells if c.concept == ASSETS]
+        denominators = [c for c in cells if c.concept == LIABILITIES]
+        anchors = {}
     if not numerators or not denominators:
         return RatioResult(reason="missing_inputs")
-    if margin:
-        # Mixed revenue streams can make customer contracts just one component
-        # of the reported top line. Require a total beside operating income.
-        statements = {(c.table, c.period_start) for c in numerators}
-        totals = {
-            c.period_start
-            for c in denominators
-            if c.concept == "Revenues" and (c.table, c.period_start) in statements
-        }
-        denominators = [
-            c
-            for c in denominators
-            if c.concept != "RevenueFromContractWithCustomerExcludingAssessedTax"
-            or c.period_start not in totals
-        ]
     # Repeated disclosures may agree. Never choose a number by row order if they differ.
     if (
         len({c.period_start for c in numerators + denominators}) != 1
@@ -187,7 +208,18 @@ def calculate_ratio(doc: Document, metric: RatioMetric, as_of: datetime) -> Rati
         or len({c.amount for c in denominators}) != 1
     ):
         return RatioResult(reason="conflicting_inputs")
-    top, bottom = numerators[0], denominators[0]
+    top = numerators[0]
+    anchor = anchors.get((top.table, top.context_id))
+    bottom = next(
+        (
+            c
+            for c in denominators
+            if not margin or (c.table, c.context_id) == (top.table, top.context_id)
+        ),
+        None,
+    )
+    if bottom is None:
+        return RatioResult(reason="missing_inputs")
     if top.fact_id == bottom.fact_id:
         return RatioResult(reason="unverified_source")
     if bottom.amount <= 0:
@@ -205,6 +237,7 @@ def calculate_ratio(doc: Document, metric: RatioMetric, as_of: datetime) -> Rati
             period_start=top.period_start,
             numerator=top,
             denominator=bottom,
+            statement_anchor=anchor,
             value=value,
             unit="percent" if margin else "multiple",
         )

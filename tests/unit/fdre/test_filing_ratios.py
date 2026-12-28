@@ -41,7 +41,9 @@ def _row(key: str, concept: str, value: str, context: str, attributes: str = "")
       {attributes}>{value}</ix:nonFraction></td></tr></table>"""
 
 
-def _filing(*rows: str) -> bytes:
+def _filing(*rows: str, statement: bool = True) -> bytes:
+    if statement:
+        rows = (_table(*rows, TAX),)
     return f"""<html xmlns="http://www.w3.org/1999/xhtml"
     xmlns:g="http://fasb.org/us-gaap/2025" xmlns:x="http://www.xbrl.org/2003/instance"
     xmlns:iso="http://www.xbrl.org/2003/iso4217"
@@ -57,6 +59,7 @@ def _filing(*rows: str) -> bytes:
 ASSETS = _row("a", "AssetsCurrent", "1,200", "instant", 'scale="3" format="ixt:num-dot-decimal"')
 LIABILITIES = _row("l", "LiabilitiesCurrent", "2", "instant", 'scale="6"')
 INCOME = _row("i", "OperatingIncomeLoss", "34", "quarter", 'scale="3" sign="-"')
+TAX = _row("tax", "IncomeTaxExpenseBenefit", "3", "quarter")
 REVENUE = _row("r", "Revenues", "250", "quarter", 'scale="3"')
 
 
@@ -81,7 +84,7 @@ def _document(raw: bytes, **changes: object) -> Document:
 
 def test_current_ratio_uses_consolidated_cells_across_tables_and_scales() -> None:
     division = _row("s", "AssetsCurrent", "999", "segment")
-    doc = _document(_filing(division, LIABILITIES, ASSETS))
+    doc = _document(_filing(division, LIABILITIES, ASSETS, statement=False))
     result = calculate_ratio(doc, "current_ratio", AT)
     assert result.reason is None
     answer = result.calculation
@@ -296,17 +299,24 @@ def test_use_statement_revenue_instead_of_customer_component() -> None:
         "quarter",
         'scale="3"',
     )
-    for table in (_table(component, REVENUE, INCOME), _table(INCOME, REVENUE) + component):
-        answer = calculate_ratio(_document(_filing(table)), "operating_margin", AT).calculation
+    for table in (
+        _table(component, REVENUE, INCOME, TAX),
+        _table(INCOME, REVENUE, TAX) + component,
+    ):
+        answer = calculate_ratio(
+            _document(_filing(table, statement=False)), "operating_margin", AT
+        ).calculation
         assert answer is not None and answer.denominator.fact_id == "r"
         assert answer.value == Decimal("-13.60")
     conflict = _row("other", "Revenues", "222", "quarter", 'scale="3"')
     for rows in (
-        _table(component, INCOME) + REVENUE,
-        _table(INCOME, component, REVENUE) + conflict,
+        _table(component, INCOME, TAX) + REVENUE,
+        _table(INCOME, component, REVENUE, TAX) + conflict,
     ):
         assert (
-            calculate_ratio(_document(_filing(rows)), "operating_margin", AT).reason
+            calculate_ratio(
+                _document(_filing(rows, statement=False)), "operating_margin", AT
+            ).reason
             == "conflicting_inputs"
         )
 
@@ -335,3 +345,22 @@ def test_reindex_only_verifies_cached_bytes_and_keeps_existing_elements(tmp_path
             reindex_ratios(session, [doc])
         session.rollback()
         assert calculate_ratio(doc, "current_ratio", AT).calculation
+
+
+def test_a_segment_schedule_cannot_supply_consolidated_income() -> None:
+    segment = INCOME.replace(">OperatingIncomeLoss<", ">Total segment profit<")
+    for tables in (
+        [_table(REVENUE, TAX), segment],
+        [_table(segment, REVENUE)],
+        [_table(REVENUE, INCOME), TAX],
+        [_table(REVENUE, INCOME, TAX.replace("quarter", "ytd"))],
+        [_table(segment, REVENUE, TAX)],
+    ):
+        source = _document(_filing(*tables, statement=False))
+        assert calculate_ratio(source, "operating_margin", AT).reason == "missing_inputs"
+    raw = _filing(
+        _table(INCOME, REVENUE, TAX.replace("IncomeTaxExpenseBenefit", "NetIncomeLoss")),
+        statement=False,
+    )
+    answer = calculate_ratio(_document(raw), "operating_margin", AT).calculation
+    assert answer and answer.statement_anchor and answer.statement_anchor.concept == "NetIncomeLoss"

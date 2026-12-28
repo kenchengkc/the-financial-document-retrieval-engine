@@ -17,7 +17,8 @@ ASSETS = "AssetsCurrent"
 LIABILITIES = "LiabilitiesCurrent"
 INCOME = "OperatingIncomeLoss"
 REVENUE = CANONICAL_CONCEPTS["revenue"]
-_CONCEPTS = {ASSETS, LIABILITIES, INCOME, *REVENUE}
+STATEMENT_ANCHORS = {"NetIncomeLoss", "ProfitLoss", "IncomeTaxExpenseBenefit"}
+_CONCEPTS = {ASSETS, LIABILITIES, INCOME, *REVENUE, *STATEMENT_ANCHORS}
 _X = "{http://www.xbrl.org/2003/instance}"
 _IX = "{http://www.xbrl.org/2013/inlineXBRL}"
 _HTML = "{http://www.w3.org/1999/xhtml}"
@@ -186,12 +187,14 @@ def read_ratio_cells(raw: bytes, *, cik: str, end: date) -> list[RatioCell]:
             or node.get("continuedAt") is not None
             or node.get("target") is not None
         ):
-            uncitable.add(contexts[context])
+            if concept not in STATEMENT_ANCHORS:
+                uncitable.add(contexts[context])
             continue
         displayed = (node.text or "").strip()
         amount = _amount(node, displayed, int(exponent))
         if amount is None:
-            uncitable.add(contexts[context])
+            if concept not in STATEMENT_ANCHORS:
+                uncitable.add(contexts[context])
             continue
         cells.append(
             RatioCell(
