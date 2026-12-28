@@ -179,9 +179,11 @@ def evaluate(html: Path, split: str, *, check_examples: bool = False) -> Counter
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--html", type=Path, required=True, help="edgartools tests/fixtures/html")
-    parser.add_argument("--split", choices=["development", "external", "both"], default="both")
+    parser.add_argument(
+        "--split", choices=["development", "external", "quarterly", "all"], default="all"
+    )
     args = parser.parse_args()
-    for split in ("development", "external") if args.split == "both" else (args.split,):
+    for split in ("development", "external", "quarterly") if args.split == "all" else (args.split,):
         scores = evaluate(args.html, split, check_examples=split == "development")
         print(split, json.dumps(scores, sort_keys=True))
 

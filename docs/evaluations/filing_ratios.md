@@ -44,3 +44,19 @@ Both missed answers involved total revenue and a narrower customer-contract
 amount. Cheniere reports 19,976 and 19,464 million dollars. Viper reports
 1,395 and 1,346 million. Choosing the first match gets Cheniere right and
 Viper wrong. Rejecting both avoids the error but loses a valid answer.
+
+## Revenue rule and quarterly test
+
+The [FASB examples](https://xbrl.fasb.org/impguidance/Rev2_TIG/revenue_2.pdf)
+distinguish mixed revenue from contracts alone. When a consolidated table
+contains both `OperatingIncomeLoss` and `Revenues`, use that broader concept
+over customer-contract revenue for the same period. Conflicting totals
+still block an answer. Replaying the six annual reports gives 11/11 after
+this change. Those reports are now development evidence.
+
+Test the revised rule once on original fiscal Q2 10-Qs ending in 2026 for
+AMGN, CSCO, DIS, HON, MCD, MMM, MRK, SHW, TRV and VZ. Use both questions
+and keep every outcome. No substitutions. Quarter and year-to-date figures
+can share an end date. Compare first-match and checked selection with the
+same scoring rules as above. Require a paired gain without additional wrong
+answers or early releases to claim an improvement on these filings.

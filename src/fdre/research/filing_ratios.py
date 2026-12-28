@@ -164,6 +164,21 @@ def calculate_ratio(doc: Document, metric: RatioMetric, as_of: datetime) -> Rati
     denominators = [c for c in cells if c.concept in (REVENUE if margin else (LIABILITIES,))]
     if not numerators or not denominators:
         return RatioResult(reason="missing_inputs")
+    if margin:
+        # Mixed revenue streams can make customer contracts just one component
+        # of the reported top line. Require a total beside operating income.
+        statements = {(c.table, c.period_start) for c in numerators}
+        totals = {
+            c.period_start
+            for c in denominators
+            if c.concept == "Revenues" and (c.table, c.period_start) in statements
+        }
+        denominators = [
+            c
+            for c in denominators
+            if c.concept != "RevenueFromContractWithCustomerExcludingAssessedTax"
+            or c.period_start not in totals
+        ]
     # Repeated disclosures may agree. Never choose a number by row order if they differ.
     if (
         len({c.period_start for c in numerators + denominators}) != 1

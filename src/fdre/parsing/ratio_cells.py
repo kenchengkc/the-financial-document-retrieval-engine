@@ -32,6 +32,7 @@ class RatioCell(BaseModel):
     """One visible USD fact. Amount is signed and in dollars, not display units."""
 
     fact_id: str = Field(pattern=r"^[A-Za-z_][A-Za-z0-9._-]*$", max_length=128)
+    table: int = Field(gt=0)
     context_id: str
     concept: str
     period_start: date | None
@@ -79,7 +80,7 @@ def _contexts(root: Any, cik: str, end: date) -> dict[str, date | None]:
     return result
 
 
-def _visible_row(node: Any) -> str | None:
+def _visible_row(node: Any, concept: str) -> str | None:
     row = None
     for parent in (node, *node.iterancestors()):
         style = re.sub(r"\s", "", parent.get("style", "").lower())
@@ -98,7 +99,8 @@ def _visible_row(node: Any) -> str | None:
     for cell in row.iterchildren(_HTML + "td", _HTML + "th"):
         label = " ".join("".join(cell.itertext()).split())
         if label:
-            return label[:200]
+            # Some subtotal rows have no visible label.
+            return label[:200] if any(c.isalpha() for c in label) else concept
     return None
 
 
@@ -144,6 +146,13 @@ def read_ratio_cells(raw: bytes, *, cik: str, end: date) -> list[RatioCell]:
         and _qname(unit[0], (unit[0].text or "").strip())
         == ("http://www.xbrl.org/2003/iso4217", "USD")
     }
+    tables = {
+        table: i
+        for i, table in enumerate(
+            root.xpath("//h:body//h:table[not(ancestor::h:table)]", namespaces={"h": _HTML[1:-1]}),
+            1,
+        )
+    }
     cells: list[RatioCell] = []
     uncitable: set[date | None] = set()
     for node in root.iter(_IX + "nonFraction"):
@@ -163,8 +172,9 @@ def read_ratio_cells(raw: bytes, *, cik: str, end: date) -> list[RatioCell]:
             or (contexts[context] is None) != (concept in {ASSETS, LIABILITIES})
         ):
             continue
-        label = _visible_row(node)
-        if not label:
+        table = next((tables[t] for t in node.iterancestors(_HTML + "table") if t in tables), None)
+        label = _visible_row(node, concept)
+        if not label or table is None:
             continue
         anchor = node.get("id", "")
         exponent = node.get("scale", "0")
@@ -186,6 +196,7 @@ def read_ratio_cells(raw: bytes, *, cik: str, end: date) -> list[RatioCell]:
         cells.append(
             RatioCell(
                 fact_id=anchor,
+                table=table,
                 context_id=context,
                 concept=concept,
                 period_start=contexts[context],

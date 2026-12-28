@@ -282,3 +282,30 @@ def test_a_filing_cannot_supply_a_future_period() -> None:
     early = datetime(2025, 6, 29, tzinfo=UTC)
     doc = _document(_filing(ASSETS, LIABILITIES), accepted_at=early, available_at=early)
     assert calculate_ratio(doc, "current_ratio", early).calculation is None
+
+
+def _table(*rows: str) -> str:
+    return "".join(rows).replace("</table><table>", "")
+
+
+def test_use_statement_revenue_instead_of_customer_component() -> None:
+    component = _row(
+        "contracts",
+        "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "130",
+        "quarter",
+        'scale="3"',
+    )
+    for table in (_table(component, REVENUE, INCOME), _table(INCOME, REVENUE) + component):
+        answer = calculate_ratio(_document(_filing(table)), "operating_margin", AT).calculation
+        assert answer is not None and answer.denominator.fact_id == "r"
+        assert answer.value == Decimal("-13.60")
+    conflict = _row("other", "Revenues", "222", "quarter", 'scale="3"')
+    for rows in (
+        _table(component, INCOME) + REVENUE,
+        _table(INCOME, component, REVENUE) + conflict,
+    ):
+        assert (
+            calculate_ratio(_document(_filing(rows)), "operating_margin", AT).reason
+            == "conflicting_inputs"
+        )
