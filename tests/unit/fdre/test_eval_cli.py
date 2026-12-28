@@ -12,7 +12,7 @@ import scripts.pipelines.retrieval_pipeline as retrieval_pipeline
 from sqlalchemy.orm import Session
 
 from fdre.evals.datasets import EvalQuestion
-from fdre.evals.runner import evaluate_variants_at_ks, write_multi_k_eval_report
+from fdre.evals.runner import RetrieverVariant, evaluate_variants_at_ks, write_multi_k_eval_report
 from fdre.retrieval.hybrid import HybridRetriever
 from fdre.retrieval.query import RetrievalCandidate
 
@@ -178,6 +178,22 @@ def test_write_multi_k_eval_report(tmp_path: Path) -> None:
     assert "nDCG@5" in markdown
     assert "nDCG@10" in markdown
     assert "nDCG@20" in markdown
+
+
+def test_report_rejects_duplicate_variants_and_mixed_counts(tmp_path: Path) -> None:
+    question = EvalQuestion(question="A", relevant_chunk_ids=[1])
+    abstention = EvalQuestion(question="B", should_abstain=True)
+    variants: dict[str, RetrieverVariant] = {"retriever": lambda _question: []}
+    metrics = evaluate_variants_at_ks([question], variants, ks=(5, 10))
+    other = evaluate_variants_at_ks([abstention], variants, ks=(10,))
+
+    with pytest.raises(ValueError, match="duplicate variant"):
+        write_multi_k_eval_report(tmp_path, {5: metrics[5], 10: metrics[10] * 2})
+    with pytest.raises(ValueError, match="question counts"):
+        write_multi_k_eval_report(tmp_path, {5: metrics[5], 10: other[10]})
+    with pytest.raises(ValueError, match="question_count"):
+        write_multi_k_eval_report(tmp_path, metrics, benchmark_metadata={"question_count": 2})
+    assert not list(tmp_path.iterdir())
 
 
 def test_build_benchmark_metadata_records_hash_and_cutoffs(

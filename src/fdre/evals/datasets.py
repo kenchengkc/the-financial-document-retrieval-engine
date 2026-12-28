@@ -48,9 +48,11 @@ class EvidenceReference(BaseModel):
 
     @model_validator(mode="after")
     def validate_fingerprint(self) -> EvidenceReference:
+        self.normalized_quote = normalize_evidence_text(self.normalized_quote)
+        if not self.normalized_quote:
+            raise ValueError("normalized_quote must not be blank")
         if evidence_fingerprint(self.normalized_quote) != self.content_fingerprint:
             raise ValueError("content_fingerprint does not match normalized_quote")
-        self.normalized_quote = normalize_evidence_text(self.normalized_quote)
         return self
 
 

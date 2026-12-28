@@ -100,6 +100,15 @@ def test_stable_evidence_reference_normalizes_and_validates() -> None:
     assert normalize_evidence_text("  A\n B  ") == "a b"
 
 
+def test_reference_cannot_match_every_passage_after_normalization() -> None:
+    with pytest.raises(ValueError, match="blank"):
+        EvidenceReference(
+            accession_number="0000320193-25-000079",
+            normalized_quote=" \n\t ",
+            content_fingerprint=evidence_fingerprint(""),
+        )
+
+
 def test_eval_records_latency_abstention_entity_and_cost() -> None:
     question = EvalQuestion(
         question="What did Apple disclose?",

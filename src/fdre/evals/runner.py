@@ -112,9 +112,28 @@ def _write_report(
         raise ValueError("metrics_by_k must not be empty")
     ks = sorted(metrics_by_k)
     by_k = {k: {m.variant: m for m in metrics_by_k[k]} for k in ks}
+    if any(len(by_k[k]) != len(metrics_by_k[k]) for k in ks):
+        raise ValueError("duplicate variant names at the same K cutoff")
     first = by_k[ks[0]]
     if not first or any(row.keys() != first.keys() for row in by_k.values()):
         raise ValueError("all K cutoffs must contain the same variants")
+    counts = {
+        (
+            m.question_count,
+            m.answerable_question_count,
+            m.abstention_question_count,
+            m.table_question_count,
+            m.section_question_count,
+            m.ticker_question_count,
+        )
+        for row in by_k.values()
+        for m in row.values()
+    }
+    if len(counts) != 1:
+        raise ValueError("all variants and K cutoffs must have the same question counts")
+    sample = next(iter(first.values()))
+    if metadata and metadata.get("question_count", sample.question_count) != sample.question_count:
+        raise ValueError("benchmark question_count does not match metrics")
 
     # Preserve the existing single-K list and multi-K mapping formats.
     records = {str(k): [asdict(m) for m in metrics_by_k[k]] for k in ks}
@@ -124,7 +143,6 @@ def _write_report(
     else:
         payload.update(ks=ks, metrics=records)
 
-    sample = next(iter(first.values()))
     lines = [
         f"# Retrieval evaluation ({REPORT_VERSION})",
         "",
