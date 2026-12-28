@@ -1,31 +1,27 @@
 # Financial Document Retrieval Engine
 
-FDRE searches the annual and quarterly reports (10-Ks and 10-Qs) that companies file
-with the SEC. Ask a question, check the cited passages, or compare what a company
-said in two filings.
+FDRE searches SEC filings by the time they became public. Set a historical
+cutoff, compare two reports, or ask a question and check each claim against
+its source. A March quarterly report filed in May stays out of an April search.
 
-[Open the research panel](https://thefdre.com) · [Try the filing lab](https://thefdre.com/lab) · [Run locally](#run-the-local-demo) · [Architecture](#architecture) · [Research results](#research-results)
+[Research panel](https://thefdre.com) · [Filing lab](https://thefdre.com/lab) · [Local demo](#run-the-local-demo) · [Architecture](#architecture) · [Research results](#research-results)
+
+A [production snapshot](docs/evaluations/eval_results.md#current-production-snapshot)
+contains **3,039,403 passages from 3,204 filings**. Storing half-precision vectors
+reduced database size from about **15 GB to 11 GB**. On a [40-question test](#how-often-does-search-find-the-evidence), hybrid search
+found 37.5% of the labeled evidence in its first ten results on average.
 
 ## Using the research panel
 
-To find companies discussing new data centers, open **Screen** and enter
-`data center construction`. Pick a company, then use its ticker in **Retrieve** to
-compare the latest filing with an earlier one.
+- **Screen** for `data center construction`, then open **Retrieve** to compare one
+  company's latest 10-K or 10-Q with an earlier report.
+- **Ask** for a cited answer. If the evidence is too weak, FDRE explains why
+  it can't answer. **Signals** shows the data and assumptions behind a saved
+  study of returns after filings.
 
-| Tab | What you can do |
-| --- | --- |
-| **Ask** | Ask a question and check the cited passages. If the evidence is too weak, Ask explains why it can't answer. |
-| **Retrieve** | Search filing text, compare reports, look up financial figures, or export data as CSV, JSON, or Parquet. |
-| **Screen** | Search for a topic across companies and read the results grouped by company. |
-| **Signals** | Inspect a saved study of stock returns after filings, including the data and assumptions behind it. |
-
-A March quarterly report filed in May won't appear in an April search. In
-**Retrieve → Search text**, the **As-of date** sets the cutoff at the start of the
-selected day in UTC. For an exact time, send `filters.as_of` with a UTC offset to
-`POST /search`.
-
-For a historical S&P 500 study, check which companies belonged to the index at the
-time. FDRE tracks membership and ticker changes by date. [Historical membership guide](docs/research/historical_universe.md)
+In **Retrieve → Search text**, the **As-of date** sets the cutoff at the start
+of the day in UTC. For an exact time, send `filters.as_of` with a UTC offset to
+`POST /search`. For index research, also check [historical S&P 500 membership and ticker changes](docs/research/historical_universe.md).
 
 ## Run the local demo
 
@@ -119,10 +115,8 @@ Voyage's `voyage-4-large` model represents a passage as 512 numbers, called an
 model, and dimensions. PostgreSQL's `halfvec` uses two bytes per number, about 1 KiB
 per passage before row and index overhead.
 
-In a [recorded production snapshot](docs/evaluations/eval_results.md#current-production-snapshot),
-3,204 filings produced 3,039,403 passages. Switching to half precision
-[reduced database storage](docs/evaluations/eval_results.md#storage-and-cached-answer-measurements)
-from about 15 GB to 11 GB.
+In the [storage study](docs/evaluations/eval_results.md#storage-and-cached-answer-measurements),
+the top ten results matched the exact search in the measured filtered queries.
 
 PostgreSQL uses two [search indexes](apps/api/alembic/versions/c2d4e6f8a101_add_retrieval_indexes.py).
 

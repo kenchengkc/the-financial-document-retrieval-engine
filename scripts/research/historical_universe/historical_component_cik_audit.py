@@ -17,6 +17,7 @@ from fdre.research.historical_component_history import (
     HistoricalComponentIdentityIndex,
     resolve_component_identity,
 )
+from fdre.research.historical_universe.sources import load_sp500_evidence
 from fdre.research.historical_universe_identity import (
     SecCikLookupAdapter,
     SecCikNameIndex,
@@ -25,7 +26,6 @@ from fdre.research.historical_universe_identity import (
 from fdre.research.historical_universe_pipeline import run_hu2_reconstruction
 from scripts.research.historical_universe.historical_universe_coverage import (
     _load_identity_records,
-    _load_sources,
     _parse_timestamp,
 )
 
@@ -52,7 +52,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     args = build_parser().parse_args()
     observed_at: datetime = args.observed_at or datetime.now(UTC)
-    evidence = _load_sources(
+    evidence = load_sp500_evidence(
         snp_history=args.snp_history,
         wikipedia_html=args.wikipedia_html,
         observed_at=observed_at,

@@ -8,13 +8,13 @@ from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
-from fdre.research.historical_universe_evidence import MembershipEvidence, SnpHistoryCsvAdapter
+from fdre.research.historical_universe.evidence import MembershipEvidence
+from fdre.research.historical_universe.sources import load_sp500_evidence
 from fdre.research.historical_universe_identity import (
     SecCikLookupAdapter,
     SecCikNameIndex,
     derive_cross_source_issuer_aliases,
 )
-from fdre.research.historical_universe_sources import WikipediaHistoricalComponentsAdapter
 
 _SCHEMA_VERSION = "fdre-hu2-cross-source-issuer-alias-audit-v1"
 
@@ -24,39 +24,6 @@ def _parse_timestamp(value: str) -> datetime:
     if parsed.tzinfo is None or parsed.utcoffset() is None:
         raise argparse.ArgumentTypeError("timestamp must include a timezone offset")
     return parsed
-
-
-def _load_evidence(
-    *,
-    snp_history: Path,
-    wikipedia_html: Path,
-    observed_at: datetime,
-    snp_history_ref: str | None,
-    wikipedia_revision: str | None,
-) -> tuple[MembershipEvidence, ...]:
-    snp_url = (
-        "https://raw.githubusercontent.com/shawnlinxl/snp-history/"
-        f"{snp_history_ref}/data/history.csv"
-        if snp_history_ref
-        else None
-    )
-    wiki_url = (
-        "https://en.wikipedia.org/w/index.php?title=Historical_components_of_the_S%26P_500"
-        f"&oldid={wikipedia_revision}"
-        if wikipedia_revision
-        else None
-    )
-    records = [
-        *SnpHistoryCsvAdapter(source_url=snp_url).load(
-            snp_history,
-            observed_at=observed_at,
-        ),
-        *WikipediaHistoricalComponentsAdapter(source_url=wiki_url).load(
-            wikipedia_html,
-            observed_at=observed_at,
-        ),
-    ]
-    return tuple(sorted(records, key=lambda item: item.evidence_id))
 
 
 def build_alias_report(
@@ -112,7 +79,7 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     args = build_parser().parse_args()
     observed_at: datetime = args.observed_at or datetime.now(UTC)
-    evidence = _load_evidence(
+    evidence = load_sp500_evidence(
         snp_history=args.snp_history,
         wikipedia_html=args.wikipedia_html,
         observed_at=observed_at,

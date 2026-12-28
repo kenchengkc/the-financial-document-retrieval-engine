@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from fdre.research.historical_universe import SecurityIdentityRecord
+from fdre.research.historical_universe.sources import load_sp500_evidence
 from fdre.research.historical_universe_evidence import (
     IdentityResolution,
     MembershipEvidence,
@@ -97,6 +98,38 @@ def test_snp_history_adapter_splits_addition_and_removal(tmp_path: Path) -> None
     }
     assert addition.source_record_hash == removal.source_record_hash
     assert addition.evidence_id != removal.evidence_id
+
+
+def test_sp500_audits_keep_both_sources_and_their_revisions(tmp_path: Path) -> None:
+    csv = tmp_path / "history.csv"
+    csv.write_text(
+        "Announced,Implemented,Addition,Addition Ticker,Removal,Removal Ticker\n"
+        "3/15/2020,3/20/2020,Alpha Corp,ALP,Beta Corp,BET\n",
+        encoding="utf-8",
+    )
+    html = tmp_path / "wiki.html"
+    html.write_text(
+        "<table><tr><th>Effective Date</th><th>Added</th><th>Removed</th><th>Reason</th></tr>"
+        "<tr><td>March 20, 2020</td><td>ALP</td><td>Alpha Corp</td>"
+        "<td>BET</td><td>Beta Corp</td><td>Rebalance</td></tr></table>",
+        encoding="utf-8",
+    )
+
+    records = load_sp500_evidence(
+        snp_history=csv,
+        wikipedia_html=html,
+        observed_at=OBSERVED_AT,
+        snp_history_ref="abc123",
+        wikipedia_revision="456",
+    )
+
+    assert len(records) == 4
+    assert tuple(sorted(records, key=lambda item: item.evidence_id)) == records
+    assert {item.source_observed_at for item in records} == {OBSERVED_AT}
+    assert {item.source_url for item in records} == {
+        "https://raw.githubusercontent.com/shawnlinxl/snp-history/abc123/data/history.csv",
+        "https://en.wikipedia.org/w/index.php?title=Historical_components_of_the_S%26P_500&oldid=456",
+    }
 
 
 def test_snp_history_adapter_rejects_incomplete_schema(tmp_path: Path) -> None:

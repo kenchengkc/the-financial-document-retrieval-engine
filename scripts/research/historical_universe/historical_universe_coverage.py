@@ -18,7 +18,8 @@ from apps.api.app.db import create_db_engine
 from apps.api.app.models.companies import Company
 from apps.api.app.models.historical_universe import Security, SecurityIdentityPeriod
 from fdre.research.historical_universe import SecurityIdentityRecord, VerificationStatus
-from fdre.research.historical_universe_evidence import MembershipEvidence, SnpHistoryCsvAdapter
+from fdre.research.historical_universe.evidence import MembershipEvidence
+from fdre.research.historical_universe.sources import load_sp500_evidence
 from fdre.research.historical_universe_identity import (
     SecCikLookupAdapter,
     SecCikNameIndex,
@@ -30,7 +31,6 @@ from fdre.research.historical_universe_pipeline import (
     HistoricalUniverseReconstructionResult,
     run_hu2_reconstruction,
 )
-from fdre.research.historical_universe_sources import WikipediaHistoricalComponentsAdapter
 
 _TARGET_WINDOW_START = date(2010, 1, 1)
 _TARGET_SECURITY_RESOLUTION_RATE = 0.95
@@ -423,35 +423,6 @@ def _load_identity_records(session: Session) -> tuple[SecurityIdentityRecord, ..
     )
 
 
-def _load_sources(
-    *,
-    snp_history: Path,
-    wikipedia_html: Path,
-    observed_at: datetime,
-    snp_history_ref: str | None,
-    wikipedia_revision: str | None,
-) -> tuple[MembershipEvidence, ...]:
-    snp_url = (
-        "https://raw.githubusercontent.com/shawnlinxl/snp-history/"
-        f"{snp_history_ref}/data/history.csv"
-        if snp_history_ref
-        else None
-    )
-    wiki_url = (
-        "https://en.wikipedia.org/w/index.php?title=Historical_components_of_the_S%26P_500"
-        f"&oldid={wikipedia_revision}"
-        if wikipedia_revision
-        else None
-    )
-    snp_adapter = SnpHistoryCsvAdapter(source_url=snp_url)
-    wiki_adapter = WikipediaHistoricalComponentsAdapter(source_url=wiki_url)
-    records = [
-        *snp_adapter.load(snp_history, observed_at=observed_at),
-        *wiki_adapter.load(wikipedia_html, observed_at=observed_at),
-    ]
-    return tuple(sorted(records, key=lambda item: item.evidence_id))
-
-
 def _yearly_resolution_rows(
     evidence: Sequence[MembershipEvidence],
     result: HistoricalUniverseReconstructionResult,
@@ -547,7 +518,7 @@ def main() -> int:
     output_dir: Path = args.output_dir
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    evidence = _load_sources(
+    evidence = load_sp500_evidence(
         snp_history=args.snp_history,
         wikipedia_html=args.wikipedia_html,
         observed_at=observed_at,

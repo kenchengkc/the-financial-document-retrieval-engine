@@ -15,7 +15,8 @@ from apps.api.app.db import create_db_engine
 from apps.api.app.models.companies import Company
 from apps.api.app.models.historical_universe import Security, SecurityIdentityPeriod
 from fdre.research.historical_universe import SecurityIdentityRecord
-from fdre.research.historical_universe_evidence import MembershipEvidence, SnpHistoryCsvAdapter
+from fdre.research.historical_universe.evidence import MembershipEvidence
+from fdre.research.historical_universe.sources import load_sp500_evidence
 from fdre.research.historical_universe_identity import (
     SecCikLookupAdapter,
     SecCikNameIndex,
@@ -26,7 +27,6 @@ from fdre.research.historical_universe_lineage import (
     resolve_evidence_via_ticker_lineage,
 )
 from fdre.research.historical_universe_pipeline import run_hu2_reconstruction
-from fdre.research.historical_universe_sources import WikipediaHistoricalComponentsAdapter
 
 _SCHEMA_VERSION = "fdre-hu2-ticker-lineage-audit-v1"
 _TARGET_START = date(2010, 1, 1)
@@ -37,36 +37,6 @@ def _parse_timestamp(value: str) -> datetime:
     if parsed.tzinfo is None or parsed.utcoffset() is None:
         raise argparse.ArgumentTypeError("timestamp must include timezone")
     return parsed
-
-
-def _load_evidence(
-    *,
-    snp_history: Path,
-    wikipedia_html: Path,
-    observed_at: datetime,
-    snp_history_ref: str | None,
-    wikipedia_revision: str | None,
-) -> tuple[MembershipEvidence, ...]:
-    snp_url = (
-        "https://raw.githubusercontent.com/shawnlinxl/snp-history/"
-        f"{snp_history_ref}/data/history.csv"
-        if snp_history_ref
-        else None
-    )
-    wiki_url = (
-        "https://en.wikipedia.org/w/index.php?title=Historical_components_of_the_S%26P_500"
-        f"&oldid={wikipedia_revision}"
-        if wikipedia_revision
-        else None
-    )
-    rows = [
-        *SnpHistoryCsvAdapter(source_url=snp_url).load(snp_history, observed_at=observed_at),
-        *WikipediaHistoricalComponentsAdapter(source_url=wiki_url).load(
-            wikipedia_html,
-            observed_at=observed_at,
-        ),
-    ]
-    return tuple(sorted(rows, key=lambda item: item.evidence_id))
 
 
 def _load_identities(session: Session) -> tuple[SecurityIdentityRecord, ...]:
@@ -218,7 +188,7 @@ def main() -> int:
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     observed_at = args.observed_at or datetime.now(UTC)
-    evidence = _load_evidence(
+    evidence = load_sp500_evidence(
         snp_history=args.snp_history,
         wikipedia_html=args.wikipedia_html,
         observed_at=observed_at,
