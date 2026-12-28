@@ -106,7 +106,7 @@ def _digest(source: FilingSource, cells: object) -> str:
     ).hexdigest()
 
 
-def index_ratio_cells(doc: Document, raw: bytes) -> None:
+def index_ratio_cells(doc: Document, raw: bytes) -> bool:
     """Keep the projection outside the versioned text parser and its replay digest."""
     metadata = dict(doc.metadata_json or {})
     metadata.pop(_KEY, None)
@@ -120,6 +120,7 @@ def index_ratio_cells(doc: Document, raw: bytes) -> None:
             "sha256": _digest(source, rows),
         }
     doc.metadata_json = metadata
+    return _KEY in metadata
 
 
 def _utc(value: datetime) -> datetime:

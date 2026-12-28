@@ -8,7 +8,7 @@ from typing import cast
 import httpx
 import pytest
 from fastapi.testclient import TestClient
-from scripts.ingestion.download_filings import process_documents
+from scripts.ingestion.download_filings import process_documents, reindex_ratios
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
@@ -309,3 +309,29 @@ def test_use_statement_revenue_instead_of_customer_component() -> None:
             calculate_ratio(_document(_filing(rows)), "operating_margin", AT).reason
             == "conflicting_inputs"
         )
+
+
+def test_reindex_only_verifies_cached_bytes_and_keeps_existing_elements(tmp_path: Path) -> None:
+
+    raw = _filing(ASSETS, LIABILITIES)
+    local = tmp_path / "issuer.htm"
+    local.write_bytes(raw)
+    doc = _document(raw, local_path=str(local))
+    _, provenance = parse_sec_filing_bytes(raw, source_url=URL)
+    doc.metadata_json = {"sec_parse_provenance": provenance.model_dump(mode="json")}
+    engine = create_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        session.add(doc)
+        session.commit()
+        assert calculate_ratio(doc, "current_ratio", AT).reason == "unverified_source"
+        reindex_ratios(session, [doc])
+        assert calculate_ratio(doc, "current_ratio", AT).calculation
+        assert doc.metadata_json and doc.metadata_json[
+            "sec_parse_provenance"
+        ] == provenance.model_dump(mode="json")
+        local.write_bytes(raw + b"\n")
+        with pytest.raises(ValueError, match=ACC):
+            reindex_ratios(session, [doc])
+        session.rollback()
+        assert calculate_ratio(doc, "current_ratio", AT).calculation
