@@ -17,10 +17,12 @@ from apps.api.app.models import Document
 from fdre.ingestion.sec_client import build_primary_document_url
 from fdre.parsing.ratio_cells import (
     ASSETS,
+    CONTRACT_REVENUE,
     INCOME,
     LIABILITIES,
     REVENUE,
     STATEMENT_ANCHORS,
+    TOTAL_REVENUE,
     RatioCell,
     read_ratio_cells,
 )
@@ -150,16 +152,13 @@ def _income_statement(
     totals = {
         c.period_start
         for c in period
-        if c.concept == "Revenues" and (c.table, c.context_id) in statements
+        if c.concept in TOTAL_REVENUE and (c.table, c.context_id) in statements
     }
     revenue = [
         c
         for c in period
         if c.concept in REVENUE
-        and (
-            c.concept != "RevenueFromContractWithCustomerExcludingAssessedTax"
-            or c.period_start not in totals
-        )
+        and (c.concept not in CONTRACT_REVENUE or c.period_start not in totals)
     ]
     return income, revenue, anchors
 

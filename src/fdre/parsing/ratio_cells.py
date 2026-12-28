@@ -11,12 +11,15 @@ from typing import Any
 from lxml import etree
 from pydantic import BaseModel, Field, field_serializer
 
-from fdre.ingestion.xbrl import CANONICAL_CONCEPTS
-
 ASSETS = "AssetsCurrent"
 LIABILITIES = "LiabilitiesCurrent"
 INCOME = "OperatingIncomeLoss"
-REVENUE = (*CANONICAL_CONCEPTS["revenue"], "RevenueFromContractWithCustomerIncludingAssessedTax")
+TOTAL_REVENUE = {"Revenues", "RegulatedAndUnregulatedOperatingRevenue"}
+CONTRACT_REVENUE = {
+    "RevenueFromContractWithCustomerExcludingAssessedTax",
+    "RevenueFromContractWithCustomerIncludingAssessedTax",
+}
+REVENUE = TOTAL_REVENUE | CONTRACT_REVENUE | {"SalesRevenueNet"}
 STATEMENT_ANCHORS = {"NetIncomeLoss", "ProfitLoss", "IncomeTaxExpenseBenefit"}
 _CONCEPTS = {ASSETS, LIABILITIES, INCOME, *REVENUE, *STATEMENT_ANCHORS}
 _X = "{http://www.xbrl.org/2003/instance}"

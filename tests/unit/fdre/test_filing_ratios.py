@@ -291,17 +291,20 @@ def _table(*rows: str) -> str:
     return "".join(rows).replace("</table><table>", "")
 
 
-def test_use_statement_revenue_instead_of_customer_component() -> None:
-    component = _row(
-        "contracts",
+@pytest.mark.parametrize("total", ["Revenues", "RegulatedAndUnregulatedOperatingRevenue"])
+@pytest.mark.parametrize(
+    "contract",
+    [
         "RevenueFromContractWithCustomerExcludingAssessedTax",
-        "130",
-        "quarter",
-        'scale="3"',
-    )
+        "RevenueFromContractWithCustomerIncludingAssessedTax",
+    ],
+)
+def test_use_statement_revenue_instead_of_customer_component(total: str, contract: str) -> None:
+    component = _row("contracts", contract, "130", "quarter", 'scale="3"')
+    revenue = REVENUE.replace("Revenues", total)
     for table in (
-        _table(component, REVENUE, INCOME, TAX),
-        _table(INCOME, REVENUE, TAX) + component,
+        _table(component, revenue, INCOME, TAX),
+        _table(INCOME, revenue, TAX) + component,
     ):
         answer = calculate_ratio(
             _document(_filing(table, statement=False)), "operating_margin", AT
@@ -310,8 +313,8 @@ def test_use_statement_revenue_instead_of_customer_component() -> None:
         assert answer.value == Decimal("-13.60")
     conflict = _row("other", "Revenues", "222", "quarter", 'scale="3"')
     for rows in (
-        _table(component, INCOME, TAX) + REVENUE,
-        _table(INCOME, component, REVENUE, TAX) + conflict,
+        _table(component, INCOME, TAX) + revenue,
+        _table(INCOME, component, revenue, TAX) + conflict,
     ):
         assert (
             calculate_ratio(
