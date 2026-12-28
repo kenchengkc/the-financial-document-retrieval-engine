@@ -49,6 +49,11 @@ filled, but 83 missed at least one exact neighbor. Approximate search can
 still run out of candidates on selective filters. A full exact scan on
 every query risks [timeouts](screen_scan_timeout_2026-09-24.md).
 
+For dated searches requesting fewer than 50 candidates, FDRE keeps the
+same internal limit of 150 eligible IDs. In a paired run at limits 5 and
+20, this made all 1,764 shorter lists match the corresponding prefix of
+the 50-result search. The caller’s output limit stays unchanged.
+
 The 98 prompts combine the 18 screen themes with 80 development questions
 sent directly to dense retrieval. Cutoffs were midnight UTC on December 1,
 2024 and January 30, February 10, 15 and 22, March 1, June 1, August 1 and

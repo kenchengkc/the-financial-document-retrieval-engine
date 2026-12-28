@@ -18,6 +18,8 @@ from fdre.retrieval.scope import apply_filing_filters
 # the full corpus; candidate hydration stays bounded separately below.
 FILTERED_HNSW_EF_SEARCH = 400
 UNFILTERED_HNSW_EF_SEARCH = 1000
+# Keep the default 50-candidate search depth when a dated caller wants a shorter prefix.
+MIN_DATED_SHORTLIST = 150
 
 VectorScalar = str | SupportsFloat | SupportsIndex
 
@@ -148,7 +150,10 @@ class DenseRetriever:
             if exact_filtered_window:
                 ranked = ranked.order_by(order, Chunk.id).limit(limit)
             else:
-                ranked = ranked.order_by(distance).limit(literal(3 * limit, literal_execute=True))
+                depth = 3 * limit
+                if filters.as_of is not None:
+                    depth = max(depth, MIN_DATED_SHORTLIST)
+                ranked = ranked.order_by(distance).limit(literal(depth, literal_execute=True))
             neighbors = ranked.subquery()
             distance = neighbors.c.distance
             statement = select(Chunk, distance).join(neighbors, neighbors.c.id == Chunk.id)

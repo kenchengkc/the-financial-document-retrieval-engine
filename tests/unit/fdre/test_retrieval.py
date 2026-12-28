@@ -321,9 +321,9 @@ def test_postgres_closer_out_of_scope_chunks_cannot_displace_matches(
         expected = sorted(chunk.id for chunk in chunks)
         assert matches() == expected
 
-        # More than three times the requested count, all strictly closer.
+        # Exceed even the default 150-candidate shortlist with strictly closer rows.
         later = filing("later", cutoff + timedelta(seconds=1))
-        session.add_all(_dense_chunk(later, query) for _ in range(7))
+        session.add_all(_dense_chunk(later, query) for _ in range(151))
         session.add(_dense_chunk(filing("unknown", None), query))
         session.flush()
         assert matches() == expected
