@@ -19,6 +19,7 @@ from fdre.parsing.sec_provenance import (
     parse_provenance_from_metadata,
     parse_sec_filing_bytes,
 )
+from fdre.research.filing_ratios import index_ratio_cells
 from scripts.ingestion.ingest_sec_sample import DEFAULT_FORMS
 
 
@@ -171,6 +172,7 @@ def process_documents(
                 document.metadata_json,
                 provenance,
             )
+            index_ratio_cells(document, raw_bytes)
             session.execute(
                 delete(DocumentElement).where(DocumentElement.document_id == document.id)
             )

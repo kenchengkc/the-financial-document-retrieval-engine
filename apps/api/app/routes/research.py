@@ -5,6 +5,7 @@ from time import perf_counter
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from pydantic import AwareDatetime
 from sqlalchemy import select
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
@@ -22,6 +23,7 @@ from apps.api.app.services.research_cache import (
 from apps.api.app.services.retrieval_service import search_documents
 from apps.api.app.services.signal_validation import enrich_signal_study_payloads
 from fdre.research.filing_diffs import FilingDifference, compare_filing_to_prior
+from fdre.research.filing_ratios import ACCESSION, RatioMetric, RatioResult, query_ratio
 from fdre.research.financial_facts import (
     CanonicalMetric,
     FinancialFactQuery,
@@ -68,6 +70,17 @@ def filing_differences(
         return compare_filing_to_prior(session, accession_number, as_of=as_of)
     except ValueError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error
+
+
+@router.get("/ratio", response_model=RatioResult)
+def filing_ratio(
+    session: Annotated[Session, Depends(get_db_session)],
+    accession_number: Annotated[str, Query(pattern=ACCESSION)],
+    metric: RatioMetric,
+    as_of: AwareDatetime,
+) -> RatioResult:
+    """Current ratio (multiple) or operating margin (%) in one original SEC report."""
+    return query_ratio(session, accession_number, metric, as_of)
 
 
 @router.get("/facts", response_model=FinancialFactsResponse)
