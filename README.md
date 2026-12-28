@@ -18,8 +18,9 @@ The Python importer and FastAPI share one PostgreSQL database. The Next.js
 client can retrieve a passage, its filing and its source without a live SEC request.
 
 - [Search](src/fdre/retrieval/hybrid.py) combines keyword and vector scores for
-  ticker queries. Broader searches [fetch vector candidates](src/fdre/retrieval/dense.py)
-  before filtering, so narrow filters can return fewer than `top_k` passages.
+  ticker queries. [Dense search](src/fdre/retrieval/dense.py) ranks named filings
+  exactly. Broader searches apply filters before the candidate limit, but the
+  approximate index can still miss passages.
 - [Answers](src/fdre/answering/workflow.py) require citations to retrieved text,
   tables or reported figures. The API abstains when support is insufficient and
   caches only verified answers.
@@ -33,6 +34,7 @@ client can retrieve a passage, its filing and its source without a live SEC requ
 
 | Question | Result |
 | --- | --- |
+| [Can a screen lose companies when it filters by filing?](docs/evaluations/temporal_recall.md) | In a local replay of 72 screens, ranking within eligible filings recovered **70 missing issuer results** across 24 screens. |
 | [How much relevant evidence appears in the first ten results?](docs/evaluations/eval_results.md#retrieval-benchmark) | On 40 published questions, hybrid Recall@10 was **37.5%**, versus 35% for vectors and 25% for keywords. The target is 85%. |
 | [Can a reader distinguish buying a company from buying its assets?](docs/evaluations/acquisition_transactions.md) | On 48 fictional pairs, false confirmations fell from 6 to 2. Both readers recognized 35 supported purchases. Four changed decisions were inconclusive (p = 0.125). |
 | [Do changes in risk disclosures predict returns?](docs/evaluations/eval_results.md#current-interpretation) | **Insufficient data.** The first study stopped on ambiguous share classes. The amended run lacked three benchmark return windows. Neither run scored returns. |

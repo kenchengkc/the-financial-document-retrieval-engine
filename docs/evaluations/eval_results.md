@@ -87,6 +87,9 @@ Multi-query expansion remains the shipped default because it produced a measured
 
 The measured filtered-search ranking showed no observed top-10 degradation from the HNSW ANN path under the benchmark configuration.
 
+The [filing screen replay](temporal_recall.md) tests a separate case. Without a
+ticker, the old query could discard eligible passages before ranking them.
+
 ## Storage and cached-answer measurements
 
 Migrating embeddings from full precision to PostgreSQL `halfvec` reduced the database from approximately **15 GB to 11 GB (~27%)** with no observed top-10 ranking change in the exact-versus-ANN check above.
