@@ -5,25 +5,33 @@ Chevron reports a current ratio of 1.1. Its balance sheet gives
 40,911 ÷ 38,558 = 1.06 to two decimal places. Switch to the summary
 to compare the two, or step back one second to hide the filing.
 
-## First results
+## First results on each sample
 
-Each case specifies a filing, metric and cutoff. A correct answer needs both
-signed dollar amounts, their source cells, the right period and the correctly
+Each question specifies a filing, metric and cutoff. A correct answer needs
+both signed dollar amounts, source cells, the right period and a correctly
 rounded value. The baseline takes the first matching consolidated USD tags
-at period end. Both methods use the same source parser.
+at period end. Both methods use the same parser within each run.
 
 | Sample | First pair correct | Checked answer correct | Correct refusals | Early refusals |
 | --- | ---: | ---: | ---: | ---: |
 | Development, 20 reports | 31/32 | 32/32 | 3/3 | 35/35 |
-| Six new annual reports | 10/11 | 9/11 | 1/1 | 12/12 |
-| Ten new quarterly reports | 14/14 | 14/14 | 4/6 | 20/20 |
-| Final 15 quarterly reports | 27/28 | 27/28 | 2/2 | 30/30 |
+| Six annual reports | 10/11 | 9/11 | 1/1 | 12/12 |
+| First ten Q2 reports | 14/14 | 14/14 | 4/6 | 20/20 |
+| Next 15 Q2 reports | 27/28 | 27/28 | 2/2 | 30/30 |
+| 17 Q3 reports | 26/27 | 25/27 | 7/7 | 34/34 |
+| Eight new Q3 utilities | 16/16 | 15/16 | — | 16/16 |
 
-The selectors tied on the final sample. Searching by input names did improve
-table coverage. BM25 found both cells in the first five tables in **24/28**
-cases, up from **15/28** with metric names. Ten improved and one regressed.
-This measures table search within a known filing. It cannot establish a
-gain in deployed hybrid retrieval.
+The checked selector lost to the baseline on both Q3 samples. It refused
+three valid questions. The utilities sample had no unsupported questions.
+A separate model checked the statements against the tags without seeing
+predictions. The labels have no human review.
+
+Searching for input names instead of metric names helped BM25 find both
+cells in the first five tables. Coverage rose from **15/28 to 24/28** in
+the second Q2 sample and **16/27 to 20/27** in Q3. On the eight utilities,
+both queries scored **5/16**, with one win and one loss. This tests table
+search within a known filing. It cannot establish a gain in deployed
+hybrid retrieval.
 
 ## What changed
 
@@ -40,11 +48,24 @@ gain in deployed hybrid retrieval.
   This can miss valid split income statements.
 - **Tax basis.** Both selectors missed Kraft Heinz's sales including
   assessed tax. Accept that reported basis and reject conflicting figures.
+- **Utilities.** Duke Energy reports $9,104 million of operating revenue
+  and $9,101 million from customer contracts. Southern Company also
+  reports separate totals. Select the full operating revenue beside
+  operating income, including regulated and unregulated revenue.
+  On eight other utilities this raised correct answers from 13/16 to
+  15/16. Both versions ran before labeling.
+- **Precision.** Eversource reports $629,737 thousand of operating income
+  on its [statement](https://www.sec.gov/Archives/edgar/data/72741/000162828026071541/es-20260930.htm#f-205)
+  and $629.7 million in a note. Use the finest reported facts only when
+  the concept and context match, all [rounding intervals](https://www.xbrl.org/Specification/oim/REC-2021-10-13/oim-REC-2021-10-13.html#sec-consistent-duplicates)
+  overlap and equal precisions agree. The chosen pair must still appear
+  together for operating margin.
 
-After these changes, replay gives 85/85 checked answers against 83/85
-first pairs, 12/12 correct refusals against 10/12, and 97/97 early refusals.
-All cases are now regression tests. A separate model read the statements
-and checked the tags without seeing predictions. There was no human review.
+The resulting **regression replay** covers 76 filings. Both the baseline
+and the checked selector now recognize more revenue tags. The checked
+selector gives 128/128 answers and 19/19 correct refusals against
+126/128 and 17/19 for first pairs. All 147 early requests are refused.
+The rounding change has only been tested on known cases and fixtures.
 
 ## Reproduce
 
@@ -66,9 +87,18 @@ five outer tables or a reviewed alternative. Alternatives are incomplete.
 The development reports were chosen for difficult layouts. The annual set
 takes all 2026-dated 10-K and 10-Q HTML files up to 10 MB in the
 [pinned fixture directory](https://github.com/dgunning/edgartools/tree/fae502bcbdf8d729dc8fa99dafc65c7484afd6bd/tests/fixtures/html).
-Both quarterly samples use original fiscal Q2 filings ending in 2026.
-Issuer lists were fixed before each run. The last 20-name list excluded
-CAT, NKE, PFE, C and GS for prior exposure. No replacements.
+The quarterly samples use original 2026 10-Qs. Issuer lists were fixed
+before each run, without replacements. The second Q2 list excluded CAT,
+NKE, PFE, C and GS for prior exposure. Q3 excluded CRM for prior exposure
+and QCOM and MU because their fiscal Q3 ended outside August–October.
+The last eight issuers specifically test utility revenue. Seven of those
+filings cover multiple registrants. Use the consolidated parent.
+
+To check the Q3 results above, keep the current CSV and benchmark script.
+Run the [pre-fix parser and selector](https://github.com/kenchengkc/the-financial-document-retrieval-engine/commit/9b9a3a30fc568f602cc7129f39e78a4b2bc03f14)
+on `--split q3` and `--split utilities`. Then compare the
+[revenue change](https://github.com/kenchengkc/the-financial-document-retrieval-engine/commit/874143a71752b694cc73121b1ec85c56a348141d)
+on the same utilities.
 
 ## API
 

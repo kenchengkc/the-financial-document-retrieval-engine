@@ -33,7 +33,7 @@ client can retrieve a passage, its filing and its source without a live SEC requ
 
 | Question | Result |
 | --- | --- |
-| [Can a filing support the calculation?](docs/evaluations/filing_ratios.md) | On the last 15 filings, both selectors found 27/28 input pairs. Searching for the input names raised top-five table coverage from 15/28 to **24/28**. |
+| [Can a filing support the calculation?](docs/evaluations/filing_ratios.md) | In 17 new Q3 filings the calculation passed 25/27 supported questions and declined all seven unsupported ones. Both misses involved utility revenue. |
 | [How much relevant evidence appears in the first ten results?](docs/evaluations/eval_results.md#retrieval-benchmark) | On 40 published questions, hybrid Recall@10 was **37.5%**, versus 35% for vectors and 25% for keywords. The target is 85%. |
 | [Can a reader distinguish buying a company from buying its assets?](docs/evaluations/acquisition_transactions.md) | On 48 fictional pairs, false confirmations fell from 6 to 2. Both readers recognized 35 supported purchases. Four changed decisions were inconclusive (p = 0.125). |
 | [Do changes in risk disclosures predict returns?](docs/evaluations/eval_results.md#current-interpretation) | **Insufficient data.** The first study stopped on ambiguous share classes. The amended run lacked three benchmark return windows. Neither run scored returns. |
