@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 
 from pgvector.sqlalchemy import HALFVEC
@@ -14,16 +14,33 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    TypeDecorator,
     UniqueConstraint,
     func,
     text,
 )
 from sqlalchemy.dialects.postgresql import TSVECTOR
+from sqlalchemy.engine import Dialect
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from apps.api.app.db import Base
 
 JSONDict = dict[str, Any]
+
+
+class _SQLiteFilingTime(TypeDecorator[datetime]):
+    """Normalize writes and query cutoffs before SQLite drops the UTC offset."""
+
+    impl = DateTime
+    cache_ok = True
+
+    def process_bind_param(self, value: datetime | None, dialect: Dialect) -> datetime | None:
+        if isinstance(value, datetime) and value.utcoffset() is not None:
+            return value.astimezone(UTC)
+        return value
+
+
+_FILING_TIME = DateTime(timezone=True).with_variant(_SQLiteFilingTime(), "sqlite")
 
 
 class Document(Base):
@@ -65,8 +82,8 @@ class Document(Base):
     form_type: Mapped[str] = mapped_column(String(32), index=True, nullable=False)
     filing_date: Mapped[date | None] = mapped_column(Date, index=True)
     period_end_date: Mapped[date | None] = mapped_column(Date)
-    accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
-    available_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+    accepted_at: Mapped[datetime | None] = mapped_column(_FILING_TIME, index=True)
+    available_at: Mapped[datetime | None] = mapped_column(_FILING_TIME, index=True)
     is_amendment: Mapped[bool] = mapped_column(
         Boolean,
         default=False,
