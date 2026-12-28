@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 from collections import Counter
-from datetime import UTC, date, datetime
+from datetime import date
 from pathlib import Path
 
 from sqlalchemy import select
@@ -13,65 +13,27 @@ from sqlalchemy.orm import Session
 
 from apps.api.app.db import create_db_engine
 from apps.api.app.models.companies import Company
-from apps.api.app.models.historical_universe import Security, SecurityIdentityPeriod
 from fdre.research.historical_universe import SecurityIdentityRecord
-from fdre.research.historical_universe.evidence import MembershipEvidence
-from fdre.research.historical_universe.sources import load_sp500_evidence
-from fdre.research.historical_universe_identity import (
-    SecCikLookupAdapter,
-    SecCikNameIndex,
-    load_stable_securities,
+from fdre.research.historical_universe.audit_cli import (
+    add_source_arguments,
+    load_audit_inputs,
 )
-from fdre.research.historical_universe_lineage import (
+from fdre.research.historical_universe.evidence import MembershipEvidence
+from fdre.research.historical_universe.identity import (
+    SecCikNameIndex,
+    StableSecurityRecord,
+    load_identity_records,
+    load_stable_securities,
+    normalize_cik,
+)
+from fdre.research.historical_universe.lineage import (
     TickerMembershipLineageAdapter,
     resolve_evidence_via_ticker_lineage,
 )
-from fdre.research.historical_universe_pipeline import run_hu2_reconstruction
+from fdre.research.historical_universe.pipeline import run_hu2_reconstruction
 
 _SCHEMA_VERSION = "fdre-hu2-ticker-lineage-audit-v1"
 _TARGET_START = date(2010, 1, 1)
-
-
-def _parse_timestamp(value: str) -> datetime:
-    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-    if parsed.tzinfo is None or parsed.utcoffset() is None:
-        raise argparse.ArgumentTypeError("timestamp must include timezone")
-    return parsed
-
-
-def _load_identities(session: Session) -> tuple[SecurityIdentityRecord, ...]:
-    rows = session.execute(
-        select(
-            SecurityIdentityPeriod.security_id,
-            Company.cik,
-            SecurityIdentityPeriod.symbol,
-            SecurityIdentityPeriod.name,
-            SecurityIdentityPeriod.exchange,
-            SecurityIdentityPeriod.effective_from,
-            SecurityIdentityPeriod.effective_to,
-            SecurityIdentityPeriod.source_hash,
-            SecurityIdentityPeriod.verification_status,
-            SecurityIdentityPeriod.confidence,
-        )
-        .join(Security, Security.id == SecurityIdentityPeriod.security_id)
-        .join(Company, Company.id == Security.company_id)
-        .order_by(SecurityIdentityPeriod.security_id, SecurityIdentityPeriod.effective_from)
-    ).all()
-    return tuple(
-        SecurityIdentityRecord(
-            security_id=int(row.security_id),
-            cik=str(row.cik),
-            symbol=str(row.symbol),
-            name=str(row.name) if row.name is not None else None,
-            exchange=str(row.exchange) if row.exchange is not None else None,
-            effective_from=row.effective_from,
-            effective_to=row.effective_to,
-            source_hash=str(row.source_hash),
-            verification_status=str(row.verification_status),  # type: ignore[arg-type]
-            confidence=float(row.confidence),
-        )
-        for row in rows
-    )
 
 
 def build_lineage_audit(
@@ -81,7 +43,7 @@ def build_lineage_audit(
     lineages_ref: str,
     sec_index: SecCikNameIndex,
     identities: tuple[SecurityIdentityRecord, ...],
-    securities: tuple[object, ...],
+    securities: tuple[StableSecurityRecord, ...],
     existing_company_ciks: set[str],
 ) -> dict[str, object]:
     lineages = TickerMembershipLineageAdapter(source_ref=lineages_ref).load(lineages_path)
@@ -89,7 +51,7 @@ def build_lineage_audit(
         evidence,
         identities=identities,
         issuer_index=sec_index,
-        securities=securities,  # type: ignore[arg-type]
+        securities=securities,
     )
     lineage_resolutions = resolve_evidence_via_ticker_lineage(
         evidence,
@@ -177,44 +139,27 @@ def build_lineage_audit(
 def main() -> int:
     parser = argparse.ArgumentParser(description="Measure HU-2 ticker-lineage recovery.")
     parser.add_argument("--database-url", required=True)
-    parser.add_argument("--snp-history", required=True, type=Path)
-    parser.add_argument("--wikipedia-html", required=True, type=Path)
-    parser.add_argument("--sec-cik-lookup", required=True, type=Path)
+    add_source_arguments(parser)
     parser.add_argument("--ticker-lineages", required=True, type=Path)
     parser.add_argument("--ticker-lineages-ref", required=True)
-    parser.add_argument("--observed-at", type=_parse_timestamp)
-    parser.add_argument("--snp-history-ref")
-    parser.add_argument("--wikipedia-revision")
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
-    observed_at = args.observed_at or datetime.now(UTC)
-    evidence = load_sp500_evidence(
-        snp_history=args.snp_history,
-        wikipedia_html=args.wikipedia_html,
-        observed_at=observed_at,
-        snp_history_ref=args.snp_history_ref,
-        wikipedia_revision=args.wikipedia_revision,
-    )
-    names = tuple(record.raw_name for record in evidence if record.raw_name)
-    sec_rows = SecCikLookupAdapter().load(
-        args.sec_cik_lookup,
-        observed_at=observed_at,
-        restrict_to_names=names,
-    )
-    sec_index = SecCikNameIndex(sec_rows)
+    inputs = load_audit_inputs(args)
     engine = create_db_engine(args.database_url)
     try:
         with Session(engine) as session:
-            identities = _load_identities(session)
+            identities = load_identity_records(session)
             securities = load_stable_securities(session)
-            company_ciks = {str(cik) for cik in session.scalars(select(Company.cik))}
+            company_ciks = {
+                normalize_cik(cik) for cik in session.scalars(select(Company.cik))
+            }
     finally:
         engine.dispose()
     report = build_lineage_audit(
-        evidence=evidence,
+        evidence=inputs.evidence,
         lineages_path=args.ticker_lineages,
         lineages_ref=args.ticker_lineages_ref,
-        sec_index=sec_index,
+        sec_index=inputs.issuer_index,
         identities=identities,
         securities=securities,
         existing_company_ciks=company_ciks,

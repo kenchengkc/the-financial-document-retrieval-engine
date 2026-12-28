@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 from collections import Counter, defaultdict
 from collections.abc import Sequence
@@ -16,18 +15,23 @@ from sqlalchemy.orm import Session
 
 from apps.api.app.db import create_db_engine
 from apps.api.app.models.companies import Company
-from apps.api.app.models.historical_universe import Security, SecurityIdentityPeriod
-from fdre.research.historical_universe import SecurityIdentityRecord, VerificationStatus
+from fdre.ingestion.sec_downloader import sha256_file
+from fdre.research.historical_universe.audit_cli import (
+    add_source_arguments,
+    load_audit_inputs,
+)
+from fdre.research.historical_universe.current_snapshot import (
+    load_current_security_bootstrap,
+    reconcile_current_constituents,
+)
 from fdre.research.historical_universe.evidence import MembershipEvidence
-from fdre.research.historical_universe.sources import load_sp500_evidence
-from fdre.research.historical_universe_identity import (
-    SecCikLookupAdapter,
-    SecCikNameIndex,
+from fdre.research.historical_universe.identity import (
+    load_identity_records,
     load_stable_securities,
-    normalize_cik,
     normalize_issuer_name,
 )
-from fdre.research.historical_universe_pipeline import (
+from fdre.research.historical_universe.lineage import normalize_symbol
+from fdre.research.historical_universe.pipeline import (
     HistoricalUniverseReconstructionResult,
     run_hu2_reconstruction,
 )
@@ -42,131 +46,13 @@ _MISSING_SECURITY_REASON = (
 )
 
 
-def _parse_timestamp(value: str) -> datetime:
-    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-    if parsed.tzinfo is None or parsed.utcoffset() is None:
-        raise argparse.ArgumentTypeError("timestamp must include a timezone offset")
-    return parsed
-
-
-def _sha256_file(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def _normalize_symbol(value: str) -> str:
-    return value.strip().upper().replace(".", "-")
-
-
-def _current_constituent_reconciliation(
-    path: Path,
-    *,
-    production_tickers: Sequence[str],
-    identities: Sequence[SecurityIdentityRecord],
-) -> dict[str, object]:
-    """Compare the committed current snapshot with issuer rows and active HU identities.
-
-    The committed snapshot intentionally remains a present-day check. Its ticker aliases are
-    issuer-ingestion mappings, not evidence that the mapped ticker was itself an index security.
-    """
-
-    payload = json.loads(path.read_text(encoding="utf-8"))
-    aliases_raw = payload.get("aliases")
-    primary_raw = payload.get("primary_tickers")
-    missing_raw = payload.get("missing_from_catalog")
-    if not isinstance(aliases_raw, dict):
-        raise ValueError("current constituent snapshot aliases must be an object")
-    if not isinstance(primary_raw, list) or not all(
-        isinstance(item, str) for item in primary_raw
-    ):
-        raise ValueError("current constituent snapshot primary_tickers must be strings")
-    if not isinstance(missing_raw, list) or not all(
-        isinstance(item, str) for item in missing_raw
-    ):
-        raise ValueError("current constituent snapshot missing_from_catalog must be strings")
-
-    alias_symbols = {_normalize_symbol(str(symbol)) for symbol in aliases_raw}
-    alias_primary_tickers = {
-        _normalize_symbol(str(symbol)) for symbol in aliases_raw.values()
-    }
-    missing_symbols = {_normalize_symbol(symbol) for symbol in missing_raw}
-    constituent_symbols = alias_symbols | missing_symbols
-    primary_tickers = {_normalize_symbol(symbol) for symbol in primary_raw}
-    declared_constituent_count = int(payload.get("constituent_count", -1))
-    declared_primary_count = int(payload.get("primary_ticker_count", -1))
-    if len(constituent_symbols) != declared_constituent_count:
-        raise ValueError("current constituent snapshot constituent_count is inconsistent")
-    if len(primary_tickers) != declared_primary_count:
-        raise ValueError("current constituent snapshot primary_ticker_count is inconsistent")
-    if alias_primary_tickers != primary_tickers:
-        raise ValueError("current constituent snapshot alias targets are inconsistent")
-
-    generated_at = _parse_timestamp(str(payload["generated_at"]))
-    snapshot_date = generated_at.date()
-    active_security_ids_by_symbol: dict[str, set[int]] = defaultdict(set)
-    for identity in identities:
-        if identity.verification_status == "rejected":
-            continue
-        if identity.effective_from <= snapshot_date and (
-            identity.effective_to is None or snapshot_date < identity.effective_to
-        ):
-            active_security_ids_by_symbol[_normalize_symbol(identity.symbol)].add(
-                identity.security_id
-            )
-
-    uniquely_resolved_symbols = sorted(
-        symbol
-        for symbol in constituent_symbols
-        if len(active_security_ids_by_symbol[symbol]) == 1
-    )
-    ambiguous_symbols = sorted(
-        symbol
-        for symbol in constituent_symbols
-        if len(active_security_ids_by_symbol[symbol]) > 1
-    )
-    missing_identity_symbols = sorted(
-        symbol for symbol in constituent_symbols if not active_security_ids_by_symbol[symbol]
-    )
-    production = {_normalize_symbol(symbol) for symbol in production_tickers}
-    unresolved_catalog_symbols = missing_symbols - production
-    return {
-        "snapshot_source": payload.get("source"),
-        "snapshot_generated_at": generated_at.isoformat(),
-        "snapshot_sha256": _sha256_file(path),
-        "constituent_symbol_count": len(constituent_symbols),
-        "mapped_constituent_symbol_count": len(alias_symbols)
-        + len(missing_symbols - unresolved_catalog_symbols),
-        "missing_catalog_symbols": sorted(unresolved_catalog_symbols),
-        "primary_ticker_count": len(primary_tickers),
-        "production_company_ticker_count": len(production),
-        "matched_primary_ticker_count": len(primary_tickers & production),
-        "missing_production_primary_tickers": sorted(primary_tickers - production),
-        "unexpected_production_tickers": sorted(production - primary_tickers),
-        "mapped_production_seed_exact_match": production == primary_tickers,
-        "unique_active_security_identity_count": len(uniquely_resolved_symbols),
-        "ambiguous_active_security_identity_symbols": ambiguous_symbols,
-        "missing_active_security_identity_symbols": missing_identity_symbols,
-        "current_security_identity_complete": (
-            len(uniquely_resolved_symbols) == len(constituent_symbols)
-            and not ambiguous_symbols
-        ),
-        "interpretation": (
-            "Current-snapshot reconciliation is a check only; it does not establish any "
-            "historical membership start date."
-        ),
-    }
-
-
 def _raw_evidence_diagnostics(
     evidence: Sequence[MembershipEvidence],
 ) -> dict[str, object]:
     sources_by_event_key: dict[tuple[str, str, str], set[str]] = defaultdict(set)
     rows_by_symbol_date: dict[tuple[str, str], list[MembershipEvidence]] = defaultdict(list)
     for record in evidence:
-        symbol = _normalize_symbol(record.raw_symbol)
+        symbol = normalize_symbol(record.raw_symbol)
         effective_at = record.effective_at.isoformat()
         sources_by_event_key[(effective_at, symbol, record.event_type)].add(record.source)
         rows_by_symbol_date[(effective_at, symbol)].append(record)
@@ -227,11 +113,7 @@ def _build_remediation_report(
     ambiguous_name = rows_for(_AMBIGUOUS_NAME_REASON)
     target_pairs = [
         (record, resolution)
-        for record, resolution in zip(
-            sorted(evidence, key=lambda item: item.evidence_id),
-            result.resolutions,
-            strict=True,
-        )
+        for record, resolution in zip(evidence, result.resolutions, strict=True)
         if record.effective_at >= _TARGET_WINDOW_START
     ]
     target_resolved = sum(resolution.status == "resolved" for _, resolution in target_pairs)
@@ -373,64 +255,13 @@ def _build_remediation_report(
     }
 
 
-def _load_identity_records(session: Session) -> tuple[SecurityIdentityRecord, ...]:
-    rows = session.execute(
-        select(
-            SecurityIdentityPeriod.security_id,
-            Company.cik,
-            SecurityIdentityPeriod.symbol,
-            SecurityIdentityPeriod.name,
-            SecurityIdentityPeriod.exchange,
-            SecurityIdentityPeriod.effective_from,
-            SecurityIdentityPeriod.effective_to,
-            SecurityIdentityPeriod.source_hash,
-            SecurityIdentityPeriod.verification_status,
-            SecurityIdentityPeriod.confidence,
-        )
-        .join(Security, Security.id == SecurityIdentityPeriod.security_id)
-        .join(Company, Company.id == Security.company_id)
-        .order_by(
-            SecurityIdentityPeriod.security_id,
-            SecurityIdentityPeriod.effective_from,
-            SecurityIdentityPeriod.id,
-        )
-    ).all()
-    return tuple(
-        SecurityIdentityRecord(
-            security_id=int(security_id),
-            cik=normalize_cik(str(cik)),
-            symbol=str(symbol),
-            name=str(name) if name is not None else None,
-            exchange=str(exchange) if exchange is not None else None,
-            effective_from=effective_from,
-            effective_to=effective_to,
-            source_hash=str(source_hash),
-            verification_status=cast(VerificationStatus, str(verification_status)),
-            confidence=float(confidence),
-        )
-        for (
-            security_id,
-            cik,
-            symbol,
-            name,
-            exchange,
-            effective_from,
-            effective_to,
-            source_hash,
-            verification_status,
-            confidence,
-        ) in rows
-    )
-
-
 def _yearly_resolution_rows(
     evidence: Sequence[MembershipEvidence],
     result: HistoricalUniverseReconstructionResult,
 ) -> list[dict[str, object]]:
     counts_by_year: dict[int, Counter[str]] = defaultdict(Counter)
-    ordered_evidence = tuple(sorted(evidence, key=lambda item: item.evidence_id))
     for record, resolution, issuer_resolution in zip(
-        ordered_evidence,
+        evidence,
         result.resolutions,
         result.issuer_resolutions,
         strict=True,
@@ -462,6 +293,7 @@ def _source_manifest(
     wikipedia_html: Path,
     sec_cik_lookup: Path,
     current_constituents: Path,
+    snapshot_sha256: str,
     snp_history_ref: str | None,
     wikipedia_revision: str | None,
 ) -> dict[str, object]:
@@ -470,22 +302,22 @@ def _source_manifest(
         "sources": {
             "snp_history": {
                 "path": snp_history.name,
-                "sha256": _sha256_file(snp_history),
+                "sha256": sha256_file(snp_history),
                 "git_ref": snp_history_ref,
             },
             "wikipedia_historical_components": {
                 "path": wikipedia_html.name,
-                "sha256": _sha256_file(wikipedia_html),
+                "sha256": sha256_file(wikipedia_html),
                 "revision": wikipedia_revision,
                 "title": "Historical components of the S&P 500",
             },
             "sec_cik_lookup": {
                 "path": sec_cik_lookup.name,
-                "sha256": _sha256_file(sec_cik_lookup),
+                "sha256": sha256_file(sec_cik_lookup),
             },
             "current_constituents_check": {
                 "path": current_constituents.name,
-                "sha256": _sha256_file(current_constituents),
+                "sha256": snapshot_sha256,
                 "role": "present-day reconciliation check only",
             },
         },
@@ -497,42 +329,24 @@ def build_parser() -> argparse.ArgumentParser:
         description="Run a read-only Historical Universe HU-2 audit."
     )
     parser.add_argument("--database-url", required=True)
-    parser.add_argument("--snp-history", required=True, type=Path)
-    parser.add_argument("--wikipedia-html", required=True, type=Path)
-    parser.add_argument("--sec-cik-lookup", required=True, type=Path)
+    add_source_arguments(parser)
     parser.add_argument(
         "--current-constituents",
         type=Path,
         default=Path("data/sample/sp500_tickers.json"),
     )
-    parser.add_argument("--observed-at", type=_parse_timestamp)
     parser.add_argument("--output-dir", required=True, type=Path)
-    parser.add_argument("--snp-history-ref")
-    parser.add_argument("--wikipedia-revision")
     return parser
 
 
 def main() -> int:
     args = build_parser().parse_args()
-    observed_at: datetime = args.observed_at or datetime.now(UTC)
     output_dir: Path = args.output_dir
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    evidence = load_sp500_evidence(
-        snp_history=args.snp_history,
-        wikipedia_html=args.wikipedia_html,
-        observed_at=observed_at,
-        snp_history_ref=args.snp_history_ref,
-        wikipedia_revision=args.wikipedia_revision,
-    )
-    relevant_names = tuple(record.raw_name for record in evidence if record.raw_name)
-    issuer_evidence = SecCikLookupAdapter().load(
-        args.sec_cik_lookup,
-        observed_at=observed_at,
-        restrict_to_names=relevant_names,
-    )
-    issuer_index = SecCikNameIndex(issuer_evidence)
-
+    inputs = load_audit_inputs(args)
+    evidence = inputs.evidence
+    issuer_index = inputs.issuer_index
     engine = create_db_engine(args.database_url)
     try:
         with Session(engine) as session:
@@ -546,7 +360,7 @@ def main() -> int:
                 )
                 if ticker is not None
             )
-            identities = _load_identity_records(session)
+            identities = load_identity_records(session)
             securities = load_stable_securities(session)
         result = run_hu2_reconstruction(
             evidence,
@@ -566,16 +380,16 @@ def main() -> int:
     if not deterministic_replay_match:
         raise RuntimeError("HU-2 reconstruction audit ID changed during exact replay")
 
-    current_reconciliation = _current_constituent_reconciliation(
-        args.current_constituents,
+    snapshot = load_current_security_bootstrap(args.current_constituents)
+    current_reconciliation = reconcile_current_constituents(
+        snapshot,
         production_tickers=production_tickers,
         identities=identities,
     )
 
-    ordered_evidence = tuple(sorted(evidence, key=lambda item: item.evidence_id))
     unresolved: list[dict[str, object]] = []
     for evidence_record, resolution, issuer_resolution in zip(
-        ordered_evidence,
+        evidence,
         result.resolutions,
         result.issuer_resolutions,
         strict=True,
@@ -618,11 +432,11 @@ def main() -> int:
         "evidence_count": result.audit.evidence_count,
         "source_count": result.audit.source_count,
         "source_evidence_counts": dict(
-            sorted(Counter(record.source for record in ordered_evidence).items())
+            sorted(Counter(record.source for record in evidence).items())
         ),
         "coverage_start": coverage_start,
         "coverage_end": coverage_end,
-        "issuer_name_evidence_count": len(issuer_evidence),
+        "issuer_name_evidence_count": inputs.issuer_evidence_count,
         "issuer_name_count": issuer_index.name_count,
         "issuer_resolution_counts": dict(result.audit.issuer_resolution_counts),
         "production_company_count": company_count,
@@ -659,35 +473,27 @@ def main() -> int:
         deterministic_replay_match=deterministic_replay_match,
     )
     manifest = _source_manifest(
-        observed_at=observed_at,
+        observed_at=inputs.observed_at,
         snp_history=args.snp_history,
         wikipedia_html=args.wikipedia_html,
         sec_cik_lookup=args.sec_cik_lookup,
         current_constituents=args.current_constituents,
+        snapshot_sha256=snapshot.snapshot_sha256,
         snp_history_ref=args.snp_history_ref,
         wikipedia_revision=args.wikipedia_revision,
     )
 
-    (output_dir / "coverage.json").write_text(
-        json.dumps(report, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
-    (output_dir / "source-manifest.json").write_text(
-        json.dumps(manifest, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
-    (output_dir / "remediation.json").write_text(
-        json.dumps(remediation, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
-    (output_dir / "unresolved.json").write_text(
-        json.dumps(unresolved, indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
-    (output_dir / "yearly.json").write_text(
-        json.dumps(_yearly_resolution_rows(evidence, result), indent=2, sort_keys=True) + "\n",
-        encoding="utf-8",
-    )
+    artifacts = {
+        "coverage.json": report,
+        "source-manifest.json": manifest,
+        "remediation.json": remediation,
+        "unresolved.json": unresolved,
+        "yearly.json": _yearly_resolution_rows(evidence, result),
+    }
+    for filename, payload in artifacts.items():
+        (output_dir / filename).write_text(
+            json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        )
     print(json.dumps(report, indent=2, sort_keys=True))
     return 0
 

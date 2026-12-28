@@ -1,11 +1,12 @@
+import argparse
 from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pytest
 
 from fdre.research.historical_universe import SecurityIdentityRecord
-from fdre.research.historical_universe.sources import load_sp500_evidence
-from fdre.research.historical_universe_evidence import (
+from fdre.research.historical_universe.audit_cli import add_source_arguments, load_audit_inputs
+from fdre.research.historical_universe.evidence import (
     IdentityResolution,
     MembershipEvidence,
     SnpHistoryCsvAdapter,
@@ -115,14 +116,25 @@ def test_sp500_audits_keep_both_sources_and_their_revisions(tmp_path: Path) -> N
         encoding="utf-8",
     )
 
-    records = load_sp500_evidence(
-        snp_history=csv,
-        wikipedia_html=html,
-        observed_at=OBSERVED_AT,
-        snp_history_ref="abc123",
-        wikipedia_revision="456",
-    )
-
+    sec = tmp_path / "cik.txt"
+    sec.write_text("ALPHA CORP:0000000007:\nUNRELATED:0000000008:\n", encoding="utf-8")
+    parser = argparse.ArgumentParser()
+    add_source_arguments(parser)
+    flags = [
+        "--snp-history", str(csv),
+        "--wikipedia-html", str(html),
+        "--sec-cik-lookup", str(sec),
+        "--snp-history-ref", "abc123",
+        "--wikipedia-revision", "456",
+        "--observed-at",
+    ]
+    with pytest.raises(SystemExit):
+        parser.parse_args([*flags, "2026-08-29T20:00:00"])
+    inputs = load_audit_inputs(parser.parse_args([*flags, "2026-08-29T20:00:00Z"]))
+    assert inputs.issuer_evidence_count == 1
+    assert inputs.issuer_index.lookup("Alpha Corp")[0].source_observed_at == OBSERVED_AT
+    assert not inputs.issuer_index.lookup("Unrelated")
+    records = inputs.evidence
     assert len(records) == 4
     assert tuple(sorted(records, key=lambda item: item.evidence_id)) == records
     assert {item.source_observed_at for item in records} == {OBSERVED_AT}

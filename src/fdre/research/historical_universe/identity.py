@@ -15,15 +15,15 @@ from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
-from typing import Literal
+from typing import Literal, cast
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from apps.api.app.models.companies import Company
-from apps.api.app.models.historical_universe import Security
-from fdre.research.historical_universe import SecurityIdentityRecord
-from fdre.research.historical_universe_evidence import (
+from apps.api.app.models.historical_universe import Security, SecurityIdentityPeriod
+from fdre.research.historical_universe import SecurityIdentityRecord, VerificationStatus
+from fdre.research.historical_universe.evidence import (
     IdentityResolution,
     MembershipEvidence,
     resolve_membership_evidence,
@@ -554,6 +554,46 @@ def resolve_membership_with_sec_issuer_fallback(
             reason="SEC issuer resolved but no stable common-stock security exists in FDRE",
         ),
         issuer,
+    )
+
+
+def load_identity_records(session: Session) -> tuple[SecurityIdentityRecord, ...]:
+    """Load every identity period in stable order for historical coverage audits."""
+    rows = session.execute(
+        select(
+            SecurityIdentityPeriod.security_id,
+            Company.cik,
+            SecurityIdentityPeriod.symbol,
+            SecurityIdentityPeriod.name,
+            SecurityIdentityPeriod.exchange,
+            SecurityIdentityPeriod.effective_from,
+            SecurityIdentityPeriod.effective_to,
+            SecurityIdentityPeriod.source_hash,
+            SecurityIdentityPeriod.verification_status,
+            SecurityIdentityPeriod.confidence,
+        )
+        .join(Security, Security.id == SecurityIdentityPeriod.security_id)
+        .join(Company, Company.id == Security.company_id)
+        .order_by(
+            SecurityIdentityPeriod.security_id,
+            SecurityIdentityPeriod.effective_from,
+            SecurityIdentityPeriod.id,
+        )
+    ).all()
+    return tuple(
+        SecurityIdentityRecord(
+            security_id=int(row.security_id),
+            cik=normalize_cik(str(row.cik)),
+            symbol=str(row.symbol),
+            name=str(row.name) if row.name is not None else None,
+            exchange=str(row.exchange) if row.exchange is not None else None,
+            effective_from=row.effective_from,
+            effective_to=row.effective_to,
+            source_hash=str(row.source_hash),
+            verification_status=cast(VerificationStatus, row.verification_status),
+            confidence=float(row.confidence),
+        )
+        for row in rows
     )
 
 

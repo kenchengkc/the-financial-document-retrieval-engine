@@ -17,17 +17,15 @@ from fdre.research.historical_component_history import (
     HistoricalComponentIdentityIndex,
     resolve_component_identity,
 )
-from fdre.research.historical_universe.sources import load_sp500_evidence
-from fdre.research.historical_universe_identity import (
-    SecCikLookupAdapter,
-    SecCikNameIndex,
+from fdre.research.historical_universe.audit_cli import (
+    add_source_arguments,
+    load_audit_inputs,
+)
+from fdre.research.historical_universe.identity import (
+    load_identity_records,
     load_stable_securities,
 )
-from fdre.research.historical_universe_pipeline import run_hu2_reconstruction
-from scripts.research.historical_universe.historical_universe_coverage import (
-    _load_identity_records,
-    _parse_timestamp,
-)
+from fdre.research.historical_universe.pipeline import run_hu2_reconstruction
 
 _TARGET_START = datetime(2010, 1, 1, tzinfo=UTC).date()
 _SCHEMA_VERSION = "fdre-hu2-historical-component-cik-audit-v1"
@@ -36,14 +34,9 @@ _SCHEMA_VERSION = "fdre-hu2-historical-component-cik-audit-v1"
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Measure historical component CIK recovery.")
     parser.add_argument("--database-url", required=True)
-    parser.add_argument("--snp-history", required=True, type=Path)
-    parser.add_argument("--wikipedia-html", required=True, type=Path)
-    parser.add_argument("--sec-cik-lookup", required=True, type=Path)
+    add_source_arguments(parser)
     parser.add_argument("--component-history", required=True, type=Path)
     parser.add_argument("--component-history-ref", required=True)
-    parser.add_argument("--observed-at", type=_parse_timestamp)
-    parser.add_argument("--snp-history-ref")
-    parser.add_argument("--wikipedia-revision")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--residual-output", type=Path)
     return parser
@@ -51,20 +44,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main() -> int:
     args = build_parser().parse_args()
-    observed_at: datetime = args.observed_at or datetime.now(UTC)
-    evidence = load_sp500_evidence(
-        snp_history=args.snp_history,
-        wikipedia_html=args.wikipedia_html,
-        observed_at=observed_at,
-        snp_history_ref=args.snp_history_ref,
-        wikipedia_revision=args.wikipedia_revision,
-    )
-    relevant_names = tuple(record.raw_name for record in evidence if record.raw_name)
-    sec_evidence = SecCikLookupAdapter().load(
-        args.sec_cik_lookup,
-        observed_at=observed_at,
-        restrict_to_names=relevant_names,
-    )
+    inputs = load_audit_inputs(args)
+    evidence = inputs.evidence
     component_records = HistoricalComponentHistoryAdapter(
         source_ref=args.component_history_ref
     ).load(args.component_history)
@@ -73,7 +54,7 @@ def main() -> int:
     engine = create_db_engine(args.database_url)
     try:
         with Session(engine) as session:
-            identities = _load_identity_records(session)
+            identities = load_identity_records(session)
             securities = load_stable_securities(session)
     finally:
         engine.dispose()
@@ -81,13 +62,12 @@ def main() -> int:
     baseline = run_hu2_reconstruction(
         evidence,
         identities=identities,
-        issuer_index=SecCikNameIndex(sec_evidence),
+        issuer_index=inputs.issuer_index,
         securities=securities,
     )
-    ordered = tuple(sorted(evidence, key=lambda item: item.evidence_id))
     target_rows = [
         (record, resolution)
-        for record, resolution in zip(ordered, baseline.resolutions, strict=True)
+        for record, resolution in zip(evidence, baseline.resolutions, strict=True)
         if record.effective_at >= _TARGET_START
     ]
 

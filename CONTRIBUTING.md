@@ -66,6 +66,27 @@ uv sync --frozen --extra dev --extra data
 
 When dependency declarations intentionally change, regenerate `uv.lock` with the pinned resolver and review the lockfile diff in the same pull request.
 
+## Develop with PostgreSQL
+
+After syncing the Python environment, stop the [SQLite demo](README.md#run-the-local-demo)
+if it is running. From the repository root, start PostgreSQL with pgvector, apply
+the migrations and seed the sample filing.
+
+```bash
+cp -n .env.example .env
+docker compose up -d --wait postgres
+uv run --frozen alembic upgrade head
+uv run --frozen python -m scripts.pipelines.retrieval_pipeline seed-demo
+uv run --frozen uvicorn apps.api.app.main:app --reload
+```
+
+The example configuration uses local embeddings. Before downloading real filings,
+set `SEC_USER_AGENT` in `.env` to your name and contact email. Run
+`uv run --frozen python -m scripts.pipelines.retrieval_pipeline --help` for indexing
+and evaluation commands. The [scripts guide](scripts/README.md) lists ingestion
+entry points. Paid indexing requires
+[explicit approval and a configured token price](docs/operations/cost_budget.md#paid-indexing-approval).
+
 ## Verification
 
 After syncing the environment, run the relevant checks:

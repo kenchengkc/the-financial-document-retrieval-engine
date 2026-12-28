@@ -7,7 +7,6 @@ from pathlib import Path
 import pytest
 from scripts.research.historical_universe.bootstrap_current_security_master import (
     bootstrap_current_security_master,
-    load_current_security_bootstrap,
 )
 from sqlalchemy import create_engine, func, select
 from sqlalchemy.engine import Engine
@@ -21,6 +20,11 @@ from apps.api.app.models.historical_universe import (
     SecurityIdentityPeriod,
     UniverseMembership,
 )
+from fdre.research.historical_universe.current_snapshot import (
+    load_current_security_bootstrap,
+    reconcile_current_constituents,
+)
+from fdre.research.historical_universe.identity import load_identity_records
 
 
 def _engine() -> Engine:
@@ -99,7 +103,15 @@ def test_bootstrap_creates_distinct_current_securities_without_memberships(
         goog_company_id = int(
             session.scalar(select(Company.id).where(Company.ticker == "GOOG")) or 0
         )
+        identities = load_identity_records(session)
 
+    audit = reconcile_current_constituents(
+        bootstrap, production_tickers=("GOOG", "MSFT"), identities=identities
+    )
+    assert [row.cik for row in identities] == ["0001652044", "0001652044", "0000789019"]
+    assert audit["unique_active_security_identity_count"] == 3
+    assert audit["missing_active_security_identity_symbols"] == ["CBOE"]
+    assert audit["snapshot_sha256"] == bootstrap.snapshot_sha256
     assert len(securities) == 3
     assert sum(security.company_id == goog_company_id for security in securities) == 2
     assert [period.symbol for period in periods] == ["GOOG", "GOOGL", "MSFT"]
