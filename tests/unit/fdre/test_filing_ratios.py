@@ -364,3 +364,20 @@ def test_a_segment_schedule_cannot_supply_consolidated_income() -> None:
     )
     answer = calculate_ratio(_document(raw), "operating_margin", AT).calculation
     assert answer and answer.statement_anchor and answer.statement_anchor.concept == "NetIncomeLoss"
+
+
+def test_reported_sales_may_include_assessed_tax_but_cannot_mix_bases() -> None:
+    gross = _row(
+        "gross",
+        "RevenueFromContractWithCustomerIncludingAssessedTax",
+        "500",
+        "quarter",
+        'scale="3"',
+    )
+    net = _row(
+        "net", "RevenueFromContractWithCustomerExcludingAssessedTax", "450", "quarter", 'scale="3"'
+    )
+    answer = calculate_ratio(_document(_filing(INCOME, gross)), "operating_margin", AT).calculation
+    assert answer and answer.denominator.fact_id == "gross" and answer.value == Decimal("-6.80")
+    mixed = _document(_filing(INCOME, gross, net))
+    assert calculate_ratio(mixed, "operating_margin", AT).reason == "conflicting_inputs"
