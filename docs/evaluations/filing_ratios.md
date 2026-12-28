@@ -60,3 +60,14 @@ and keep every outcome. No substitutions. Quarter and year-to-date figures
 can share an end date. Compare first-match and checked selection with the
 same scoring rules as above. Require a paired gain without additional wrong
 answers or early releases to claim an improvement on these filings.
+
+## First quarterly run
+
+Both methods selected 14/14 supported pairs and made two unsupported
+calculations in six negative cases. The checked path abstained 20/20 times
+before acceptance. Input names covered 14/14 sources versus 12/14 for
+metric names. Neither calculation method beat the other on this split.
+
+Disney and Honeywell tagged total segment profit as `OperatingIncomeLoss`
+without dimensions. The statements reconcile that profit to pretax income.
+The consolidated income statements give no GAAP operating subtotal.
