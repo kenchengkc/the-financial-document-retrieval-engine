@@ -126,34 +126,35 @@ class DenseRetriever:
             )
             session.execute(text(f"SET LOCAL hnsw.ef_search = {ef_search}"))
 
-        shortlist = use_halfvec and not filters.tickers and not exact_filtered_window
+        use_shortlist = use_halfvec and not filters.tickers
         distance: ColumnElement[float] = base_distance.label("distance")
         # Generic plans need the fixed model constants to match the partial HNSW index.
         statement = (
             select(Chunk, distance)
             .join(Embedding, Embedding.chunk_id == Chunk.id)
             .where(
-                Embedding.provider == literal(self.provider.name, literal_execute=shortlist),
-                Embedding.model == literal(self.provider.model, literal_execute=shortlist),
+                Embedding.provider == literal(self.provider.name, literal_execute=use_shortlist),
+                Embedding.model == literal(self.provider.model, literal_execute=use_shortlist),
                 Embedding.dimensions
-                == literal(self.provider.dimensions, literal_execute=shortlist),
+                == literal(self.provider.dimensions, literal_execute=use_shortlist),
             )
         )
         statement = apply_filing_filters(statement, filters)
-        if shortlist:
-            # Apply eligibility before LIMIT. Only distance belongs in the indexed order.
-            neighbors = (
-                statement.with_only_columns(Chunk.id, distance)
-                .order_by(distance)
-                .limit(literal(3 * limit, literal_execute=True))
-                .subquery()
-            )
+        order = func.abs(distance) if exact_filtered_window else distance
+        if use_shortlist:
+            # Rank eligible IDs before fetching passage text. HNSW needs a distance-only
+            # order, while exact searches can break ties before the first limit.
+            ranked = statement.with_only_columns(Chunk.id, distance)
+            if exact_filtered_window:
+                ranked = ranked.order_by(order, Chunk.id).limit(limit)
+            else:
+                ranked = ranked.order_by(distance).limit(literal(3 * limit, literal_execute=True))
+            neighbors = ranked.subquery()
             distance = neighbors.c.distance
             statement = select(Chunk, distance).join(neighbors, neighbors.c.id == Chunk.id)
+            # Re-sort by the returned cosine distance, even when HNSW sees a near tie.
+            order = func.abs(distance)
 
-        # Cosine distances are nonnegative. Force a fresh sort for exact scopes and
-        # for near ties where HNSW's internal order differs from the returned scores.
-        order = func.abs(distance) if exact_filtered_window or shortlist else distance
         rows = session.execute(statement.order_by(order, Chunk.id).limit(limit)).all()
         return [
             RetrievalCandidate(
