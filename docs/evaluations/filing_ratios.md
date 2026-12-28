@@ -32,3 +32,15 @@ A vertical bar separates accepted duplicate IDs for the same input.
 
 This is a filing-level test. It cannot measure issuer search, deployed hybrid
 retrieval or free-form question answering.
+
+## First external run
+
+The first run found both inputs and the correct value in 9 of 11 answerable
+cases. The first-match rule found 10 pairs, including one that the checked
+path declined. Both abstained on GE's missing GAAP operating income. All 12
+early queries abstained. BM25 covered 4 pairs by metric name and 7 by inputs.
+
+Both missed answers involved total revenue and a narrower customer-contract
+amount. Cheniere reports 19,976 and 19,464 million dollars. Viper reports
+1,395 and 1,346 million. Choosing the first match gets Cheniere right and
+Viper wrong. Rejecting both avoids the error but loses a valid answer.
