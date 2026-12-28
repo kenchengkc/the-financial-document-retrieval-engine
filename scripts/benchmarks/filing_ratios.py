@@ -1,4 +1,4 @@
-"""Offline, known-accession source and calculation checks on byte-pinned filings."""
+"""Check calculations against byte-pinned filings from a directory or the SEC."""
 
 from __future__ import annotations
 
@@ -6,7 +6,9 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 from collections import Counter, defaultdict
+from contextlib import nullcontext
 from datetime import date, datetime, timedelta
 from decimal import ROUND_HALF_EVEN, Decimal
 from pathlib import Path
@@ -15,7 +17,7 @@ from typing import cast
 from lxml import etree
 
 from apps.api.app.models import Company, Document
-from fdre.ingestion.sec_client import build_primary_document_url
+from fdre.ingestion.sec_client import SECClient, build_primary_document_url
 from fdre.parsing.ratio_cells import ASSETS, INCOME, LIABILITIES, REVENUE, RatioCell
 from fdre.research.filing_ratios import (
     RatioCalculation,
@@ -35,9 +37,22 @@ TERMS = {
 Case = dict[str, str]
 
 
-def _document(row: Case, raw: bytes) -> Document:
-    if hashlib.sha256(raw).hexdigest() != row["sha256"]:
+def _static_bytes(row: Case, raw: bytes) -> bytes:
+    # A changing SEC script URL is outside the pinned statement. Never run it.
+    if hashlib.sha256(raw).hexdigest() == row["sha256"]:
+        return raw
+    static = re.sub(rb'<script type="text/javascript"  src="[^"]+"></script>(?=</body>)', b"", raw)
+    if hashlib.sha256(static).hexdigest() != row["sha256"]:
         raise ValueError(f"Unexpected bytes for {row['accession']}")
+    return static
+
+
+def _url(row: Case) -> str:
+    return build_primary_document_url(row["cik"], row["accession"], row["filename"])
+
+
+def _document(row: Case, raw: bytes) -> Document:
+    raw = _static_bytes(row, raw)
     at = datetime.fromisoformat(row["available_at"])
     doc = Document(
         company=Company(cik=row["cik"], ticker=row["ticker"], name=row["ticker"]),
@@ -48,9 +63,7 @@ def _document(row: Case, raw: bytes) -> Document:
         available_at=at,
         accepted_at=at,
         accession_number=row["accession"],
-        primary_document_url=build_primary_document_url(
-            row["cik"], row["accession"], row["filename"]
-        ),
+        primary_document_url=_url(row),
         sha256_hash=row["sha256"],
     )
     index_ratio_cells(doc, raw)
@@ -117,7 +130,7 @@ def _covered(row: Case, texts: list[str], ids: list[set[str]], query: str) -> bo
     )
 
 
-def evaluate(html: Path, split: str, *, check_examples: bool = False) -> Counter[str]:
+def evaluate(source: Path | SECClient, split: str, *, check_examples: bool = False) -> Counter[str]:
     filings: dict[str, list[Case]] = defaultdict(list)
     with CASES.open() as fp:
         for row in csv.DictReader(fp):
@@ -128,7 +141,11 @@ def evaluate(html: Path, split: str, *, check_examples: bool = False) -> Counter
     stats = Counter(filings=len(filings))
     answers: dict[tuple[str, str], RatioCalculation] = {}
     for accession, rows in filings.items():
-        raw = (html / rows[0]["fixture"]).read_bytes()
+        raw = (
+            (source / rows[0]["fixture"]).read_bytes()
+            if isinstance(source, Path)
+            else source.get_bytes(_url(rows[0]))
+        )
         doc = _document(rows[0], raw)
         texts, ids = _tables(raw)
         for row in rows:
@@ -178,14 +195,24 @@ def evaluate(html: Path, split: str, *, check_examples: bool = False) -> Counter
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--html", type=Path, required=True, help="edgartools tests/fixtures/html")
+    inputs = parser.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--html", type=Path, help="Offline fixture root")
+    inputs.add_argument("--sec", action="store_true", help="Use the SEC client and its local cache")
     parser.add_argument(
-        "--split", choices=["development", "external", "quarterly", "all"], default="all"
+        "--split",
+        choices=["development", "external", "quarterly", "confirmation", "all"],
+        default="all",
     )
     args = parser.parse_args()
-    for split in ("development", "external", "quarterly") if args.split == "all" else (args.split,):
-        scores = evaluate(args.html, split, check_examples=split == "development")
-        print(split, json.dumps(scores, sort_keys=True))
+    splits = (
+        ("development", "external", "quarterly", "confirmation")
+        if args.split == "all"
+        else (args.split,)
+    )
+    with SECClient.from_settings() if args.sec else nullcontext(args.html) as source:
+        for split in splits:
+            scores = evaluate(source, split, check_examples=split == "development")
+            print(split, json.dumps(scores, sort_keys=True))
 
 
 if __name__ == "__main__":

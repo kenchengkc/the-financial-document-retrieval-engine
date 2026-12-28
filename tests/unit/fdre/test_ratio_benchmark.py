@@ -1,9 +1,17 @@
 from __future__ import annotations
 
 import csv
+import hashlib
 
 import pytest
-from scripts.benchmarks.filing_ratios import CASES, TERMS, _covered, _document, _tables
+from scripts.benchmarks.filing_ratios import (
+    CASES,
+    TERMS,
+    _covered,
+    _document,
+    _static_bytes,
+    _tables,
+)
 
 
 def test_support_can_span_tables_or_use_an_alternative() -> None:
@@ -47,3 +55,15 @@ def test_manifest_is_unique_and_rejects_different_bytes() -> None:
             with pytest.raises(ValueError, match="Unexpected bytes"):
                 _document(row, b"wrong file")
     assert seen
+
+
+def test_sec_replay_only_allows_the_changing_trailing_script() -> None:
+
+    raw = b'<html><body>data<script type="text/javascript"  src="dynamic"></script></body></html>'
+    expected = b"<html><body>data</body></html>"
+    row = {"sha256": hashlib.sha256(expected).hexdigest(), "accession": "example"}
+    assert _static_bytes(row, raw) == _static_bytes(row, expected) == expected
+    with pytest.raises(ValueError, match="example"):
+        _static_bytes(row, raw.replace(b"data", b"other"))
+    with pytest.raises(ValueError, match="example"):
+        _static_bytes(row, raw.replace(b"></script>", b">content</script>"))
