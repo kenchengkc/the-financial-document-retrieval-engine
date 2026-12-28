@@ -147,10 +147,12 @@ def read_ratio_cells(raw: bytes, *, cik: str, end: date) -> list[RatioCell]:
         and _qname(unit[0], (unit[0].text or "").strip())
         == ("http://www.xbrl.org/2003/iso4217", "USD")
     }
+    # A layout table can wrap several independent statements. Number every
+    # table in document order so each fact can use its nearest ancestor.
     tables = {
         table: i
         for i, table in enumerate(
-            root.xpath("//h:body//h:table[not(ancestor::h:table)]", namespaces={"h": _HTML[1:-1]}),
+            root.xpath("//h:body//h:table", namespaces={"h": _HTML[1:-1]}),
             1,
         )
     }

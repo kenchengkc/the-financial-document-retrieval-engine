@@ -133,23 +133,18 @@ def _utc(value: datetime) -> datetime:
 def _income_statement(
     cells: list[RatioCell], source: FilingSource
 ) -> tuple[list[RatioCell], list[RatioCell], dict[tuple[int, str], RatioCell]]:
-    # The quarter and the year-to-date total can share an end date.
+    # Exclude segment and adjusted figures from all three statement roles.
     low, high = (350, 375) if source.form_type == "10-K" else (80, 100)
     period = [
         c
         for c in cells
         if c.period_start is not None
         and low <= (source.period_end - c.period_start).days + 1 <= high
+        and not re.search(r"\b(segments?|adjusted|non[- \u2010-\u2014]?gaap)\b", c.label, re.I)
     ]
     # A segment schedule can report undimensioned OperatingIncomeLoss too.
     anchors = {(c.table, c.context_id): c for c in period if c.concept in STATEMENT_ANCHORS}
-    income = [
-        c
-        for c in period
-        if c.concept == INCOME
-        and (c.table, c.context_id) in anchors
-        and not re.search(r"\b(segment|adjusted|non[- ]?gaap)\b", c.label, re.I)
-    ]
+    income = [c for c in period if c.concept == INCOME and (c.table, c.context_id) in anchors]
     statements = {(c.table, c.context_id) for c in income}
     # Mixed revenue streams can make customer contracts just one component.
     totals = {
@@ -198,7 +193,6 @@ def calculate_ratio(doc: Document, metric: RatioMetric, as_of: datetime) -> Rati
     else:
         numerators = [c for c in cells if c.concept == ASSETS]
         denominators = [c for c in cells if c.concept == LIABILITIES]
-        anchors = {}
     if not numerators or not denominators:
         return RatioResult(reason="missing_inputs")
     # Repeated disclosures may agree. Never choose a number by row order if they differ.
@@ -208,18 +202,21 @@ def calculate_ratio(doc: Document, metric: RatioMetric, as_of: datetime) -> Rati
         or len({c.amount for c in denominators}) != 1
     ):
         return RatioResult(reason="conflicting_inputs")
-    top = numerators[0]
-    anchor = anchors.get((top.table, top.context_id))
-    bottom = next(
-        (
-            c
-            for c in denominators
-            if not margin or (c.table, c.context_id) == (top.table, top.context_id)
-        ),
-        None,
-    )
-    if bottom is None:
-        return RatioResult(reason="missing_inputs")
+    anchor: RatioCell | None = None
+    if margin:
+        # An earlier summary may repeat income without reporting revenue.
+        by_statement: dict[tuple[int, str], RatioCell] = {}
+        for cell in denominators:
+            by_statement.setdefault((cell.table, cell.context_id), cell)
+        for top in numerators:
+            key = (top.table, top.context_id)
+            if key in by_statement:
+                bottom, anchor = by_statement[key], anchors[key]
+                break
+        else:
+            return RatioResult(reason="missing_inputs")
+    else:
+        top, bottom = numerators[0], denominators[0]
     if top.fact_id == bottom.fact_id:
         return RatioResult(reason="unverified_source")
     if bottom.amount <= 0:

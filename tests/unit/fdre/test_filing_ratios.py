@@ -366,6 +366,42 @@ def test_a_segment_schedule_cannot_supply_consolidated_income() -> None:
     assert answer and answer.statement_anchor and answer.statement_anchor.concept == "NetIncomeLoss"
 
 
+@pytest.mark.parametrize(
+    ("concept", "label"),
+    [
+        ("Revenues", "Total segment revenue"),
+        ("Revenues", "Non-GAAP sales"),
+        ("OperatingIncomeLoss", "Non\u2011GAAP profit"),
+        ("IncomeTaxExpenseBenefit", "Adjusted tax expense"),
+    ],
+)
+def test_every_statement_cell_must_support_consolidated_income(concept: str, label: str) -> None:
+    table = _table(INCOME, REVENUE, TAX).replace(f">{concept}<", f">{label}<")
+    doc = _document(_filing(table, statement=False))
+    assert calculate_ratio(doc, "operating_margin", AT).reason == "missing_inputs"
+
+
+def test_layout_table_cannot_join_independent_statements() -> None:
+    rows = f"<tr><td>{_table(INCOME, REVENUE)}</td></tr><tr><td>{TAX}</td></tr>"
+    doc = _document(_filing(f"<table>{rows}</table>", statement=False))
+    assert calculate_ratio(doc, "operating_margin", AT).reason == "missing_inputs"
+    nested = f"<table><tr><td>{_table(INCOME, REVENUE, TAX)}</td></tr></table>"
+    doc = _document(_filing(nested, statement=False))
+    answer = calculate_ratio(doc, "operating_margin", AT).calculation
+    assert answer and answer.numerator.table == answer.denominator.table == 2
+
+
+def test_agreeing_summary_does_not_mask_a_complete_statement() -> None:
+    summary = _table(INCOME.replace('id="i"', 'id="i2"'), TAX.replace('id="tax"', 'id="tax2"'))
+    statement = _table(INCOME, REVENUE, TAX)
+    for tables in ((summary, statement), (statement, summary)):
+        doc = _document(_filing(*tables, statement=False))
+        answer = calculate_ratio(doc, "operating_margin", AT).calculation
+        assert answer and answer.numerator.fact_id == "i" and answer.value == Decimal("-13.60")
+    doc = _document(_filing(summary.replace("34", "76"), statement, statement=False))
+    assert calculate_ratio(doc, "operating_margin", AT).reason == "conflicting_inputs"
+
+
 def test_reported_sales_may_include_assessed_tax_but_cannot_mix_bases() -> None:
     gross = _row(
         "gross",
