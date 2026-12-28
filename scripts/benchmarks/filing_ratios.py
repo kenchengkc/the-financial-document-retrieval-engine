@@ -34,6 +34,7 @@ TERMS = {
     "current_ratio": "current assets current liabilities",
     "operating_margin": "operating income revenue",
 }
+SPLITS = ("development", "external", "quarterly", "confirmation", "q3", "utilities")
 Case = dict[str, str]
 
 
@@ -198,17 +199,9 @@ def main() -> None:
     inputs = parser.add_mutually_exclusive_group(required=True)
     inputs.add_argument("--html", type=Path, help="Offline fixture root")
     inputs.add_argument("--sec", action="store_true", help="Use the SEC client and its local cache")
-    parser.add_argument(
-        "--split",
-        choices=["development", "external", "quarterly", "confirmation", "all"],
-        default="all",
-    )
+    parser.add_argument("--split", choices=[*SPLITS, "all"], default="all")
     args = parser.parse_args()
-    splits = (
-        ("development", "external", "quarterly", "confirmation")
-        if args.split == "all"
-        else (args.split,)
-    )
+    splits = SPLITS if args.split == "all" else (args.split,)
     with SECClient.from_settings() if args.sec else nullcontext(args.html) as source:
         for split in splits:
             scores = evaluate(source, split, check_examples=split == "development")
