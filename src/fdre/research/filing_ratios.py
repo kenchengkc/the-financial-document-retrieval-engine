@@ -163,6 +163,29 @@ def _income_statement(
     return income, revenue, anchors
 
 
+def _consistent_inputs(cells: list[RatioCell]) -> list[RatioCell]:
+    """Keep the most precise copies of a rounded fact. XBRL OIM §6.2.1."""
+    if len({c.amount for c in cells}) <= 1:
+        return cells
+    if len({(c.namespace, c.concept, c.context_id) for c in cells}) != 1:
+        return []
+
+    levels: dict[int, Decimal] = {}
+    for cell in cells:
+        d = cell.decimals
+        if d is None or levels.setdefault(d, cell.amount) != cell.amount:
+            return []
+    # Decimals describes accuracy in dollars after applying the display scale.
+    # Test all intervals together. Agreement with one coarse copy is insufficient.
+    with localcontext() as ctx:
+        ctx.prec = 128
+        bounds = [(value, Decimal(5).scaleb(-d - 1)) for d, value in levels.items()]
+        if max(x - half for x, half in bounds) > min(x + half for x, half in bounds):
+            return []
+    finest = max(levels)
+    return [c for c in cells if c.decimals == finest]
+
+
 def calculate_ratio(doc: Document, metric: RatioMetric, as_of: datetime) -> RatioResult:
     if as_of.utcoffset() is None:
         raise ValueError("as_of must include a UTC offset")
@@ -194,11 +217,12 @@ def calculate_ratio(doc: Document, metric: RatioMetric, as_of: datetime) -> Rati
         denominators = [c for c in cells if c.concept == LIABILITIES]
     if not numerators or not denominators:
         return RatioResult(reason="missing_inputs")
-    # Repeated disclosures may agree. Never choose a number by row order if they differ.
+    numerators = _consistent_inputs(numerators)
+    denominators = _consistent_inputs(denominators)
     if (
-        len({c.period_start for c in numerators + denominators}) != 1
-        or len({c.amount for c in numerators}) != 1
-        or len({c.amount for c in denominators}) != 1
+        not numerators
+        or not denominators
+        or len({c.period_start for c in numerators + denominators}) != 1
     ):
         return RatioResult(reason="conflicting_inputs")
     anchor: RatioCell | None = None

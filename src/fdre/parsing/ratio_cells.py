@@ -38,11 +38,13 @@ class RatioCell(BaseModel):
     fact_id: str = Field(pattern=r"^[A-Za-z_][A-Za-z0-9._-]*$", max_length=128)
     table: int = Field(gt=0)
     context_id: str
+    namespace: str
     concept: str
     period_start: date | None
     label: str
     displayed: str
     scale: int = Field(ge=-12, le=12)
+    decimals: int | None = Field(ge=-12, le=12)
     amount: Decimal = Field(max_digits=72, decimal_places=36)
 
     @field_serializer("amount", when_used="json")
@@ -201,16 +203,20 @@ def read_ratio_cells(raw: bytes, *, cik: str, end: date) -> list[RatioCell]:
             if concept not in STATEMENT_ANCHORS:
                 uncitable.add(contexts[context])
             continue
+        precision = node.get("decimals", "")
+        decimals = int(precision) if re.fullmatch(r"[+-]?[0-9]{1,2}", precision) else None
         cells.append(
             RatioCell(
                 fact_id=anchor,
                 table=table,
                 context_id=context,
+                namespace=namespace,
                 concept=concept,
                 period_start=contexts[context],
                 label=label,
                 displayed=displayed,
                 scale=int(exponent),
+                decimals=decimals if decimals is not None and abs(decimals) <= 12 else None,
                 amount=amount,
             )
         )

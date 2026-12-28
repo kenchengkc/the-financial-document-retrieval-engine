@@ -420,3 +420,51 @@ def test_reported_sales_may_include_assessed_tax_but_cannot_mix_bases() -> None:
     assert answer and answer.denominator.fact_id == "gross" and answer.value == Decimal("-6.80")
     mixed = _document(_filing(INCOME, gross, net))
     assert calculate_ratio(mixed, "operating_margin", AT).reason == "conflicting_inputs"
+
+
+def test_rounded_notes_do_not_override_a_more_precise_complete_statement() -> None:
+    income = INCOME.replace("34", "629737")
+    sales = REVENUE.replace("250", "2978890")
+    statement = _table(income, sales, TAX)
+    note = (
+        _table(
+            income.replace('id="i"', 'id="in"').replace("629737", "629.7"),
+            sales.replace('id="r"', 'id="rn"').replace("2978890", "2978.9"),
+            TAX.replace('id="tax"', 'id="tn"'),
+        )
+        .replace('scale="3"', 'scale="6"')
+        .replace('decimals="-3"', 'decimals="-5"')
+    )
+    for tables in ((statement, note), (note, statement)):
+        doc = _document(_filing(*tables, statement=False))
+        result = calculate_ratio(doc, "operating_margin", AT).calculation
+        assert result and result.value == Decimal("-21.14")
+        assert result.numerator.fact_id == "i" and result.denominator.fact_id == "r"
+        assert result.numerator.decimals == result.denominator.decimals == -3
+
+    # The precise cells must still form a complete statement together.
+    incomplete = _document(_filing(_table(income, TAX), sales, note, statement=False))
+    assert calculate_ratio(incomplete, "operating_margin", AT).calculation is None
+
+
+def test_rounding_cannot_resolve_different_concepts_or_inconsistent_reports() -> None:
+    exact = REVENUE.replace("250", "2501")
+    coarse = (
+        REVENUE.replace('id="r"', 'id="coarse"')
+        .replace("250", "2.5")
+        .replace('scale="3"', 'scale="6"')
+        .replace('decimals="-3"', 'decimals="-5"')
+    )
+    # Each of 2,499 and 2,501 thousand rounds to 2.5 million. They still disagree.
+    conflicting = exact.replace('id="r"', 'id="other"').replace("2501", "2499")
+    for other in (
+        coarse + conflicting,
+        coarse.replace("2.5", "2.6"),
+        coarse.replace("Revenues", "SalesRevenueNet"),
+        coarse.replace('decimals="-5"', 'decimals="INF"'),
+        coarse.replace('decimals="-5"', 'decimals="-3000000"'),
+        coarse.replace('decimals="-5"', ""),
+        coarse.replace('decimals="-5"', 'decimals="-3"'),
+    ):
+        doc = _document(_filing(INCOME, exact, other))
+        assert calculate_ratio(doc, "operating_margin", AT).reason == "conflicting_inputs"
