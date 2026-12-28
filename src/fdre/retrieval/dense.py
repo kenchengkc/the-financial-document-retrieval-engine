@@ -4,7 +4,7 @@ from collections.abc import Iterable
 from typing import Protocol, SupportsFloat, SupportsIndex, runtime_checkable
 
 from pgvector.sqlalchemy import HALFVEC
-from sqlalchemy import cast, func, select, text
+from sqlalchemy import cast, func, literal, select, text
 from sqlalchemy.orm import Session
 from sqlalchemy.sql import ColumnElement
 
@@ -118,12 +118,6 @@ class DenseRetriever:
                 and filters.accepted_at_to is not None
             )
         )
-        distance: ColumnElement[float] = (
-            func.abs(base_distance).label("distance")
-            if exact_filtered_window
-            else base_distance.label("distance")
-        )
-
         if not exact_filtered_window:
             ef_search = (
                 FILTERED_HNSW_EF_SEARCH
@@ -132,31 +126,35 @@ class DenseRetriever:
             )
             session.execute(text(f"SET LOCAL hnsw.ef_search = {ef_search}"))
 
-        model_filters = (
-            Embedding.provider == self.provider.name,
-            Embedding.model == self.provider.model,
-            Embedding.dimensions == self.provider.dimensions,
-        )
+        shortlist = use_halfvec and not filters.tickers and not exact_filtered_window
+        distance: ColumnElement[float] = base_distance.label("distance")
+        # Generic plans need the fixed model constants to match the partial HNSW index.
         statement = (
             select(Chunk, distance)
             .join(Embedding, Embedding.chunk_id == Chunk.id)
-            .where(*model_filters)
+            .where(
+                Embedding.provider == literal(self.provider.name, literal_execute=shortlist),
+                Embedding.model == literal(self.provider.model, literal_execute=shortlist),
+                Embedding.dimensions
+                == literal(self.provider.dimensions, literal_execute=shortlist),
+            )
         )
-        if use_halfvec and not filters.tickers:
-            # HNSW can serve the distance-only order. Break ties by chunk ID after
-            # the shortlist has been joined to the filings and filtered.
-            neighbor_ids = session.scalars(
-                select(Embedding.chunk_id)
-                .where(*model_filters)
-                .order_by(distance)
-                .limit(max(limit * 3, limit))
-            ).all()
-            if not neighbor_ids:
-                return []
-            statement = statement.where(Chunk.id.in_(neighbor_ids))
-
         statement = apply_filing_filters(statement, filters)
-        rows = session.execute(statement.order_by(distance, Chunk.id).limit(limit)).all()
+        if shortlist:
+            # Apply eligibility before LIMIT. Only distance belongs in the indexed order.
+            neighbors = (
+                statement.with_only_columns(Chunk.id, distance)
+                .order_by(distance)
+                .limit(literal(3 * limit, literal_execute=True))
+                .subquery()
+            )
+            distance = neighbors.c.distance
+            statement = select(Chunk, distance).join(neighbors, neighbors.c.id == Chunk.id)
+
+        # Cosine distances are nonnegative. Force a fresh sort for exact scopes and
+        # for near ties where HNSW's internal order differs from the returned scores.
+        order = func.abs(distance) if exact_filtered_window or shortlist else distance
+        rows = session.execute(statement.order_by(order, Chunk.id).limit(limit)).all()
         return [
             RetrievalCandidate(
                 chunk_id=chunk.id,

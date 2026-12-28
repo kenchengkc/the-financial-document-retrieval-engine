@@ -530,7 +530,7 @@ def test_postgres_retrieval_indexes_support_indexed_plans() -> None:
             _context: Any,
             _executemany: bool,
         ) -> None:
-            if statement.startswith("SELECT embeddings.chunk_id"):
+            if statement.startswith("SELECT") and "JOIN embeddings" in statement:
                 statements.append((statement, parameters))
 
         event.listen(connection, "before_cursor_execute", capture_query)

@@ -10,6 +10,7 @@ from alembic import command
 from alembic.config import Config
 from httpx import Response
 from sqlalchemy import create_engine, event, select
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 from apps.api.app.config import Settings
@@ -211,19 +212,35 @@ def test_retrieval_filters_by_exact_accession() -> None:
             assert accessions == {"0001045810-25-000023"}
 
 
-def test_postgres_searches_agree_on_eligible_filings() -> None:
+@pytest.fixture
+def retrieval_engine() -> Engine:
     database_url = os.getenv("FDRE_POSTGRES_TEST_URL")
     if not database_url:
         pytest.skip("FDRE_POSTGRES_TEST_URL is required for PostgreSQL retrieval")
     config = Config(Path(__file__).resolve().parents[3] / "alembic.ini")
     config.set_main_option("sqlalchemy.url", database_url)
     command.upgrade(config, "head")
+    return create_engine(database_url)
 
+
+def _dense_chunk(document: Document, vector: list[float]) -> Chunk:
+    return Chunk(
+        document=document,
+        element=DocumentElement(document=document, element_type="text"),
+        chunk_text="turbine",
+        chunk_type="text",
+        embeddings=[
+            Embedding(provider="voyage", model="voyage-4-large", dimensions=512, vector=vector)
+        ],
+    )
+
+
+def test_postgres_searches_agree_on_eligible_filings(retrieval_engine: Engine) -> None:
     cutoff = datetime(2025, 6, 1, tzinfo=UTC)
     vector = [0.01] * 512
     dense = DenseRetriever(VoyageEmbeddingProvider(api_key="unused"))
     sparse = SparseRetriever()
-    with Session(create_engine(database_url)) as session:
+    with Session(retrieval_engine) as session:
         company = Company(ticker="SCOPE", cik="0000007777", name="Scope Test")
         chunk_ids: dict[str, int] = {}
         archive = {"research_archive": {"profile": RESEARCH_ARCHIVE_PROFILE}}
@@ -242,15 +259,7 @@ def test_postgres_searches_agree_on_eligible_filings() -> None:
                 is_amendment=is_amendment,
                 metadata_json=metadata,
             )
-            chunk = Chunk(
-                document=document,
-                element=DocumentElement(document=document, element_type="text"),
-                chunk_text="turbine",
-                chunk_type="text",
-            )
-            chunk.embeddings.append(
-                Embedding(provider="voyage", model="voyage-4-large", dimensions=512, vector=vector)
-            )
+            chunk = _dense_chunk(document, vector)
             session.add(chunk)
             session.flush()
             chunk_ids[accession] = chunk.id
@@ -275,6 +284,49 @@ def test_postgres_searches_agree_on_eligible_filings() -> None:
                 assert [hit.chunk_id for hit in matches] == [chunk_ids[accession]]
                 matches = sparse.search(session, "turbine", filters=filters, limit=10)
                 assert [hit.chunk_id for hit in matches] == [chunk_ids[accession]]
+
+
+@pytest.mark.parametrize("scope", ["cutoff", "accession"])
+def test_postgres_closer_out_of_scope_chunks_cannot_displace_matches(
+    retrieval_engine: Engine, scope: str
+) -> None:
+    cutoff = datetime(2025, 6, 1, tzinfo=UTC)
+    dense = DenseRetriever(VoyageEmbeddingProvider(api_key="unused"))
+    query = [1.0, 0.0] + [0.0] * 510
+    filters = (
+        SearchFilters(as_of=cutoff)
+        if scope == "cutoff"
+        else SearchFilters(accession_numbers=["selected"])
+    )
+    with Session(retrieval_engine) as session:
+        company = Company(ticker="RANK", cik="0000007778", name="Rank Test")
+
+        def filing(accession: str, at: datetime | None) -> Document:
+            return Document(
+                company=company,
+                source_type="sec",
+                form_type="10-K",
+                accession_number=accession,
+                available_at=at,
+            )
+
+        def matches() -> list[int]:
+            hits = dense.search_with_vector(session, query, filters=filters, limit=2)
+            return [hit.chunk_id for hit in hits]
+
+        selected = filing("selected", cutoff)
+        chunks = [_dense_chunk(selected, [0.8, 0.6] + [0.0] * 510) for _ in range(2)]
+        session.add_all(chunks)
+        session.flush()
+        expected = sorted(chunk.id for chunk in chunks)
+        assert matches() == expected
+
+        # More than three times the requested count, all strictly closer.
+        later = filing("later", cutoff + timedelta(seconds=1))
+        session.add_all(_dense_chunk(later, query) for _ in range(7))
+        session.add(_dense_chunk(filing("unknown", None), query))
+        session.flush()
+        assert matches() == expected
 
 
 def test_expand_with_neighbors_adds_adjacent_chunks() -> None:
