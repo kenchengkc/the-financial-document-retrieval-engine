@@ -85,3 +85,12 @@ KHC, GM, F, DAL and UAL. The initial 20-name list lost CAT, NKE, PFE, C and
 GS because their filings were in the original exploratory data. No other
 exclusions or replacements. Compare correct pairs and unsupported answers
 separately. Report counts even when tied.
+
+On the first run both selectors recovered 27 of 28 supported pairs and
+withheld answers on both unsupported requests. All 30 early requests
+abstained. The methods tied. Both missed Kraft Heinz's net sales, tagged
+as customer-contract revenue **including** assessed tax.
+
+BM25 coverage rose from 15/28 with metric names to 24/28 with input
+names. Ten cases improved and one regressed. This comparison uses only
+the tables in a known filing. It does not test deployed search.
