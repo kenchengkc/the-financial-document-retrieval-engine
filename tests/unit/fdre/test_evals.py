@@ -100,6 +100,15 @@ def test_stable_evidence_reference_normalizes_and_validates() -> None:
     assert normalize_evidence_text("  A\n B  ") == "a b"
 
 
+def test_reference_cannot_match_every_passage_after_normalization() -> None:
+    with pytest.raises(ValueError, match="blank"):
+        EvidenceReference(
+            accession_number="0000320193-25-000079",
+            normalized_quote=" \n\t ",
+            content_fingerprint=evidence_fingerprint(""),
+        )
+
+
 def test_eval_records_latency_abstention_entity_and_cost() -> None:
     question = EvalQuestion(
         question="What did Apple disclose?",
@@ -316,6 +325,115 @@ def _make_ranked_candidates(count: int) -> list[RetrievalCandidate]:
         )
         for i in range(1, count + 1)
     ]
+
+
+@pytest.mark.parametrize(
+    ("split", "answerable", "tables"),
+    [("development", 75, 11), ("holdout", 35, 5)],
+)
+def test_published_references_reach_perfect_recall(
+    split: str, answerable: int, tables: int
+) -> None:
+    """Exercise scoring alone, without searching or editing the benchmark."""
+    questions = load_jsonl_dataset(Path("data/evals/retrieval_benchmark.jsonl"))
+
+    def oracle(question: EvalQuestion) -> EvaluationOutcome:
+        return EvaluationOutcome(
+            candidates=[
+                RetrievalCandidate(
+                    chunk_id=i,
+                    text=ref.normalized_quote,
+                    metadata={"accession_number": ref.accession_number, "section": ref.section},
+                )
+                for i, ref in enumerate(question.relevant_evidence)
+            ],
+            abstained=question.should_abstain,
+            citations=tuple(question.relevant_evidence),
+        )
+
+    metric = evaluate_variants(
+        [q for q in questions if q.split == split], {"oracle": oracle}, k=1
+    )[0]
+    assert metric.recall_at_k == metric.precision_at_k == metric.mrr == metric.ndcg_at_k == 1.0
+    assert metric.abstention_macro_f1 == metric.citation_precision == 1.0
+    assert metric.question_count == answerable + 5
+    assert metric.answerable_question_count == answerable
+    assert metric.table_question_count == tables
+    assert metric.abstention_question_count == 5
+
+
+def test_abstention_decisions_are_independent_of_retrieval() -> None:
+    questions = [
+        EvalQuestion(question="A", relevant_chunk_ids=[1]),
+        EvalQuestion(question="B", relevant_chunk_ids=[1], expected_tickers=["TEST"]),
+        EvalQuestion(question="C", should_abstain=True),
+    ]
+    # B misses. C has distractors but the answerer declines to answer.
+    candidates = _make_ranked_candidates(1)
+
+    def variant(q: EvalQuestion) -> EvaluationOutcome:
+        return EvaluationOutcome(
+            candidates=[] if q.question == "B" else candidates,
+            abstained=q.question != "A",
+            latency_ms=100 if q.should_abstain else 1,
+        )
+
+    metric = evaluate_variants(questions, {"answerer": variant}, k=1)[0]
+    assert metric.recall_at_k == metric.mrr == metric.ndcg_at_k == 0.5
+    assert metric.ticker_filter_accuracy == 0.0
+    assert metric.section_hit_rate is None
+    assert metric.empty_result_count == 1
+    assert metric.abstention_precision == 0.5
+    assert metric.abstention_recall == 1.0
+    assert metric.abstention_macro_f1 == pytest.approx(2 / 3)
+    assert metric.latency_p95_ms == 100
+
+
+def test_abstention_only_has_no_ranking_denominator(tmp_path: Path) -> None:
+    questions = [EvalQuestion(question="No answer", should_abstain=True)]
+    metrics = evaluate_variants(questions, {"retriever": lambda _: []})
+    metric = metrics[0]
+    assert metric.answerable_question_count == 0
+    assert metric.abstention_macro_f1 is metric.citation_precision is None
+    assert metric.recall_at_k is metric.mrr is metric.ndcg_at_k is metric.table_recall_at_k is None
+    json_path, markdown_path = write_eval_report(tmp_path, metrics, k=5)
+    report = json.loads(json_path.read_text())
+    assert report["schema_version"] == "fdre-retrieval-eval-v2"
+    assert report["metrics"][0]["recall_at_k"] is None
+    assert "| retriever | n/a" in markdown_path.read_text()
+
+
+def test_partial_predictions_do_not_score_only_the_easy_cases() -> None:
+    questions = [
+        EvalQuestion(question="A", relevant_chunk_ids=[1]),
+        EvalQuestion(question="B", should_abstain=True),
+    ]
+
+    def partial(q: EvalQuestion) -> EvaluationOutcome:
+        if q.should_abstain:
+            return EvaluationOutcome([], abstained=True, inferred_tickers=())
+        return EvaluationOutcome([])
+
+    metric = evaluate_variants(questions, {"partial": partial})[0]
+    assert metric.empty_result_count == 2
+    assert metric.recall_at_k == 0.0
+    assert metric.abstention_precision is metric.abstention_recall is None
+    assert metric.abstention_macro_f1 is metric.entity_resolution_accuracy is None
+
+
+def test_malformed_retrieval_inputs_fail_before_retrieval() -> None:
+    with pytest.raises(ValueError, match="no relevant evidence"):
+        evaluate_variants(
+            [EvalQuestion(question="Missing labels")],
+            {"retriever": lambda _: pytest.fail("must validate before retrieval")},
+        )
+    with pytest.raises(ValueError, match="questions"):
+        evaluate_variants([], {"retriever": lambda _: []})
+
+
+def test_duplicate_evidence_earns_gain_once_without_promoting_later_hits() -> None:
+    assert ndcg_at_k([1, 1], {1}, 2) == 1.0
+    assert ndcg_at_k([1, 1, 2], {1, 2}, 3) == ndcg_at_k([1, 0, 2], {1, 2}, 3)
 
 
 def test_multi_k_recall_from_single_retrieval() -> None:

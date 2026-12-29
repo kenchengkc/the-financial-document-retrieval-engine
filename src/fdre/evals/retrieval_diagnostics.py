@@ -13,6 +13,8 @@ from fdre.evals.evidence import evidence_labels
 from fdre.evals.metrics import recall_at_k
 from fdre.retrieval.query import RetrievalCandidate
 
+DIAGNOSTICS_VERSION = "fdre-retrieval-development-diagnostics-v2"
+
 
 @dataclass(frozen=True, slots=True)
 class RetrievalDevelopmentDiagnostic:
@@ -108,7 +110,7 @@ def write_retrieval_development_diagnostics(
         final_k=final_k,
     )
     payload = {
-        "schema_version": "fdre-retrieval-development-diagnostics-v1",
+        "schema_version": DIAGNOSTICS_VERSION,
         "benchmark": benchmark_metadata,
         "summary": summary,
         "questions": [asdict(item) for item in diagnostics],
@@ -118,7 +120,7 @@ def write_retrieval_development_diagnostics(
     table = summary["table_questions"]
     timing = summary["stage_latency_ms"]
     lines = [
-        "# Retrieval development diagnostics",
+        f"# Retrieval development diagnostics ({DIAGNOSTICS_VERSION})",
         "",
         "This report is development-only diagnostic evidence. It does not change "
         "or replace the published historical benchmark contract.",
@@ -132,16 +134,16 @@ def write_retrieval_development_diagnostics(
         f"- Candidate-pool misses: **{summary['candidate_miss_count']}**",
         f"- Candidate-to-final rerank losses at K={final_k}: "
         f"**{summary['rerank_loss_count']}**",
-        f"- Mean candidate-pool recall: **{summary['mean_candidate_recall']:.3f}**",
-        f"- Mean final recall@{final_k}: **{summary['mean_final_recall']:.3f}**",
+        f"- Mean candidate-pool recall: **{_score(summary['mean_candidate_recall'])}**",
+        f"- Mean final recall@{final_k}: **{_score(summary['mean_final_recall'])}**",
         "",
         "## Table questions",
         "",
         f"- Answerable table questions: **{table['answerable_question_count']}**",
         f"- Candidate-pool misses: **{table['candidate_miss_count']}**",
         f"- Rerank losses: **{table['rerank_loss_count']}**",
-        f"- Mean candidate-pool recall: **{table['mean_candidate_recall']:.3f}**",
-        f"- Mean final recall@{final_k}: **{table['mean_final_recall']:.3f}**",
+        f"- Mean candidate-pool recall: **{_score(table['mean_candidate_recall'])}**",
+        f"- Mean final recall@{final_k}: **{_score(table['mean_final_recall'])}**",
         "",
         "## Stage latency",
         "",
@@ -179,7 +181,9 @@ def summarize_retrieval_development_diagnostics(
     final_k: int,
 ) -> dict[str, Any]:
     answerable = [item for item in diagnostics if item.candidate_recall is not None]
-    table_answerable = [item for item in answerable if item.answer_type == "table"]
+    table_answerable = [
+        item for item in answerable if item.category == "table" or item.answer_type == "table"
+    ]
     timing_names = sorted(
         {name for item in diagnostics for name in item.stage_timings_ms}
     )
@@ -247,15 +251,21 @@ def _evidence_recall_at_k(
     *,
     k: int,
 ) -> float | None:
+    if question.should_abstain:
+        return None
     ranked, relevant = evidence_labels(question, candidates)
     if not relevant:
-        return None
+        raise ValueError(f"{question.question_id}: no relevant evidence for retrieval")
     return recall_at_k(ranked, relevant, k)
 
 
-def _mean_optional(values: Iterable[float | None]) -> float:
+def _mean_optional(values: Iterable[float | None]) -> float | None:
     materialized = [value for value in values if value is not None]
-    return sum(materialized) / len(materialized) if materialized else 0.0
+    return sum(materialized) / len(materialized) if materialized else None
+
+
+def _score(value: float | None) -> str:
+    return "n/a" if value is None else f"{value:.3f}"
 
 
 def _latency_summary(values: list[float]) -> dict[str, float]:

@@ -5,7 +5,7 @@ import math
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from statistics import median
+from statistics import mean, median
 from typing import Any
 
 from fdre.evals.datasets import EvalQuestion, EvidenceReference
@@ -19,15 +19,19 @@ from fdre.evals.metrics import (
 )
 from fdre.retrieval.query import RetrievalCandidate
 
+REPORT_VERSION = "fdre-retrieval-eval-v2"
+
 
 @dataclass(frozen=True, slots=True)
 class EvaluationOutcome:
+    """Leave unobserved answer decisions and entity predictions unset."""
+
     candidates: list[RetrievalCandidate]
     latency_ms: float = 0.0
     provider_cost_usd: float = 0.0
-    abstained: bool = False
+    abstained: bool | None = None
     citations: tuple[EvidenceReference, ...] = ()
-    inferred_tickers: tuple[str, ...] = ()
+    inferred_tickers: tuple[str, ...] | None = None
 
 
 RetrieverVariant = Callable[
@@ -39,22 +43,29 @@ RetrieverVariant = Callable[
 @dataclass(frozen=True, slots=True)
 class VariantMetrics:
     variant: str
-    recall_at_k: float
-    precision_at_k: float
-    mrr: float
-    ndcg_at_k: float
-    section_hit_rate: float
-    ticker_filter_accuracy: float
-    table_recall_at_k: float
-    citation_precision: float
-    abstention_precision: float
-    abstention_recall: float
-    abstention_macro_f1: float
-    entity_resolution_accuracy: float
+    recall_at_k: float | None
+    precision_at_k: float | None
+    mrr: float | None
+    ndcg_at_k: float | None
+    section_hit_rate: float | None
+    ticker_filter_accuracy: float | None
+    table_recall_at_k: float | None
+    citation_precision: float | None
+    abstention_precision: float | None
+    abstention_recall: float | None
+    abstention_macro_f1: float | None
+    entity_resolution_accuracy: float | None
     latency_p50_ms: float
     latency_p95_ms: float
     average_provider_cost_usd: float
     question_count: int
+    answerable_question_count: int
+    abstention_question_count: int
+    table_question_count: int
+    section_question_count: int
+    ticker_question_count: int
+    empty_result_count: int
+    citation_count: int
 
 
 def evaluate_variants(
@@ -73,33 +84,7 @@ def write_eval_report(
     k: int,
     benchmark_metadata: dict[str, Any] | None = None,
 ) -> tuple[Path, Path]:
-    directory = Path(output_dir)
-    directory.mkdir(parents=True, exist_ok=True)
-    json_path = directory / "retrieval_eval.json"
-    markdown_path = directory / "retrieval_eval.md"
-    payload = {
-        "benchmark": benchmark_metadata or {},
-        "metrics": [asdict(metric) for metric in metrics],
-    }
-    json_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
-    lines = [
-        f"| Variant | Recall@{k} | MRR | nDCG@{k} | Table Recall@{k} | "
-        "Citation precision | Abstention F1 | Entity accuracy | p95 ms | Cost/query |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
-    ]
-    lines.extend(
-        (
-            f"| {metric.variant} | {metric.recall_at_k:.3f} | "
-            f"{metric.mrr:.3f} | {metric.ndcg_at_k:.3f} | "
-            f"{metric.table_recall_at_k:.3f} | {metric.citation_precision:.3f} | "
-            f"{metric.abstention_macro_f1:.3f} | "
-            f"{metric.entity_resolution_accuracy:.3f} | "
-            f"{metric.latency_p95_ms:.1f} | ${metric.average_provider_cost_usd:.6f} |"
-        )
-        for metric in metrics
-    )
-    markdown_path.write_text("\n".join(lines) + "\n")
-    return json_path, markdown_path
+    return _write_report(output_dir, {k: metrics}, benchmark_metadata, single=True)
 
 
 def write_multi_k_eval_report(
@@ -109,57 +94,102 @@ def write_multi_k_eval_report(
     benchmark_metadata: dict[str, Any] | None = None,
 ) -> tuple[Path, Path]:
     """Write one report for a ranking evaluated at multiple K cutoffs."""
+    return _write_report(output_dir, metrics_by_k, benchmark_metadata, single=False)
+
+
+def _score(value: float | None) -> str:
+    return "n/a" if value is None else f"{value:.3f}"
+
+
+def _write_report(
+    output_dir: str | Path,
+    metrics_by_k: dict[int, list[VariantMetrics]],
+    metadata: dict[str, Any] | None,
+    *,
+    single: bool,
+) -> tuple[Path, Path]:
     if not metrics_by_k:
         raise ValueError("metrics_by_k must not be empty")
-
     ks = sorted(metrics_by_k)
-    metrics_lookup = {
-        k: {metric.variant: metric for metric in metrics_by_k[k]}
-        for k in ks
-    }
-    variant_names = [metric.variant for metric in metrics_by_k[ks[0]]]
-    expected_variants = set(variant_names)
-    if any(set(metrics_lookup[k]) != expected_variants for k in ks):
+    by_k = {k: {m.variant: m for m in metrics_by_k[k]} for k in ks}
+    if any(len(by_k[k]) != len(metrics_by_k[k]) for k in ks):
+        raise ValueError("duplicate variant names at the same K cutoff")
+    first = by_k[ks[0]]
+    if not first or any(row.keys() != first.keys() for row in by_k.values()):
         raise ValueError("all K cutoffs must contain the same variants")
+    counts = {
+        (
+            m.question_count,
+            m.answerable_question_count,
+            m.abstention_question_count,
+            m.table_question_count,
+            m.section_question_count,
+            m.ticker_question_count,
+        )
+        for row in by_k.values()
+        for m in row.values()
+    }
+    if len(counts) != 1:
+        raise ValueError("all variants and K cutoffs must have the same question counts")
+    sample = next(iter(first.values()))
+    if metadata and metadata.get("question_count", sample.question_count) != sample.question_count:
+        raise ValueError("benchmark question_count does not match metrics")
+
+    # Preserve the existing single-K list and multi-K mapping formats.
+    records = {str(k): [asdict(m) for m in metrics_by_k[k]] for k in ks}
+    payload: dict[str, Any] = {"schema_version": REPORT_VERSION, "benchmark": metadata or {}}
+    if single:
+        payload.update(k=ks[0], metrics=records[str(ks[0])])
+    else:
+        payload.update(ks=ks, metrics=records)
+
+    lines = [
+        f"# Retrieval evaluation ({REPORT_VERSION})",
+        "",
+        f"Of {sample.question_count} queries, {sample.answerable_question_count} answerable "
+        f"queries count toward ranking and {sample.abstention_question_count} require abstention.",
+        f"The table subset includes {sample.table_question_count} answerable queries with "
+        "table category or answer type. Time and cost include every query.",
+        "Missing predictions and undefined metrics are shown as n/a.",
+        "",
+    ]
+    if metadata and metadata.get("query_scope"):
+        lines.extend([f"Query scope is `{metadata['query_scope']}`.", ""])
+    headers = [
+        *(f"Recall@{k}" for k in ks),
+        "MRR",
+        *(f"nDCG@{k}" for k in ks),
+        *(f"Table Recall@{k}" for k in ks),
+        "Empty results",
+        "Citation precision",
+        "Abstention macro F1",
+        "Entity accuracy",
+        "p95 ms",
+        "Cost/query",
+    ]
+    lines.append("| Variant | " + " | ".join(headers) + " |")
+    lines.append("| --- |" + " ---: |" * len(headers))
+    for name, shared in first.items():
+        metrics = [by_k[k][name] for k in ks]
+        values = [
+            *(_score(m.recall_at_k) for m in metrics),
+            _score(shared.mrr),
+            *(_score(m.ndcg_at_k) for m in metrics),
+            *(_score(m.table_recall_at_k) for m in metrics),
+            str(shared.empty_result_count),
+            _score(shared.citation_precision),
+            _score(shared.abstention_macro_f1),
+            _score(shared.entity_resolution_accuracy),
+            f"{shared.latency_p95_ms:.1f}",
+            f"${shared.average_provider_cost_usd:.6f}",
+        ]
+        lines.append(f"| {name} | " + " | ".join(values) + " |")
 
     directory = Path(output_dir)
     directory.mkdir(parents=True, exist_ok=True)
     json_path = directory / "retrieval_eval.json"
     markdown_path = directory / "retrieval_eval.md"
-    payload = {
-        "benchmark": benchmark_metadata or {},
-        "ks": ks,
-        "metrics": {
-            str(k): [asdict(metric) for metric in metrics_by_k[k]]
-            for k in ks
-        },
-    }
     json_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n")
-
-    recall_headers = " | ".join(f"Recall@{k}" for k in ks)
-    ndcg_headers = " | ".join(f"nDCG@{k}" for k in ks)
-    lines = [
-        f"| Variant | {recall_headers} | MRR | {ndcg_headers} | "
-        "Citation precision | Abstention F1 | Entity accuracy | p95 ms | Cost/query |",
-        "| --- | "
-        + " | ".join("---:" for _ in range(len(ks) * 2 + 6))
-        + " |",
-    ]
-    shared_k = ks[-1]
-    for variant in variant_names:
-        shared = metrics_lookup[shared_k][variant]
-        recall_values = " | ".join(
-            f"{metrics_lookup[k][variant].recall_at_k:.3f}" for k in ks
-        )
-        ndcg_values = " | ".join(
-            f"{metrics_lookup[k][variant].ndcg_at_k:.3f}" for k in ks
-        )
-        lines.append(
-            f"| {variant} | {recall_values} | {shared.mrr:.3f} | {ndcg_values} | "
-            f"{shared.citation_precision:.3f} | {shared.abstention_macro_f1:.3f} | "
-            f"{shared.entity_resolution_accuracy:.3f} | {shared.latency_p95_ms:.1f} | "
-            f"${shared.average_provider_cost_usd:.6f} |"
-        )
     markdown_path.write_text("\n".join(lines) + "\n")
     return json_path, markdown_path
 
@@ -175,6 +205,10 @@ def evaluate_variants_at_ks(
     Each query is retrieved **once** per variant.  The same ranked result
     list is then scored at every requested K.
 
+    Ranking metrics require labels and exclude abstention cases. Time, cost,
+    and empty results cover all questions. An unobserved or undefined metric
+    is None. Supply explicit decisions on every row to score abstention.
+
     Returns ``{k: [VariantMetrics, ...]}`` — one ``VariantMetrics`` per
     variant at each K.
     """
@@ -183,6 +217,14 @@ def evaluate_variants_at_ks(
     if any(k <= 0 for k in ks):
         raise ValueError("ks must contain positive integers")
     ks = tuple(sorted(set(ks)))
+
+    if not questions:
+        raise ValueError("questions must not be empty")
+    for question in questions:
+        if question.should_abstain:
+            continue
+        if not question.relevant_evidence and not question.relevant_chunk_ids:
+            raise ValueError(f"{question.question_id}: no relevant evidence for retrieval")
 
     results: dict[int, list[VariantMetrics]] = {k: [] for k in ks}
     for name, retrieve in variants.items():
@@ -200,15 +242,6 @@ def _evaluate_variant_at_ks(
     ks: tuple[int, ...],
 ) -> dict[int, VariantMetrics]:
 
-    if not questions:
-        return {
-            k: VariantMetrics(
-                name, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
-                0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0,
-            )
-            for k in ks
-        }
-
     # Per-K accumulators
     recalls: dict[int, list[float]] = {k: [] for k in ks}
     precisions: dict[int, list[float]] = {k: [] for k in ks}
@@ -219,7 +252,7 @@ def _evaluate_variant_at_ks(
 
     # K-independent accumulators
     reciprocal_ranks: list[float] = []
-    citation_precisions: list[float] = []
+    correct_citations = citation_count = empty_results = 0
     abstention_expected: list[bool] = []
     abstention_predicted: list[bool] = []
     entity_hits: list[float] = []
@@ -227,7 +260,6 @@ def _evaluate_variant_at_ks(
     provider_costs: list[float] = []
 
     for question in questions:
-        # Retrieve ONCE
         retrieved = retrieve(question)
         outcome = (
             retrieved
@@ -235,76 +267,61 @@ def _evaluate_variant_at_ks(
             else EvaluationOutcome(candidates=retrieved)
         )
         candidates = outcome.candidates
-        ranked_ids, relevant_ids = evidence_labels(question, candidates)
-
-        # MRR — independent of K
-        reciprocal_ranks.append(reciprocal_rank(ranked_ids, relevant_ids))
-
-        # Score at each K cutoff from the same ranking
-        for k in ks:
-            recalls[k].append(recall_at_k(ranked_ids, relevant_ids, k))
-            precisions[k].append(precision_at_k(ranked_ids, relevant_ids, k))
-            ndcgs[k].append(ndcg_at_k(ranked_ids, relevant_ids, k))
-
-            returned_sections = {
-                str(candidate.metadata.get("section"))
-                for candidate in candidates[:k]
-                if candidate.metadata.get("section")
-            }
-            returned_tickers = {
-                str(candidate.metadata.get("ticker"))
-                for candidate in candidates[:k]
-                if candidate.metadata.get("ticker")
-            }
-            section_hits[k].append(
-                float(
-                    not question.expected_sections
-                    or bool(returned_sections & set(question.expected_sections))
-                )
-            )
-            ticker_hits[k].append(
-                float(
-                    not question.expected_tickers
-                    or bool(returned_tickers & set(question.expected_tickers))
-                )
-            )
-            if question.answer_type == "table":
-                table_recalls[k].append(recall_at_k(ranked_ids, relevant_ids, k))
-
-        # K-independent metrics
-        expected_citations = {
-            reference_label(reference) for reference in question.relevant_evidence
-        }
-        returned_citations = {reference_label(reference) for reference in outcome.citations}
-        if returned_citations:
-            citation_precisions.append(
-                len(returned_citations & expected_citations) / len(returned_citations)
-            )
-        elif question.should_abstain:
-            citation_precisions.append(1.0)
-        else:
-            citation_precisions.append(0.0)
-        abstention_expected.append(question.should_abstain)
-        abstention_predicted.append(outcome.abstained)
-        entity_hits.append(
-            float(set(outcome.inferred_tickers) == set(question.expected_tickers))
-        )
         latencies.append(outcome.latency_ms)
         provider_costs.append(outcome.provider_cost_usd)
+        empty_results += int(not candidates)
 
-    abstention_precision, abstention_recall, abstention_f1 = binary_precision_recall_f1(
-        abstention_expected,
-        abstention_predicted,
-    )
+        if outcome.abstained is not None:
+            abstention_expected.append(question.should_abstain)
+            abstention_predicted.append(outcome.abstained)
+        if outcome.inferred_tickers is not None:
+            entity_hits.append(
+                float(set(outcome.inferred_tickers) == set(question.expected_tickers))
+            )
+        if outcome.citations:
+            expected = {reference_label(ref) for ref in question.relevant_evidence}
+            returned = {reference_label(ref) for ref in outcome.citations}
+            correct_citations += len(returned & expected)
+            citation_count += len(returned)
 
-    # Shared K-independent aggregates
+        if question.should_abstain:
+            continue
+
+        ranked_ids, relevant_ids = evidence_labels(question, candidates)
+        reciprocal_ranks.append(reciprocal_rank(ranked_ids, relevant_ids))
+        for k in ks:
+            recall = recall_at_k(ranked_ids, relevant_ids, k)
+            recalls[k].append(recall)
+            precisions[k].append(precision_at_k(ranked_ids, relevant_ids, k))
+            ndcgs[k].append(ndcg_at_k(ranked_ids, relevant_ids, k))
+            if question.category == "table" or question.answer_type == "table":
+                table_recalls[k].append(recall)
+            if question.expected_sections:
+                sections = (c.metadata.get("section") for c in candidates[:k])
+                section_hits[k].append(
+                    float(any(s in question.expected_sections for s in sections))
+                )
+            if question.expected_tickers:
+                tickers = (c.metadata.get("ticker") for c in candidates[:k])
+                ticker_hits[k].append(float(any(t in question.expected_tickers for t in tickers)))
+
+    count = len(questions)
+    answerable = len(reciprocal_ranks)
+    # A variant must report decisions for the whole set, including failures.
+    abstention_precision = abstention_recall = abstention_f1 = None
+    if len(abstention_predicted) == count:
+        precision, recall, macro_f1 = binary_precision_recall_f1(
+            abstention_expected, abstention_predicted
+        )
+        abstention_precision = precision if any(abstention_predicted) else None
+        abstention_recall = recall if any(abstention_expected) else None
+        abstention_f1 = macro_f1 if 0 < answerable < count else None
+
     mrr = _mean(reciprocal_ranks)
-    citation_prec = _mean(citation_precisions)
-    entity_acc = _mean(entity_hits)
+    entity_acc = mean(entity_hits) if len(entity_hits) == count else None
     lat_p50 = median(latencies)
     lat_p95 = _percentile(latencies, 0.95)
-    avg_cost = _mean(provider_costs)
-    count = len(questions)
+    avg_cost = mean(provider_costs)
 
     return {
         k: VariantMetrics(
@@ -316,7 +333,7 @@ def _evaluate_variant_at_ks(
             section_hit_rate=_mean(section_hits[k]),
             ticker_filter_accuracy=_mean(ticker_hits[k]),
             table_recall_at_k=_mean(table_recalls[k]),
-            citation_precision=citation_prec,
+            citation_precision=correct_citations / citation_count if citation_count else None,
             abstention_precision=abstention_precision,
             abstention_recall=abstention_recall,
             abstention_macro_f1=abstention_f1,
@@ -325,13 +342,20 @@ def _evaluate_variant_at_ks(
             latency_p95_ms=lat_p95,
             average_provider_cost_usd=avg_cost,
             question_count=count,
+            answerable_question_count=answerable,
+            abstention_question_count=count - answerable,
+            table_question_count=len(table_recalls[k]),
+            section_question_count=len(section_hits[k]),
+            ticker_question_count=len(ticker_hits[k]),
+            empty_result_count=empty_results,
+            citation_count=citation_count,
         )
         for k in ks
     }
 
 
-def _mean(values: list[float]) -> float:
-    return sum(values) / len(values) if values else 0.0
+def _mean(values: list[float]) -> float | None:
+    return mean(values) if values else None
 
 
 def _percentile(values: list[float], quantile: float) -> float:

@@ -89,6 +89,21 @@ def test_benchmark_and_diagnostics_score_the_same_evidence(
     assert benchmark.recall_at_k == diagnostic.final_recall == expected
 
 
+def test_diagnostics_reject_unlabeled_answerable_questions() -> None:
+    with pytest.raises(ValueError, match="no relevant evidence"):
+        build_retrieval_development_diagnostic(
+            EvalQuestion(question="Missing labels"),
+            inferred_tickers=[],
+            inferred_sections=[],
+            candidate_pool=[],
+            final_candidates=[],
+            final_k=1,
+            stage_timings_ms={},
+            estimated_embedding_tokens=0,
+            reranker_candidate_count=0,
+        )
+
+
 def test_diagnostic_separates_false_scope_candidate_miss_and_rerank_loss() -> None:
     question = _question()
     relevant = _candidate(1, text="The filing discusses laws regarding export controls.")
@@ -114,9 +129,13 @@ def test_diagnostic_separates_false_scope_candidate_miss_and_rerank_loss() -> No
     assert diagnostic.rerank_loss is True
 
 
-def test_diagnostic_summary_breaks_out_table_losses() -> None:
+@pytest.mark.parametrize(
+    ("category", "answer_type"), [("table", "text"), ("narrative", "table"), ("table", "table")]
+)
+def test_diagnostic_summary_breaks_out_table_losses(category: str, answer_type: str) -> None:
     relevant = _candidate(1, text="The filing discusses laws regarding export controls.")
-    table_question = _question(answer_type="table")
+    table_question = _question(answer_type=answer_type)
+    table_question.category = category
     text_question = _question()
 
     table = build_retrieval_development_diagnostic(
@@ -149,6 +168,7 @@ def test_diagnostic_summary_breaks_out_table_losses() -> None:
 
     assert summary["candidate_miss_count"] == 1
     assert summary["rerank_loss_count"] == 0
+    assert summary["table_questions"]["answerable_question_count"] == 1
     assert summary["table_questions"]["candidate_miss_count"] == 1
     assert summary["stage_latency_ms"]["dense"] == {"p50": 10.0, "p95": 15.0}
     assert summary["provider_usage"] == {
@@ -159,9 +179,12 @@ def test_diagnostic_summary_breaks_out_table_losses() -> None:
     }
 
 
-def test_write_diagnostics_binds_benchmark_metadata(tmp_path: Path) -> None:
+@pytest.mark.parametrize("abstain", [False, True])
+def test_write_diagnostics_binds_benchmark_metadata(tmp_path: Path, abstain: bool) -> None:
+    question = _question()
+    question.should_abstain = abstain
     diagnostic = build_retrieval_development_diagnostic(
-        _question(),
+        question,
         inferred_tickers=["FICO"],
         inferred_sections=["Business"],
         candidate_pool=[],
@@ -184,10 +207,17 @@ def test_write_diagnostics_binds_benchmark_metadata(tmp_path: Path) -> None:
     )
 
     payload = json.loads(json_path.read_text())
-    assert payload["schema_version"] == "fdre-retrieval-development-diagnostics-v1"
+    assert payload["schema_version"] == "fdre-retrieval-development-diagnostics-v2"
     assert payload["benchmark"]["dataset_sha256"] == "abc123"
     assert payload["benchmark"]["git_sha"] == "deadbeef"
-    assert "development-only diagnostic evidence" in markdown_path.read_text()
+    summary = payload["summary"]
+    assert summary["answerable_question_count"] == int(not abstain)
+    assert summary["mean_final_recall"] == (None if abstain else 0.0)
+    assert summary["table_questions"]["mean_candidate_recall"] is None
+    assert summary["table_questions"]["mean_final_recall"] is None
+    markdown = markdown_path.read_text()
+    assert "development-only diagnostic evidence" in markdown
+    assert markdown.count("**n/a**") == (4 if abstain else 2)
 
 
 class FakeHybrid:
