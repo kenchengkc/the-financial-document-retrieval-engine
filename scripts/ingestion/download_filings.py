@@ -19,6 +19,7 @@ from fdre.parsing.sec_provenance import (
     parse_provenance_from_metadata,
     parse_sec_filing_bytes,
 )
+from fdre.research.filing_ratios import index_ratio_cells
 from scripts.ingestion.ingest_sec_sample import DEFAULT_FORMS
 
 
@@ -70,6 +71,18 @@ def select_documents(
         selected.append(document)
         counts[key] = count + 1
     return selected
+
+
+def reindex_ratios(session: Session, documents: list[Document]) -> None:
+    """Backfill only the evidence projection. Preserve text, chunks and embeddings."""
+    for document in documents:
+        if not document.local_path or not parse_provenance_from_metadata(document.metadata_json):
+            raise ValueError(
+                f"Missing retained source or provenance for {document.accession_number}"
+            )
+        if not index_ratio_cells(document, Path(document.local_path).read_bytes()):
+            raise ValueError(f"Cannot verify original filing {document.accession_number}")
+    session.commit()
 
 
 def process_documents(
@@ -171,6 +184,7 @@ def process_documents(
                 document.metadata_json,
                 provenance,
             )
+            index_ratio_cells(document, raw_bytes)
             session.execute(
                 delete(DocumentElement).where(DocumentElement.document_id == document.id)
             )
@@ -236,7 +250,17 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Skip filings that already have a stored content hash and parsed elements",
     )
-    return parser.parse_args()
+    parser.add_argument(
+        "--reindex-ratios",
+        action="store_true",
+        help="Rebuild only ratio evidence from retained filings with parse provenance",
+    )
+    args = parser.parse_args()
+    if args.reindex_ratios and (
+        args.download or args.parse or args.force_parse or args.skip_processed
+    ):
+        parser.error("--reindex-ratios runs separately from parsing and downloads")
+    return args
 
 
 def main() -> None:
@@ -254,6 +278,13 @@ def main() -> None:
             for form in args.forms
         }
     with Session(create_db_engine()) as session:
+        if args.reindex_ratios:
+            documents = select_documents(
+                session, tickers=args.tickers, form_types=args.forms, limit=limit
+            )
+            reindex_ratios(session, documents)
+            print(f"Reindexed ratio evidence for {len(documents)} filings")
+            return
         if args.download:
             with SECClient.from_settings() as client:
                 summary = process_documents(

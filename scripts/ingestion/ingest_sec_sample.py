@@ -161,7 +161,10 @@ def _parse_date(value: Any) -> date | None:
 def _parse_datetime(value: Any) -> datetime | None:
     if not isinstance(value, str) or not value:
         return None
-    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+    accepted = datetime.fromisoformat(value)
+    if accepted.utcoffset() is None:
+        raise ValueError("SEC acceptanceDateTime requires a UTC offset")
+    return accepted.astimezone(UTC)
 
 
 def _resolve_amendment_lineage(session: Session, company: Company) -> None:
