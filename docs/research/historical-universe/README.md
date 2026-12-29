@@ -79,3 +79,38 @@ python -m scripts.research.hu5_risk_churn_acceleration_v2 --cache-only --max-unc
 ```
 
 The [last recorded result](flagship-amended-rerun-2026-09-06.md) is `INSUFFICIENT`.
+
+## Check both intervals in a quarterly score
+
+The [10-Q selector](../../../src/fdre/research/filing_diffs.py) picks the
+eligible earlier period nearest to 365 days before the current period end.
+It has no distance limit. A close match today can still compare against a
+much shorter interval in the preceding year.
+
+After [setup](../../../CONTRIBUTING.md#python-environment), run the audit offline
+from the repository root. It uses the [verified filing dates and passage counts](../../../src/fdre/research/hu5_filing_snapshot.py)
+described above. Add `--details` for the three accessions, dates, publication
+times, signed offsets and raw score of every chain. A positive offset means
+the chosen period ended after the target date.
+
+```sh
+uv run --offline --no-sync python -m scripts.research.hu5_quarterly_audit
+uv run --offline --no-sync python -m scripts.research.hu5_quarterly_audit --tolerance-days 30
+```
+
+Of 1,130 quarterly pairs, 690 have a second recorded pair and therefore a
+[raw acceleration score](../../../src/fdre/research/signals/risk_churn_acceleration.py).
+At a seven-day tolerance, **all 690** current comparisons pass. Requiring both
+intervals to pass leaves **389**. The 301 flagged chains span 151 issuers.
+Their older comparison ends 78 to 281 days after its target. Tolerances from
+6 through 77 days give the same split.
+
+For example, American Electric Power's quarter ending June 30, 2026 compares
+with June 30, 2025. That earlier quarter compares with September 30, 2024.
+The raw score is prior churn minus current churn, `21/69 − 37/39 ≈ −0.64437`.
+Across the flagged chains, 228 scores are nonzero. In 69 chains at least one
+pair has no Risk Factors passages on either side. The existing formula assigns
+those pairs zero churn.
+
+This is a sensitivity check before historical membership and sector adjustments.
+It leaves all scores and the frozen experiment unchanged. It uses no returns.
