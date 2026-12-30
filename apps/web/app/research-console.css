@@ -9,14 +9,12 @@
   --line-strong: #d9cdc7;
   --plum: #6d3d63;
   --plum-deep: #4f2c49;
-  --plum-soft: #f1e7ef;
   --cyan: #2e6e69;
   --cyan-soft: #e4efed;
   --gold: #c8924f;
   --rose: #86515b;
   --forest: #2a1530;
   --sweep: linear-gradient(90deg, #2e6e69, #6d3d63 38%, #a83a52 68%, #c8924f);
-  --type-display-xl: 600 36px/1.05 var(--display);
   --type-display-lg: 600 30px/1.08 var(--display);
   --type-display-md: 600 21px/1.1 var(--display);
   --type-display-sm: 600 19px/1.15 var(--display);
@@ -594,12 +592,6 @@
 .research-shell .trace-disclosure {
   padding-top: 0;
   padding-bottom: 0;
-}
-
-.research-shell .telemetry {
-  margin: 0 0 16px;
-  border-radius: 8px;
-  background: var(--surface);
 }
 
 .research-shell .retrieve-form,

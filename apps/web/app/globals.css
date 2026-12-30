@@ -21,21 +21,6 @@
   --red-soft: #f9e7ea;
   --rose: #86515b;
   --gold: #c8924f;
-  --logo-gradient: linear-gradient(
-    100deg,
-    #2e6e69 0%,
-    #6d3d63 36%,
-    #a83a52 62%,
-    #c8924f 100%
-  );
-  --sunset: linear-gradient(
-    160deg,
-    #251836 0%,
-    #4f2c49 30%,
-    #86515b 56%,
-    #c98c5a 82%,
-    #e7c794 100%
-  );
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --sans: var(--font-sans), "Libre Franklin", system-ui, sans-serif;
   --display: var(--font-display), "Newsreader", Georgia, serif;
@@ -1308,75 +1293,6 @@ main {
 }
 
 /* ---- session telemetry strip ---- */
-.telemetry {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 22px;
-  margin: 22px 0 4px;
-  padding: 14px 20px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
-}
-
-.tm-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--green-deep);
-  font: 600 10px var(--mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.tm-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 0 0 rgba(109, 61, 99, 0.5);
-  animation: tmPulse 2.2s ease-out infinite;
-}
-
-@keyframes tmPulse {
-  0% {
-    box-shadow: 0 0 0 0 rgba(109, 61, 99, 0.45);
-  }
-  70% {
-    box-shadow: 0 0 0 7px rgba(109, 61, 99, 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgba(109, 61, 99, 0);
-  }
-}
-
-.tm-cells {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 26px;
-  margin: 0;
-  margin-left: auto;
-}
-
-.tm-cells > div {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.tm-cells dt {
-  color: var(--muted);
-  font: 9px var(--mono);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-.tm-cells dd {
-  margin: 0;
-  color: var(--ink);
-  font: 14px var(--mono);
-}
 
 .inspection {
   position: sticky;
@@ -3053,7 +2969,6 @@ main {
 
 /* Current research console replay */
 .bdemo-wrap {
-  --bd-canvas: #f4efe9;
   --bd-surface: #fffdfb;
   --bd-muted-surface: #f7f1ec;
   --bd-ink: #251836;

@@ -384,37 +384,3 @@ export function RetrievalFunnel({
     </ol>
   );
 }
-
-export function SessionTelemetry({ runs }: { runs: SessionRun[] }) {
-  const grounded = runs.filter((run) => run.grounded).length;
-  const abstained = runs.filter((run) => run.abstained).length;
-  const groundedPct = runs.length ? Math.round((grounded / runs.length) * 100) : 0;
-  const medianLatency = Math.round(median(runs.map((run) => run.latencyMs)));
-  const scored = runs.filter((run) => run.topScore > 0);
-  const avgTop = scored.length
-    ? scored.reduce((sum, run) => sum + run.topScore, 0) / scored.length
-    : 0;
-  const cells = [
-    { k: "Queries", v: String(runs.length) },
-    { k: "Grounded", v: `${groundedPct}%` },
-    { k: "No answer", v: String(abstained) },
-    { k: "Median latency", v: formatLatency(medianLatency) },
-    { k: "Avg best-match score", v: avgTop.toFixed(3) },
-  ];
-  return (
-    <div className="telemetry" aria-label="Session metrics">
-      <span className="tm-title">
-        <span className="tm-dot" aria-hidden="true" />
-        Session metrics
-      </span>
-      <dl className="tm-cells">
-        {cells.map((cell) => (
-          <div key={cell.k}>
-            <dt>{cell.k}</dt>
-            <dd>{cell.v}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  );
-}
