@@ -1,58 +1,39 @@
 .header {
   width: 100%;
+  padding-inline: max(52px, calc((100% - 1200px) / 2));
+}
+
+.links { margin-left: auto; }
+
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 500 15px var(--sans);
+}
+
+.source:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 1080px) {
+  .header { padding-inline: 36px; }
 }
 
 @media (max-width: 760px) {
   .header {
     min-height: 0;
     flex-wrap: wrap;
-    column-gap: 14px;
-    row-gap: 14px;
-    padding: 16px 20px 18px;
-  }
-
-  .brand {
-    min-width: 0;
+    gap: 14px;
+    padding: 16px 18px 18px;
   }
 
   .links {
     order: 3;
     width: 100%;
-    margin-left: 0;
     display: flex;
     justify-content: space-between;
-    gap: 12px;
-  }
-
-  .links a {
-    font-size: 13px;
-  }
-
-  .right {
-    margin-left: auto;
-  }
-
-  .source {
-    height: 40px;
-    padding: 0 16px;
-    font-size: 13px;
-  }
-}
-
-@media (max-width: 420px) {
-  .header {
-    padding-inline: 18px;
-  }
-
-  .links {
     gap: 8px;
   }
 
-  .links a {
-    font-size: 12.5px;
-  }
-
-  .source {
-    padding-inline: 14px;
-  }
+  .links a, .source { font-size: 14px; }
+  .source { min-height: 40px; margin-left: auto; }
 }

@@ -36,21 +36,18 @@
   background: var(--canvas);
 }
 
-.research-shell.home-research {
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  scroll-margin-top: 0;
+.research-console-body:focus {
+  outline: 0;
 }
 
 .research-shell .research-main {
-  width: min(1920px, calc(100% - 64px));
+  width: min(1200px, calc(100% - 72px));
   margin: 0 auto;
-  padding: 36px 0 0;
+  padding: 60px 0 0;
 }
 
 .console-title {
-  margin-bottom: 38px;
+  margin-bottom: 20px;
 }
 
 .research-shell .eyebrow {
@@ -60,11 +57,11 @@
   text-transform: uppercase;
 }
 
-.console-title h1 {
-  margin: 8px 0 0;
+.console-title h2 {
+  margin: 0;
   color: var(--ink);
-  font: var(--type-display-xl);
-  letter-spacing: 0;
+  font: 400 35px/1.15 var(--display);
+  letter-spacing: -0.022em;
 }
 
 .research-console {
@@ -2205,16 +2202,11 @@
 
 @media (max-width: 800px) {
   .research-shell .research-main {
-    width: calc(100% - 28px);
-    padding-top: 24px;
+    padding-top: 48px;
   }
 
-  .console-title {
-    margin-bottom: 22px;
-  }
-
-  .console-title h1 {
-    font-size: 30px;
+  .console-title h2 {
+    font-size: 31px;
   }
 
   .research-shell .mode-switcher {
@@ -2296,11 +2288,13 @@
 
 }
 
-@media (max-width: 560px) {
+@media (max-width: 760px) {
   .research-shell .research-main {
-    width: calc(100% - 20px);
+    width: calc(100% - 36px);
   }
+}
 
+@media (max-width: 560px) {
   .research-shell .mode-switcher {
     gap: 5px;
     padding: 9px;

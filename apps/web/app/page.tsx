@@ -8,18 +8,24 @@ import {
   ScanSearch,
   Search,
 } from "lucide-react";
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { AskWorkspace, type SessionRun } from "@/components/ask-workspace";
 import { DataFoundation } from "@/components/data-foundation";
-import { RetrievalPipeline } from "@/components/retrieval-pipeline";
+import {
+  CoverageFigures,
+  HomeFooter,
+  RecordedRun,
+  ResearchTools,
+  type ResearchTool,
+} from "@/components/home-sections";
 import { LandingHero } from "@/components/landing-hero";
-import { RetrievePanel } from "@/components/retrieve-panel";
+import { RetrievePanel, type RetrieveTool } from "@/components/retrieve-panel";
 import { ScreenPanel } from "@/components/screen-panel";
 import { SignalsPanel } from "@/components/signals-panel";
 import { useFoundation } from "@/components/use-foundation";
 import { metadataValue, resolvedScope, traceCount } from "@/components/instruments";
-import { askQuestion, checkHealth } from "@/lib/api";
+import { askQuestion } from "@/lib/api";
 import type { AnswerResponse } from "@/lib/types";
 
 const exampleChips = [
@@ -51,6 +57,14 @@ const MODES: { id: ModeId; label: string; hint: string; icon: typeof Search }[] 
   { id: "signals", label: "Signals", hint: "Filing event studies", icon: LineChart },
 ];
 
+const TOOL_TARGETS: Record<ResearchTool, { mode: ModeId; retrieveTool?: RetrieveTool }> = {
+  ask: { mode: "ask" },
+  search: { mode: "retrieve", retrieveTool: "search" },
+  compare: { mode: "retrieve", retrieveTool: "compare" },
+  screen: { mode: "screen" },
+  signals: { mode: "signals" },
+};
+
 export default function Home() {
   const [mode, setMode] = useState<ModeId>("ask");
   const [question, setQuestion] = useState("");
@@ -58,16 +72,41 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [answerMs, setAnswerMs] = useState(9_000);
-  const [apiOnline, setApiOnline] = useState<boolean | null>(null);
-  const foundation = useFoundation();
+  const [retrieveTool, setRetrieveTool] = useState<RetrieveTool>("search");
   const [history, setHistory] = useState<SessionRun[]>([]);
+  const foundation = useFoundation();
   const researchRef = useRef<HTMLElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    void (async () => {
-      setApiOnline(await checkHealth());
-    })();
+  const showConsole = useCallback(() => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.requestAnimationFrame(() => {
+      panelRef.current?.focus({ preventScroll: true });
+      researchRef.current?.scrollIntoView({
+        behavior: reduceMotion ? "auto" : "smooth",
+        block: "start",
+      });
+    });
   }, []);
+
+  const openTool = useCallback(
+    (tool: ResearchTool) => {
+      const target = TOOL_TARGETS[tool];
+      setMode(target.mode);
+      if (target.retrieveTool) setRetrieveTool(target.retrieveTool);
+      window.history.replaceState(null, "", `#${tool}`);
+      showConsole();
+    },
+    [showConsole],
+  );
+
+  // A tool link opened in a new tab, or shared, lands on the same tool.
+  useEffect(() => {
+    const tool = window.location.hash.slice(1);
+    if (!Object.hasOwn(TOOL_TARGETS, tool)) return;
+    const frame = window.requestAnimationFrame(() => openTool(tool as ResearchTool));
+    return () => window.cancelAnimationFrame(frame);
+  }, [openTool]);
 
   function pushRun(run: SessionRun) {
     setHistory((previous) => [...previous, run]);
@@ -93,7 +132,6 @@ export default function Home() {
         Math.min(45_000, Math.max(2_500, Math.round(prev * 0.4 + observed * 0.6))),
       );
       setResult(response);
-      setApiOnline(true);
       pushRun({
         mode: "ask",
         latencyMs: response.latency_ms,
@@ -104,7 +142,6 @@ export default function Home() {
       });
     } catch (cause) {
       setResult(null);
-      setApiOnline(false);
       setError(cause instanceof Error ? cause.message : "The request failed.");
     } finally {
       setLoading(false);
@@ -148,22 +185,33 @@ export default function Home() {
   return (
     <div className="site-shell">
       <LandingHero
-        apiOnline={apiOnline}
-        latestIngestionAt={foundation.data.operations?.latest_ingestion_completed_at ?? null}
-        onExplore={() => {
-          setMode("ask");
-          window.requestAnimationFrame(() =>
-            researchRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
-          );
+        asking={loading}
+        onAsk={(nextQuestion) => {
+          openTool("ask");
+          void runQuestion(nextQuestion);
         }}
+        onResearch={() => {
+          setMode("ask");
+          showConsole();
+        }}
+        onSearchByDate={() => openTool("search")}
       />
 
-      <main className="research-shell home-research" ref={researchRef}>
-        <div className="research-main">
-          <header className="console-title">
-            <p className="eyebrow">Research tools</p>
-            <h1>Research SEC filings four ways</h1>
-          </header>
+      <main>
+        <RecordedRun />
+        <ResearchTools onOpen={openTool} />
+        <CoverageFigures foundation={foundation} />
+
+        <section
+          className="research-shell home-research"
+          id="research"
+          ref={researchRef}
+          aria-labelledby="console-title"
+        >
+          <div className="research-main">
+            <header className="console-title">
+              <h2 id="console-title">Research console</h2>
+            </header>
 
           <section className="console research-console">
           <div className="console-rail mode-switcher" role="tablist" aria-label="Research modes">
@@ -191,7 +239,12 @@ export default function Home() {
             })}
           </div>
 
-          <div className="console-body research-console-body" role="tabpanel">
+          <div
+            className="console-body research-console-body"
+            role="tabpanel"
+            tabIndex={-1}
+            ref={panelRef}
+          >
             {mode === "ask" && (
               <div className="mode-panel ask-mode">
                 <div className="panel-intro ask-intro">
@@ -254,29 +307,19 @@ export default function Home() {
                 />
               </div>
             )}
-            {mode === "retrieve" && <RetrievePanel onRun={pushRun} />}
+            {mode === "retrieve" && (
+              <RetrievePanel tool={retrieveTool} onTool={setRetrieveTool} onRun={pushRun} />
+            )}
             {mode === "screen" && <ScreenPanel onRun={pushRun} />}
             {mode === "signals" && <SignalsPanel />}
           </div>
           </section>
 
-          <DataFoundation runs={history} foundation={foundation} />
-
-          <section className="research-stack" aria-labelledby="research-stack-title">
-            <div className="stack-heading">
-              <div>
-                <p className="eyebrow">Retrieval and answer pipeline</p>
-                <h2 id="research-stack-title">Find and check source text before writing an answer</h2>
-              </div>
-              <p>
-                FDRE identifies the company and date, searches filing text and financial data,
-                ranks the results, checks citations, and declines unsupported requests.
-              </p>
-            </div>
-            <RetrievalPipeline />
-          </section>
-        </div>
+            <DataFoundation runs={history} foundation={foundation} />
+          </div>
+        </section>
       </main>
+      <HomeFooter />
     </div>
   );
 }

@@ -326,12 +326,12 @@ test("shows visual-first research artifacts on the About page", async ({ page })
   expect(dimensions.scrollWidth).toBe(dimensions.clientWidth);
 });
 
-test("keeps the evidence-led landing hero and About navigation", async ({ page }) => {
+test("leads with the look-ahead headline and links to About", async ({ page }) => {
   await mockHealthAndCoverage(page);
   await page.goto("/");
 
   await expect(
-    page.getByRole("heading", { name: "Research SEC filings without look-ahead bias." }),
+    page.getByRole("heading", { name: "Research SEC filings without look-ahead bias" }),
   ).toBeVisible();
   const aboutLink = page.getByRole("link", { name: "About", exact: true });
   await expect(aboutLink).toHaveAttribute("href", "/about");

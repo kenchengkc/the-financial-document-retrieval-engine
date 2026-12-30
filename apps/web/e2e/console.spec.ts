@@ -394,24 +394,28 @@ test("rejects stale v2 S&P coverage cache and refetches live coverage", async ({
   expect(coverageRequests).toBeGreaterThan(0);
 });
 
-test.describe("ingestion timestamp", () => {
-  test.use({ timezoneId: "America/New_York" });
+test.describe("filing update date", () => {
+  test.use({ timezoneId: "Asia/Hong_Kong" });
 
-  test("shows timestamps in the viewer's local time zone", async ({ page }) => {
+  test("shows the same UTC day to every reader", async ({ page }) => {
     await mockBase(page);
     await page.route("**/operations/quality**", (route) =>
       route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify({ latest_ingestion_completed_at: "2026-07-16T11:30:33Z" }),
+        body: JSON.stringify({ latest_ingestion_completed_at: "2026-07-16T19:30:33Z" }),
       }),
     );
 
     await page.goto("/");
-    await expect(page.locator(".ld-trust")).toContainText(
-      "Last successful update · Jul 16, 2026, 07:30 EDT",
-    );
-    await expect(page.locator(".ld-trust")).not.toContainText("UTC");
+    const update = page
+      .getByRole("region", { name: "Filing coverage" })
+      .locator("div", { has: page.getByText("last filing update") })
+      .locator("dd");
+    await expect(update).toHaveText("Jul 16, 2026");
+    await expect(
+      page.locator(".foundation-stat").filter({ hasText: "last successful update" }).locator("strong"),
+    ).toHaveText("Jul 16, 2026");
   });
 });
 

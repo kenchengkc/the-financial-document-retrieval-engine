@@ -25,15 +25,6 @@ async function parseError(response: Response) {
   }
 }
 
-export async function checkHealth() {
-  try {
-    const response = await fetch(`${API_URL}/health`, { cache: "no-store" });
-    return response.ok;
-  } catch {
-    return false;
-  }
-}
-
 export async function fetchCoverage(): Promise<CoverageResponse | null> {
   try {
     const response = await fetch(`${API_URL}/coverage`, { cache: "no-store" });

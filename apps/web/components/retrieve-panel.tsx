@@ -27,7 +27,7 @@ import { RetrieveResearchTool } from "./retrieve-research-tool";
 import { ResultHandoff } from "./result-handoff";
 
 const FORM_OPTIONS = ["10-K", "10-Q", "8-K"];
-type RetrieveTool = "search" | "compare" | "facts" | "dataset";
+export type RetrieveTool = "search" | "compare" | "facts" | "dataset";
 
 const RETRIEVE_TOOLS = [
   {
@@ -63,8 +63,15 @@ function splitList(value: string): string[] {
     .filter(Boolean);
 }
 
-export function RetrievePanel({ onRun }: { onRun?: (run: SessionRun) => void }) {
-  const [tool, setTool] = useState<RetrieveTool>("search");
+export function RetrievePanel({
+  tool,
+  onTool,
+  onRun,
+}: {
+  tool: RetrieveTool;
+  onTool: (tool: RetrieveTool) => void;
+  onRun?: (run: SessionRun) => void;
+}) {
   const [query, setQuery] = useState("");
   const [tickers, setTickers] = useState("");
   const [sections, setSections] = useState("");
@@ -134,7 +141,7 @@ export function RetrievePanel({ onRun }: { onRun?: (run: SessionRun) => void }) 
               aria-label={item.label}
               aria-selected={tool === item.id}
               className={tool === item.id ? "on" : undefined}
-              onClick={() => setTool(item.id)}
+              onClick={() => onTool(item.id)}
             >
               <Icon size={15} aria-hidden="true" />
               <span className="retrieve-tool-copy">

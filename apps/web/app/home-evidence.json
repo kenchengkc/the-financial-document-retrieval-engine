@@ -1,0 +1,37 @@
+{
+  "recorded_answer": {
+    "saved_on": "2026-07-11",
+    "answer_run_id": 64,
+    "question": "Tell me about META's data center capital expenditure commitments",
+    "quote": "We also have $81.19 billion of non-cancelable contractual commitments as of September 30, 2025.",
+    "quote_amount": "$81.19 billion",
+    "following_text": "These commitments are mostly related to third-party cloud capacity arrangements and our continued investments in servers and network infrastructure, consumer hardware products in Reality Labs, and data centers, with $17.79 billion and $8.62 billion due in 2025 and 2026, respectively.",
+    "retrieved": 10,
+    "reranked": 8,
+    "gate_passed": 8,
+    "cited": 1,
+    "latency_seconds": 1.2,
+    "filing": {
+      "company": "Meta Platforms, Inc.",
+      "form_type": "10-Q",
+      "accession_number": "0001628280-25-047240",
+      "filing_date": "2025-10-30",
+      "accepted_at": "2025-10-29T22:50:26Z",
+      "note": "Note 9",
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828025047240/meta-20250930.htm#f-776"
+    },
+    "as_of": {
+      "before": "2025-10-29T00:00:00Z",
+      "after": "2025-10-30T00:00:00Z"
+    }
+  },
+  "filing_comparison": {
+    "checked_on": "2026-12-30",
+    "endpoint": "/research/filing-differences/0000320193-25-000079?as_of=2025-11-01T23:59:59+00:00",
+    "current_accession": "0000320193-25-000079",
+    "previous_accession": "0000320193-24-000123",
+    "added_count": 125,
+    "removed_count": 136,
+    "materially_changed_count": 277
+  }
+}

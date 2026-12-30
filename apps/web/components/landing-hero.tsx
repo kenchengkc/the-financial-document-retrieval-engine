@@ -1,116 +1,212 @@
 "use client";
 
-import { SiteHeader } from "@/components/site-header";
+import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 
-const WAVE_PATH =
-  "M0,58 C200,42 400,70 600,56 C800,42 1000,68 1200,54 L1200,120 L0,120 Z";
-function Wave({ variant }: { variant: string }) {
-  return (
-    <svg className={`ld-wave ${variant}`} viewBox="0 0 1200 120" preserveAspectRatio="none">
-      <path d={WAVE_PATH} />
-    </svg>
-  );
-}
+import evidence from "@/app/home-evidence.json";
+import { SiteHeader } from "@/components/site-header";
+import { utcDate, utcTime } from "@/lib/utc";
+
+import styles from "./landing-hero.module.css";
+import { SunriseBand } from "./sunrise-band";
+
+const recorded = evidence.recorded_answer;
+const { filing } = recorded;
+const [quoteStart, quoteEnd] = recorded.quote.split(recorded.quote_amount);
+
+type AsOf = keyof typeof recorded.as_of;
+const AS_OF_CHOICES: AsOf[] = ["before", "after"];
+
+const dayAndMonth = (iso: string) => utcDate(iso, "long").replace(/, \d{4}$/, "");
 
 export function LandingHero({
-  onExplore,
-  apiOnline,
-  latestIngestionAt,
+  asking,
+  onAsk,
+  onResearch,
+  onSearchByDate,
 }: {
-  onExplore: () => void;
-  apiOnline: boolean | null;
-  latestIngestionAt: string | null;
+  asking: boolean;
+  onAsk: (question: string) => void;
+  onResearch: () => void;
+  onSearchByDate: () => void;
 }) {
-  const latestIngestionLabel = formatLocalTimestamp(latestIngestionAt);
+  const [question, setQuestion] = useState(recorded.question);
+  const [asOf, setAsOf] = useState<AsOf>("after");
+  const [connector, setConnector] = useState<{ path: string; x: number; y: number } | null>(null);
+  const grid = useRef<HTMLDivElement>(null);
+  const quote = useRef<HTMLSpanElement>(null);
+  const sentence = useRef<HTMLElement>(null);
+  const isPublic = asOf === "after";
+
+  useEffect(() => {
+    if (!isPublic || !grid.current) return;
+    const draw = () => {
+      if (!grid.current || !quote.current || !sentence.current) return;
+      const origin = grid.current.getBoundingClientRect();
+      const lines = [...quote.current.getClientRects()];
+      const firstLine = lines.filter((line) => line.top < lines[0].top + 8);
+      const from = { right: Math.max(...firstLine.map((line) => line.right)), line: lines[0] };
+      const target = sentence.current.getClientRects()[0];
+      const x = target.left - origin.left - 8;
+      const y = target.top + target.height / 2 - origin.top;
+      const startY = from.line.top + from.line.height / 2 - origin.top;
+      const sideBySide = target.left > from.right;
+      const path = sideBySide
+        ? `M${from.right - origin.left + 10},${startY}H${x - 34}V${y}H${x}`
+        : `M${from.line.left - origin.left - 4},${startY}H-9V${y}H${x}`;
+      setConnector({ path, x, y });
+    };
+    const observer = new ResizeObserver(draw);
+    observer.observe(grid.current);
+    void document.fonts.ready.then(draw);
+    return () => observer.disconnect();
+  }, [isPublic]);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (question.trim() && !asking) onAsk(question);
+  }
+
+  function submitOnEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+    event.preventDefault();
+    event.currentTarget.form?.requestSubmit();
+  }
+
   return (
-    <section className="landing" id="top" data-screen-label="FDRE Home">
-      <div className="ld-topline" />
-      <SiteHeader tone="dark" active="home" onResearch={onExplore} />
+    <section className={styles.hero} id="top">
+      <SiteHeader tone="dark" active="home" onResearch={onResearch} />
 
-      <div className="ld-scene" aria-hidden="true">
-        <div className="ld-sky" />
-        <div className="ld-glow" />
-        <div className="ld-rays" />
-        <div className="ld-cloud c1" />
-        <div className="ld-cloud c2" />
-        <div className="ld-cloud c3" />
-        <div className="ld-sun" />
-        <div className="ld-horizon" />
-        <div className="ld-sea">
-          <div className="ld-sun-sub" />
-          <div className="ld-reflect" />
-          <div className="ld-waves">
-            <Wave variant="w1" />
-            <Wave variant="w2" />
-            <Wave variant="w3" />
-            <Wave variant="w4" />
-            <Wave variant="w5" />
-          </div>
-        </div>
-        <div className="ld-mist" />
-        <div className="ld-grain" />
-        <div className="ld-scrim" />
-      </div>
-
-      <div className="ld-wrap">
-        <section className="ld-hero">
-          <p className="ld-eyebrow">Point-in-time · citation-verified · reproducible</p>
+      <div className={styles.grid} ref={grid}>
+        <div>
           <h1>
-            Research SEC filings
-            <br />
-            without <em>look-ahead bias.</em>
+            Research SEC filings without <em>look-ahead bias</em>
           </h1>
-          <p className="ld-lede">
-            Move from filing evidence to cross-sectional signals and out-of-sample validation,
-            with every result traceable to the information available at the time.
+          <p className={styles.lede}>
+            Look-ahead bias means using information before it was public.
           </p>
-          <div className="ld-cta">
-            <button type="button" className="ld-btn ld-btn-primary" onClick={onExplore}>
-              Explore research tools
-              <svg
-                className="ld-arr"
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </button>
-          </div>
-        </section>
 
-        <div className="ld-meta">
-          <span className="ld-trust">
-            <span className={`ld-live${apiOnline ? " on" : ""}`} />
-            {apiOnline === false
-              ? "Data service unavailable"
-              : latestIngestionLabel
-                ? `Last successful update · ${latestIngestionLabel}`
-                : "Checking filing data status"}
-          </span>
+          <form className={styles.ask} onSubmit={submit}>
+            <textarea
+              aria-label="Your question"
+              rows={2}
+              maxLength={4096}
+              value={question}
+              onChange={(event) => setQuestion(event.target.value)}
+              onKeyDown={submitOnEnter}
+            />
+            <button type="submit" disabled={asking || !question.trim()}>
+              {asking ? "Asking" : "Ask"}
+            </button>
+          </form>
+
+          <div className={styles.answer} aria-live="polite">
+            {isPublic ? (
+              <>
+                <p className={styles.note}>
+                  Recorded example, saved {utcDate(recorded.saved_on, "long")}. Press Ask to run a
+                  live search.
+                </p>
+                <blockquote className={styles.quote} cite={filing.url}>
+                  <span ref={quote}>
+                    “{quoteStart}
+                    <mark>{recorded.quote_amount}</mark>
+                    {quoteEnd}”
+                  </span>
+                </blockquote>
+                <p className={styles.note}>
+                  Word for word from{" "}
+                  <a href={filing.url} target="_blank" rel="noreferrer">
+                    Meta’s {filing.form_type}, {filing.note}
+                  </a>
+                </p>
+              </>
+            ) : (
+              <>
+                <p className={styles.note}>The same filing, one day earlier.</p>
+                <p className={styles.quote}>
+                  Meta had not filed this <span className={styles.form}>{filing.form_type}</span> yet, so a search as of this date leaves
+                  it out.
+                </p>
+                <p className={styles.note}>
+                  The date filter returns only filings the SEC had already accepted.
+                </p>
+              </>
+            )}
+          </div>
+
+          <div className={styles.asOf}>
+            <span id="as-of-label">Answer as of</span>
+            <div className={styles.dates} role="group" aria-labelledby="as-of-label">
+              {AS_OF_CHOICES.map((choice) => (
+                <button
+                  key={choice}
+                  type="button"
+                  aria-pressed={asOf === choice}
+                  onClick={() => setAsOf(choice)}
+                >
+                  {utcDate(recorded.as_of[choice])}
+                </button>
+              ))}
+            </div>
+          </div>
+          <p className={styles.note}>
+            Each date starts at 00:00 UTC. The SEC accepted this filing at{" "}
+            {utcTime(filing.accepted_at)} UTC on {dayAndMonth(filing.accepted_at)} and dated it{" "}
+            {dayAndMonth(filing.filing_date)}.{" "}
+            <a
+              href="#search"
+              onClick={(event) => {
+                event.preventDefault();
+                onSearchByDate();
+              }}
+            >
+              Search with your own date
+            </a>
+          </p>
         </div>
+
+        <figure className={styles.sheet} aria-label={`Drawing of Meta’s ${filing.form_type}`}>
+          <div className={styles.page} data-hidden={!isPublic || undefined}>
+            <figcaption>
+              <strong>{filing.company}</strong>
+              <span>
+                {filing.form_type}, filed {utcDate(filing.filing_date, "long")}
+              </span>
+            </figcaption>
+            <TextLines count={3} />
+            <p>
+              <mark ref={sentence}>{recorded.quote}</mark> {recorded.following_text}
+            </p>
+            <TextLines count={4} />
+            <TextLines count={2} />
+          </div>
+          {!isPublic && (
+            <div className={styles.notFiled}>
+              <strong>Not filed yet</strong>
+              <p>The SEC accepted it later that day.</p>
+            </div>
+          )}
+        </figure>
+
+        {isPublic && connector && (
+          <svg className={styles.connector} aria-hidden="true">
+            <path d={connector.path} />
+            <circle cx={connector.x} cy={connector.y} r="4" />
+          </svg>
+        )}
       </div>
+
+      <SunriseBand risen={isPublic} />
     </section>
   );
 }
 
-function formatLocalTimestamp(value: string | null): string | null {
-  if (!value) return null;
-  const timestamp = new Date(value);
-  if (Number.isNaN(timestamp.getTime())) return null;
-  return new Intl.DateTimeFormat("en-US", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-    timeZoneName: "short",
-  }).format(timestamp);
+function TextLines({ count }: { count: number }) {
+  return (
+    <div className={styles.lines} aria-hidden="true">
+      {Array.from({ length: count }, (_, index) => (
+        <i key={index} />
+      ))}
+    </div>
+  );
 }

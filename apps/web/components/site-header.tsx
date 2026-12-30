@@ -10,7 +10,6 @@ import styles from "./site-header.module.css";
 type ActivePage = "home" | "lab" | "about" | "contact";
 
 const SOURCE_URL = "https://github.com/kenchengkc/the-financial-document-retrieval-engine";
-const HOME_VISIBLE_RATIO = 0.15;
 
 export function SiteHeader({
   tone = "light",
@@ -27,39 +26,24 @@ export function SiteHeader({
   useEffect(() => {
     if (!onHome) return;
 
-    const hero = document.getElementById("top");
-    const research = document.querySelector<HTMLElement>(".home-research");
-    if (!hero || !research) return;
+    const research = document.getElementById("research");
+    if (!research) return;
 
+    // Research is current once the console reaches the middle of the window.
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        setResearchActive(entry.intersectionRatio < HOME_VISIBLE_RATIO);
-      },
-      { threshold: [HOME_VISIBLE_RATIO] },
+      ([entry]) => setResearchActive(entry.isIntersecting),
+      { rootMargin: "0px 0px -50% 0px" },
     );
-    observer.observe(hero);
-
-    let frame: number | null = null;
-    if (window.location.hash === "#research") {
-      frame = window.requestAnimationFrame(() => {
-        setResearchActive(true);
-        research.scrollIntoView({ block: "start" });
-      });
-    }
-
-    return () => {
-      observer.disconnect();
-      if (frame !== null) window.cancelAnimationFrame(frame);
-    };
+    observer.observe(research);
+    return () => observer.disconnect();
   }, [onHome]);
 
   return (
     <header className={`hd-nav${tone === "light" ? " light" : ""} ${styles.header}`}>
       <Link
-        className={`hd-brand ${styles.brand}`}
+        className="hd-brand"
         href={onHome ? "#top" : "/"}
         aria-label="FDRE home"
-        onClick={() => setResearchActive(false)}
       >
         <Image
           className="hd-brand-img"
@@ -75,7 +59,6 @@ export function SiteHeader({
         <Link
           className={onHome && !researchActive ? "on" : undefined}
           href={onHome ? "#top" : "/"}
-          onClick={() => setResearchActive(false)}
         >
           Home
         </Link>
@@ -85,7 +68,6 @@ export function SiteHeader({
           onClick={(event) => {
             if (!onResearch) return;
             event.preventDefault();
-            setResearchActive(true);
             window.history.replaceState(null, "", "#research");
             onResearch();
           }}
@@ -107,18 +89,16 @@ export function SiteHeader({
         </Link>
       </nav>
 
-      <div className={`hd-right ${styles.right}`}>
-        <a
-          className={`hd-pill ${styles.source}`}
-          href={SOURCE_URL}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Source code on GitHub"
-        >
-          <Code2 size={16} aria-hidden="true" />
-          <span className="hd-pill-label">Source</span>
-        </a>
-      </div>
+      <a
+        className={styles.source}
+        href={SOURCE_URL}
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Source code on GitHub"
+      >
+        <Code2 size={16} aria-hidden="true" />
+        Source
+      </a>
     </header>
   );
 }

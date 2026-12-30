@@ -1,0 +1,196 @@
+.hero {
+  --cream: #f6efe8;
+  --soft: #d3c4d1;
+  --sun: #e2ae69;
+  background: var(--forest);
+  color: var(--cream);
+}
+
+.grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+  align-items: start;
+  gap: 64px;
+  width: min(1200px, calc(100% - 72px));
+  margin: 0 auto;
+  padding: 26px 0 48px;
+}
+
+.hero h1 {
+  margin: 0;
+  font: 400 clamp(38px, 3.9vw, 55px) / 1.05 var(--display);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+.hero h1 em { color: var(--sun); }
+
+.lede {
+  margin: 14px 0 0;
+  color: var(--soft);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.ask {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 6px 6px 6px 18px;
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.ask:focus-within { outline: 3px solid var(--sun); outline-offset: 3px; }
+
+.ask textarea {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  field-sizing: content;
+  max-height: 8em;
+  background: transparent;
+  color: var(--ink);
+  font: 400 16.5px / 1.4 var(--sans);
+}
+
+.ask button {
+  padding: 14px 24px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--green);
+  color: #fff;
+  font: 600 15.5px / 1.3 var(--sans);
+  cursor: pointer;
+}
+
+.ask button:hover { background: var(--green-deep); }
+.ask button:disabled { opacity: .7; cursor: default; }
+
+.answer {
+  min-height: 178px;
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid #5a4060;
+}
+
+.quote {
+  margin: 10px 0 12px;
+  font: 400 28px / 1.28 var(--display);
+  letter-spacing: -.012em;
+}
+
+.form { white-space: nowrap; }
+.quote mark { background: none; color: var(--sun); }
+
+.note {
+  margin: 0;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.note a { color: var(--cream); text-decoration: underline; text-underline-offset: 3px; }
+
+.asOf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 18px 0 12px;
+  font-size: 15px;
+}
+
+.dates { display: flex; overflow: hidden; border: 1px solid #80638a; border-radius: 5px; }
+
+.dates button {
+  min-height: 42px;
+  padding: 9px 15px;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font: 500 15px var(--sans);
+  cursor: pointer;
+}
+
+.dates button[aria-pressed="true"] { background: var(--cream); color: var(--forest); }
+
+.hero a:focus-visible,
+.hero button:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+.dates button:focus-visible { outline-offset: -4px; }
+.dates button[aria-pressed="true"]:focus-visible { outline-color: var(--green); }
+
+.sheet {
+  display: grid;
+  margin: 4px 0 0;
+  padding: 30px 38px 34px;
+  border-radius: 2px;
+  background: var(--surface);
+  color: #2b2430;
+  font: 15.5px / 1.58 "Times New Roman", Times, serif;
+}
+
+/* The hidden page still holds its space, so nothing moves when the date changes. */
+.page, .notFiled { grid-area: 1 / 1; min-width: 0; }
+.page[data-hidden] { visibility: hidden; }
+
+.sheet figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+  margin-bottom: 20px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid #ddd1cb;
+  color: var(--muted);
+  font: 14px / 1.5 var(--sans);
+}
+
+.sheet figcaption strong { color: var(--ink); }
+.page > p { margin: 0 -12px 18px; padding: 10px 12px; background: #f8ead3; }
+.page > p mark { padding: 1px 0; background: #edc68b; color: inherit; }
+
+.lines { display: grid; gap: 9px; margin-bottom: 18px; }
+.lines:last-child { margin-bottom: 0; }
+.lines i { height: 7px; border-radius: 1px; background: #e9e2dd; }
+.lines i:last-child { width: 62%; }
+
+.notFiled { align-self: center; text-align: center; }
+.notFiled strong { display: block; color: var(--ink); font: 500 27px / 1.2 var(--display); }
+.notFiled p { margin: 8px 0 0; color: var(--muted); font: 16px / 1.5 var(--sans); }
+
+.connector {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.connector path { fill: none; stroke: var(--sun); stroke-width: 1.6; }
+.connector circle { fill: var(--sun); }
+
+@media (max-width: 1080px) {
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 32px; max-width: 680px; padding-bottom: 40px; }
+}
+
+@media (max-width: 760px) {
+  .grid { width: calc(100% - 36px); padding-top: 14px; }
+  .ask { flex-direction: column; align-items: stretch; padding: 12px; }
+  .ask textarea { flex: none; }
+  .answer { min-height: 222px; }
+  .quote { font-size: 24px; }
+  .sheet { padding: 22px 22px 24px; }
+}
+
+@media (max-width: 360px) {
+  .hero h1 { font-size: 34px; }
+  .answer { min-height: 262px; }
+  .dates button { padding-inline: 11px; }
+}
