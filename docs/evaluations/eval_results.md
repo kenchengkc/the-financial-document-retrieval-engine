@@ -6,16 +6,23 @@ Historical results are immutable. A later run may supersede the current operatio
 
 ## Current production snapshot
 
-Latest documented production scale:
+| Metric | August 26, 2026 | November 2, 2026 |
+| --- | ---: | ---: |
+| S&P 500 primary tickers indexed | 499 / 499 | **499 / 499** |
+| Filings stored | 3,204 | **13,525** |
+| Filings without searchable passages | not recorded | **10,032** |
+| Parsed chunks | 3,039,403 | **3,235,689** |
+| Embedded chunks | 3,039,403 | **3,235,689** |
 
-| Metric | Value |
-| --- | ---: |
-| S&P 500 primary tickers indexed | **499 / 499** |
-| SEC 10-K/10-Q filings | **3,204** |
-| Parsed chunks | **3,039,403** |
-| Embedded chunks | **3,039,403** |
-| Embedding model | Voyage `voyage-4-large`, 512-d `halfvec` |
-| Approximate DB size after `halfvec` migration | **11 GB** |
+The August filing and chunk counts are frozen in the
+[Cross-Sectional v2 holdout report](../../data/evals/results/cross-sectional-v2-holdout-first-run/cross_sectional_eval.json).
+The November counts are the quality snapshot written after the last ingestion run,
+read from `GET /coverage` and `GET /operations/quality` on December 30, 2026.
+Most of the added filings have no passages because the [research archive](../research/archive.md)
+stores annual reports without chunking or embedding them.
+
+Embeddings use Voyage `voyage-4-large` as 512-dimensional `halfvec`. The database
+measured about **11 GB** after the `halfvec` migration, before the November snapshot.
 
 The current-constituent seed remains a present-day catalog input, not a survivorship-free historical universe. Historical membership and security identity are handled by Historical Universe v1 and are not backfilled from current constituents.
 

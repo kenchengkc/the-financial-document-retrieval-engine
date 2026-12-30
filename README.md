@@ -4,13 +4,36 @@ FDRE searches SEC filings as of a given time. A March 10-Q filed in May stays ou
 of an April search. You can compare filings, trace an answer to the original
 passage, or reconstruct which securities belonged to the S&P 500 on a past date.
 
-[Research panel](https://thefdre.com) · [Filing lab](https://thefdre.com/lab) · [Local demo](#run-the-local-demo) · [Architecture](#architecture) · [Research results](#research-results)
+[Website](https://thefdre.com) · [Filing lab](https://thefdre.com/lab) · [Local demo](#run-the-local-demo) · [Architecture](#architecture) · [Research results](#research-results)
 
-The [September 2026 snapshot](docs/evaluations/eval_results.md#current-production-snapshot)
-indexed **3,039,403 passages from 3,204 filings**. Storing 512-dimensional vectors
-in pgvector's `halfvec` reduced the database from **about 15 GB to 11 GB**.
-In the [filtered search benchmark](docs/evaluations/eval_results.md#exact-versus-ann),
-the approximate index returned the same top ten as exact search.
+[![A quoted answer linked to the sentence it came from in Meta's 10-Q](docs/images/recorded-answer.png)](https://thefdre.com)
+
+Asked about Meta's data center commitments, FDRE retrieved ten passages, kept
+eight after reranking and quoted one sentence from
+[Meta's 10-Q](https://www.sec.gov/Archives/edgar/data/1326801/000162828025047240/meta-20250930.htm#f-776):
+
+> We also have $81.19 billion of non-cancelable contractual commitments as of September 30, 2025.
+
+The SEC accepted that filing at 22:50 UTC on October 29, 2025. A search as of
+00:00 UTC that day leaves it out, and a search as of 00:00 UTC on October 30 can
+return it. The [saved example](apps/web/app/home-evidence.json) is
+[tested against the date filter](tests/unit/fdre/test_home_evidence.py).
+
+## Coverage
+
+| November 2, 2026 | Count |
+| --- | ---: |
+| S&P 500 companies | 499 |
+| Filings stored | 13,525 |
+| Filings with searchable passages | 3,493 |
+| Searchable passages | 3,235,689 |
+
+These counts come from the live [coverage](https://api.thefdre.com/coverage) and
+[data quality](https://api.thefdre.com/operations/quality) endpoints. The
+[research archive](docs/research/archive.md) stores older annual reports without
+passages, so text search does not reach them. Scheduled ingestion is off to stay
+within the [cost budget](docs/operations/cost_budget.md), so later filings may be
+missing. [Earlier snapshots](docs/evaluations/eval_results.md#current-production-snapshot)
 
 ## Architecture
 
@@ -20,6 +43,10 @@ client can retrieve a passage, its filing and its source without a live SEC requ
 - [Search](src/fdre/retrieval/hybrid.py) combines keyword and vector scores for
   ticker queries. Broader searches [fetch vector candidates](src/fdre/retrieval/dense.py)
   before filtering, so narrow filters can return fewer than `top_k` passages.
+- Vectors use pgvector's `halfvec`, which cut the database from
+  [about 15 GB to 11 GB](docs/evaluations/eval_results.md#storage-and-cached-answer-measurements).
+  In the [filtered search benchmark](docs/evaluations/eval_results.md#exact-versus-ann),
+  the approximate index returned the same top ten as exact search.
 - [Answers](src/fdre/answering/workflow.py) require citations to retrieved text,
   tables or reported figures. The API abstains when support is insufficient and
   caches only verified answers.
@@ -38,9 +65,9 @@ client can retrieve a passage, its filing and its source without a live SEC requ
 | [Can a reader distinguish buying a company from buying its assets?](docs/evaluations/acquisition_transactions.md) | On 48 fictional pairs, false confirmations fell from 6 to 2. Both readers recognized 35 supported purchases. Four changed decisions were inconclusive (p = 0.125). |
 | [Do changes in risk disclosures predict returns?](docs/evaluations/eval_results.md#current-interpretation) | **Insufficient data.** The first study stopped on ambiguous share classes. The amended run lacked three benchmark return windows. Neither run scored returns. |
 
-Try [financial ratios](http://localhost:3000/lab/ratios) in the local web app.
-Check the figures behind Chevron’s reported ratio, then move the cutoff to
-one second before SEC acceptance.
+Try [financial ratios](https://thefdre.com/lab/ratios) in the filing lab. Check
+the figures behind Chevron’s reported ratio, then move the cutoff to one second
+before SEC acceptance.
 
 The [filing lab](https://thefdre.com/lab) replays the acquisition experiment on
 selected passages. [DeBERTa](docs/evaluations/hybrid_nli.md) reads the text with
@@ -81,6 +108,7 @@ npm run dev
 Under **Retrieve → Search text**, use the same ticker and query. Leave **As-of date**
 blank because the sample has no availability timestamp. For real filings, this
 field sets midnight UTC at the start of the day. Send `filters.as_of` with a
-UTC offset to `POST /search` for finer control.
+UTC offset to `POST /search` for finer control. **Ask** has no date field and
+reads every indexed filing.
 
 [PostgreSQL setup](CONTRIBUTING.md#develop-with-postgresql) · [Tests](CONTRIBUTING.md#verification) · [Research and operations guides](docs/README.md)
