@@ -118,13 +118,15 @@ function percent(value: number | null | undefined) {
   return value === null || value === undefined ? "Unavailable" : `${(value * 100).toFixed(1)}%`;
 }
 
-function timeAgo(iso: string | null | undefined) {
+/** Recent updates read as an age. Older ones show the date, which is easier to judge than "57 d". */
+function updatedLabel(iso: string | null | undefined) {
   if (!iso) return "Unavailable";
-  const elapsedMinutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
-  if (elapsedMinutes < 60) return `${elapsedMinutes} min`;
-  const elapsedHours = Math.round(elapsedMinutes / 60);
-  if (elapsedHours < 48) return `${elapsedHours} h`;
-  return `${Math.round(elapsedHours / 24)} d`;
+  const updated = new Date(iso);
+  const minutes = Math.max(0, Math.round((Date.now() - updated.getTime()) / 60_000));
+  if (minutes < 60) return `${minutes} min ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 48) return `${hours} h ago`;
+  return updated.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
 
 function CoverageMeter({
@@ -286,7 +288,6 @@ export function DataFoundation({
   const companiesLoading = sourceStatuses.companies === "loading" && !data.companies.length;
   const operationsLoading = sourceStatuses.operations === "loading" && !operations;
   const corpusLoading = issuerCount === undefined && (coverageLoading || operationsLoading);
-  const answerP50 = runs.length ? formatLatency(median(runs.map((run) => run.latencyMs))) : "No runs";
   const strip = [
     { label: "companies available", value: compactNumber(issuerCount), loading: corpusLoading },
     { label: "filings", value: compactNumber(filingCount), loading: corpusLoading },
@@ -298,10 +299,18 @@ export function DataFoundation({
     },
     {
       label: "last successful update",
-      value: timeAgo(operations?.latest_ingestion_completed_at),
+      value: updatedLabel(operations?.latest_ingestion_completed_at),
       loading: operationsLoading,
     },
-    { label: "median response time", value: answerP50, loading: false },
+    ...(runs.length
+      ? [
+          {
+            label: "median response time",
+            value: formatLatency(median(runs.map((run) => run.latencyMs))),
+            loading: false,
+          },
+        ]
+      : []),
   ];
   const operationMeters = [
     { label: "Filings split into passages", value: operations?.document_chunk_coverage },
@@ -432,7 +441,7 @@ export function DataFoundation({
                 <strong>
                   {operationsLoading
                     ? "Loading"
-                    : timeAgo(operations?.latest_ingestion_completed_at)}
+                    : updatedLabel(operations?.latest_ingestion_completed_at)}
                 </strong>{" "}
                 last update
               </span>

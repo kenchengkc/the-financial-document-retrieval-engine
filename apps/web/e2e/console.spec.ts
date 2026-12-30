@@ -725,4 +725,8 @@ test("renders live data quality in the data foundation", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".foundation-meters")).toContainText("Vector coverage");
   await expect(page.locator(".foundation-ops")).toContainText("passages without vectors");
+  await expect(
+    page.locator(".foundation-stat").filter({ hasText: "last successful update" }).locator("strong"),
+  ).toHaveText("Jun 14, 2026");
+  await expect(page.locator(".foundation-stats")).not.toContainText("median response time");
 });
