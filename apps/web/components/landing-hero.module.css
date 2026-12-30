@@ -73,11 +73,15 @@
 .ask button:disabled { opacity: .7; cursor: default; }
 
 .answer {
-  min-height: 178px;
+  display: grid;
   margin-top: 26px;
   padding-top: 18px;
   border-top: 1px solid #5a4060;
 }
+
+/* Both dates hold their space, so nothing moves when the date changes. */
+.answer > div, .page, .notFiled { grid-area: 1 / 1; min-width: 0; }
+.answer > [data-hidden], .page[data-hidden] { visibility: hidden; }
 
 .quote {
   margin: 10px 0 12px;
@@ -135,10 +139,6 @@
   font: 15.5px / 1.58 "Times New Roman", Times, serif;
 }
 
-/* The hidden page still holds its space, so nothing moves when the date changes. */
-.page, .notFiled { grid-area: 1 / 1; min-width: 0; }
-.page[data-hidden] { visibility: hidden; }
-
 .sheet figcaption {
   display: flex;
   flex-wrap: wrap;
@@ -184,13 +184,11 @@
   .grid { width: calc(100% - 36px); padding-top: 14px; }
   .ask { flex-direction: column; align-items: stretch; padding: 12px; }
   .ask textarea { flex: none; }
-  .answer { min-height: 222px; }
   .quote { font-size: 24px; }
   .sheet { padding: 22px 22px 24px; }
 }
 
 @media (max-width: 360px) {
   .hero h1 { font-size: 34px; }
-  .answer { min-height: 262px; }
   .dates button { padding-inline: 11px; }
 }

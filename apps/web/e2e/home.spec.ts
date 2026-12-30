@@ -45,7 +45,7 @@ test("hides the filing and its answer on the date before the SEC accepted it", a
 
   await expect(dateButton(page, "Oct 30, 2025")).toHaveAttribute("aria-pressed", "true");
   await expect(quote).toHaveText(`“${recorded.quote}”`);
-  await expect(hero(page)).toContainText("Recorded example, saved July 11, 2026.");
+  await expect(hero(page).getByText("Recorded example, saved July 11, 2026.")).toBeVisible();
   await expect(filing).toContainText(`${recorded.quote} ${recorded.following_text}`);
   await expect(source).toHaveAttribute("href", recorded.filing.url);
   await expect(sky).toHaveAttribute("data-sun", "up");
@@ -53,7 +53,7 @@ test("hides the filing and its answer on the date before the SEC accepted it", a
 
   await dateButton(page, "Oct 29, 2025").click();
   await expect(dateButton(page, "Oct 29, 2025")).toHaveAttribute("aria-pressed", "true");
-  await expect(hero(page)).toContainText("a search as of this date leaves it out");
+  await expect(hero(page).getByText("a search as of this date leaves it out")).toBeVisible();
   await expect(filing.getByText("Not filed yet")).toBeVisible();
   await expect(filing.getByText(recorded.quote)).toBeHidden();
   await expect(quote).toHaveCount(0);

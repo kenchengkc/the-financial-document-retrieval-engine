@@ -100,38 +100,35 @@ export function LandingHero({
           </form>
 
           <div className={styles.answer} aria-live="polite">
-            {isPublic ? (
-              <>
-                <p className={styles.note}>
-                  Recorded example, saved {utcDate(recorded.saved_on, "long")}. Press Ask to run a
-                  live search.
-                </p>
-                <blockquote className={styles.quote} cite={filing.url}>
-                  <span ref={quote}>
-                    “{quoteStart}
-                    <mark>{recorded.quote_amount}</mark>
-                    {quoteEnd}”
-                  </span>
-                </blockquote>
-                <p className={styles.note}>
-                  Word for word from{" "}
-                  <a href={filing.url} target="_blank" rel="noreferrer">
-                    Meta’s {filing.form_type}, {filing.note}
-                  </a>
-                </p>
-              </>
-            ) : (
-              <>
-                <p className={styles.note}>The same filing, one day earlier.</p>
-                <p className={styles.quote}>
-                  Meta had not filed this <span className={styles.form}>{filing.form_type}</span> yet, so a search as of this date leaves
-                  it out.
-                </p>
-                <p className={styles.note}>
-                  The date filter returns only filings the SEC had already accepted.
-                </p>
-              </>
-            )}
+            <div data-hidden={!isPublic || undefined}>
+              <p className={styles.note}>
+                Recorded example, saved {utcDate(recorded.saved_on, "long")}. Press Ask to run a
+                live search.
+              </p>
+              <blockquote className={styles.quote} cite={filing.url}>
+                <span ref={quote}>
+                  “{quoteStart}
+                  <mark>{recorded.quote_amount}</mark>
+                  {quoteEnd}”
+                </span>
+              </blockquote>
+              <p className={styles.note}>
+                Word for word from{" "}
+                <a href={filing.url} target="_blank" rel="noreferrer">
+                  Meta’s {filing.form_type}, {filing.note}
+                </a>
+              </p>
+            </div>
+            <div data-hidden={isPublic || undefined}>
+              <p className={styles.note}>The same filing, one day earlier.</p>
+              <p className={styles.quote}>
+                Meta had not filed this <span className={styles.form}>{filing.form_type}</span> yet,
+                so a search as of this date leaves it out.
+              </p>
+              <p className={styles.note}>
+                The date filter returns only filings the SEC had already accepted.
+              </p>
+            </div>
           </div>
 
           <div className={styles.asOf}>
