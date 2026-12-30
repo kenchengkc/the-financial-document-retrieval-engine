@@ -17,6 +17,7 @@ import { LandingHero } from "@/components/landing-hero";
 import { RetrievePanel } from "@/components/retrieve-panel";
 import { ScreenPanel } from "@/components/screen-panel";
 import { SignalsPanel } from "@/components/signals-panel";
+import { useFoundation } from "@/components/use-foundation";
 import { metadataValue, resolvedScope, traceCount } from "@/components/instruments";
 import { askQuestion, checkHealth } from "@/lib/api";
 import type { AnswerResponse } from "@/lib/types";
@@ -58,7 +59,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [answerMs, setAnswerMs] = useState(9_000);
   const [apiOnline, setApiOnline] = useState<boolean | null>(null);
-  const [latestIngestionAt, setLatestIngestionAt] = useState<string | null>(null);
+  const foundation = useFoundation();
   const [history, setHistory] = useState<SessionRun[]>([]);
   const researchRef = useRef<HTMLElement | null>(null);
 
@@ -148,7 +149,7 @@ export default function Home() {
     <div className="site-shell">
       <LandingHero
         apiOnline={apiOnline}
-        latestIngestionAt={latestIngestionAt}
+        latestIngestionAt={foundation.data.operations?.latest_ingestion_completed_at ?? null}
         onExplore={() => {
           setMode("ask");
           window.requestAnimationFrame(() =>
@@ -259,12 +260,7 @@ export default function Home() {
           </div>
           </section>
 
-          <DataFoundation
-            runs={history}
-            onOperations={(operations) =>
-              setLatestIngestionAt(operations?.latest_ingestion_completed_at ?? null)
-            }
-          />
+          <DataFoundation runs={history} foundation={foundation} />
 
           <section className="research-stack" aria-labelledby="research-stack-title">
             <div className="stack-heading">
