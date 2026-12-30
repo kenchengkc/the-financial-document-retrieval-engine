@@ -69,16 +69,16 @@ export default async function About() {
               <dt>
                 {coverage
                   ? `${coverage.sp500_indexed_count} / ${coverage.sp500_catalog_count}`
-                  : "499 / 499"}
+                  : "Unavailable"}
               </dt>
               <dd>S&amp;P 500 primary tickers indexed</dd>
             </div>
             <div>
-              <dt>{coverage ? coverage.document_count.toLocaleString() : "3,204"}</dt>
-              <dd>SEC filings parsed and chunked</dd>
+              <dt>{coverage ? coverage.document_count.toLocaleString() : "Unavailable"}</dt>
+              <dd>SEC filings stored</dd>
             </div>
             <div>
-              <dt>{coverage ? coverage.chunk_count.toLocaleString() : "3,039,403"}</dt>
+              <dt>{coverage ? coverage.chunk_count.toLocaleString() : "Unavailable"}</dt>
               <dd>Filing passages available for search</dd>
             </div>
             <div>
