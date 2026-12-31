@@ -19,7 +19,13 @@ def quotes() -> dict[str, list[dict]]:
     return {
         "SPY": [_row(str(d), 1, 1) for d in days if d.weekday() < 5 and str(d)[5:] not in holidays],
         "AVB": [_row("2026-08-03", 80, 160), _row("2026-08-17", 100, 200)],
-        "VMRK": [_row("2026-08-18", 64, 80), _row("2026-10-29", 72, 72)],
+        "VMRK": [
+            _row("2026-08-18", 64, 80),
+            _row("2026-10-29", 72, 72),
+            _row("2026-08-17", 12, 12),
+            _row("2026-08-19", 68, 85),
+            _row("2026-10-30", 66, 66),
+        ],
     }
 
 
@@ -32,14 +38,19 @@ def _stage(cache: Path, quotes: dict[str, list[dict]], patch: pytest.MonkeyPatch
     patch.setattr(prices, "PRICE_SHA256", digest.hexdigest())
 
 
-def test_merger_only_extends_avb_to_the_required_exit(
+def test_merger_extends_avb_daily_only_from_conversion_through_exit(
     tmp_path: Path, quotes: dict, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _stage(tmp_path, quotes, monkeypatch)
     bars = prices.load_content_prices(tmp_path)
     avb = {str(b.date): b.adjusted_close for b in bars if b.ticker == "AVB"}
-    assert avb == {"2026-08-03": 80, "2026-08-17": 100, "2026-10-29": pytest.approx(125.685)}
-    assert sum(b.ticker == "VMRK" for b in bars) == 2
+    assert avb == {
+        "2026-08-03": 80,
+        "2026-08-17": 100,
+        "2026-08-18": pytest.approx(111.72),
+        "2026-08-19": pytest.approx(118.7025),
+        "2026-10-29": pytest.approx(125.685),
+    }
     quotes["AVB"].append(_row("2026-08-18", 100, 200))
     _stage(tmp_path, quotes, monkeypatch)
     with pytest.raises(ValueError, match="after conversion"):
@@ -61,6 +72,7 @@ def test_merger_only_extends_avb_to_the_required_exit(
         ("VMRK", 0, {"splitFactor": 2}),
         ("VMRK", 0, {"close": float("inf")}),
         ("AVB", 1, {"close": 0}),
+        ("AVB", 1, {"close": 1e-308}),
         ("VMRK", 1, {"adjClose": float("nan")}),
         ("VMRK", 0, {"close": None}),
     ],

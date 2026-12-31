@@ -13,7 +13,9 @@ RESULTS = Path("data/evals/results/hu5-risk-content-v1")
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--prepare-from", type=Path, help="Directory of hash-named SEC documents")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--volatility", action="store_true", help="Measure daily issuer volatility")
+    mode.add_argument("--prepare-from", type=Path, help="Directory of hash-named SEC documents")
     parser.add_argument("--predictions", type=Path, default=RESULTS / "predictions.json")
     parser.add_argument("--cache-dir", type=Path, default=Path("data/cache/risk-content"))
     parser.add_argument("--save-pairs", action="store_true", help="Keep private first-run rows")
@@ -36,7 +38,9 @@ def main() -> None:
 
     from fdre.research.hu5_content_returns import evaluate_content
 
-    report = evaluate_content(args.predictions, args.cache_dir, save_pairs=args.save_pairs)
+    report = evaluate_content(
+        args.predictions, args.cache_dir, save_pairs=args.save_pairs, volatility=args.volatility
+    )
     print(json.dumps(report, sort_keys=True, indent=2, allow_nan=False))
 
 

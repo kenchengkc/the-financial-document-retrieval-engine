@@ -14,6 +14,8 @@ import hashlib
 import json
 import random
 from collections import defaultdict
+from collections.abc import Sequence
+from itertools import pairwise
 from math import sqrt
 from statistics import mean
 
@@ -190,6 +192,14 @@ def run_signal_study(
     )
 
 
+def realized_volatility(closes: Sequence[float]) -> float:
+    """Root mean square of consecutive simple daily returns."""
+    if len(closes) < 2:
+        raise ValueError("Volatility requires at least two closes")
+    returns = (end / start - 1.0 for start, end in pairwise(closes))
+    return sqrt(mean(value * value for value in returns))
+
+
 def run_realized_volatility_signal_study(
     events: list[FilingEvent],
     bars: list[MarketBar],
@@ -228,15 +238,8 @@ def run_realized_volatility_signal_study(
             end_index = event_index + window.end
             if start_index < 0 or end_index >= len(ticker_bars):
                 continue
-            daily_returns = [
-                ticker_bars[index].adjusted_close / ticker_bars[index - 1].adjusted_close
-                - 1
-                for index in range(start_index + 1, end_index + 1)
-            ]
-            if not daily_returns:
-                continue
-            realized_volatility = sqrt(mean(value * value for value in daily_returns))
-            pair = (feature, realized_volatility, event.ticker)
+            closes = [bar.adjusted_close for bar in ticker_bars[start_index : end_index + 1]]
+            pair = (feature, realized_volatility(closes), event.ticker)
             by_window[window.label].append(pair)
             by_period[(event_period, window.label)].append(pair)
             observed_accessions.add(event.accession_number)

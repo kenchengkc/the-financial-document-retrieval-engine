@@ -3,6 +3,7 @@
 import hashlib
 import json
 import random
+from abc import ABC, abstractmethod
 from collections import defaultdict
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
@@ -134,7 +135,7 @@ def _resolve_windows(
 
 
 @dataclass(frozen=True)
-class RankPair:
+class RankPair(ABC):
     accession: str
     cik: str
     available_at: str
@@ -142,7 +143,11 @@ class RankPair:
     end: str
     original: float
     corrected: float
-    excess_return: float
+
+    @property
+    @abstractmethod
+    def outcome(self) -> float:
+        """Realized value being ranked by both predictions."""
 
     @property
     def quarter(self) -> str:
@@ -151,7 +156,16 @@ class RankPair:
 
 
 @dataclass(frozen=True)
-class PairedReturn(RankPair):
+class ReturnPair(RankPair):
+    excess_return: float
+
+    @property
+    def outcome(self) -> float:
+        return self.excess_return
+
+
+@dataclass(frozen=True)
+class PairedReturn(ReturnPair):
     prior: str
     original_source: str
     corrected_source: str
@@ -217,9 +231,9 @@ class Comparison:
 def rank_correlations(
     rows: Sequence[RankPair],
 ) -> tuple[float | None, float | None, float | None]:
-    returns = [r.excess_return for r in rows]
-    old = _spearman([r.original for r in rows], returns)
-    new = _spearman([r.corrected for r in rows], returns)
+    outcomes = [r.outcome for r in rows]
+    old = _spearman([r.original for r in rows], outcomes)
+    new = _spearman([r.corrected for r in rows], outcomes)
     return old, new, None if old is None or new is None else new - old
 
 
