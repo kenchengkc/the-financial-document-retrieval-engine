@@ -195,6 +195,50 @@ The durable flagship state is therefore:
 - neither result is signal rejection or promotion;
 - the next flagship action is to wait for the frozen horizons to become observable, not to tune the methodology around the insufficiency.
 
+## Quarterly return comparison
+
+**December 31, 2026 · Inconclusive.** Matching the correct year-ago filing
+fixed the dates. We found no clear improvement in how well the scores
+ranked subsequent returns relative to SPY.
+
+We fixed the [test plan](../research/historical-universe/quarterly-returns-protocol.md)
+before calculating returns and ran [both scoring rules](https://github.com/kenchengkc/the-financial-document-retrieval-engine/blob/17528ba3efd6dbfb324192e96e6d7b431f0414b8/src/fdre/research/hu5_quarterly_returns.py)
+on the same 279 filings from 137 issuers. We measured the return from the
+close one trading session after the filing event to the close 63 sessions
+after it, minus SPY's return over those dates. All 279 had complete prices.
+The earliest entry was July 3, 2025 and the last exit was July 2, 2026.
+
+A positive Spearman correlation means higher scores tended to go with
+higher returns. Zero means the rankings had no consistent relationship.
+
+| Filing date or group | Filings | Sources replaced | Original | Corrected | Change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **July 2025 through March 2026** | **279** | **134** | **−0.0024** | **−0.0003** | **+0.0021** |
+| July–September 2025 | 121 | 120 | −0.1065 | −0.0873 | +0.0192 |
+| October–December 2025 | 122 | 13 | +0.1167 | +0.1166 | −0.0001 |
+| January–March 2026 | 36 | 1 | −0.0454 | −0.0513 | −0.0059 |
+| Test filings with a replaced source | 134 | 134 | −0.0545 | −0.0354 | +0.0191 |
+
+The **95% interval for the change was −0.0673 to +0.0721**. We resampled
+issuers 2,000 times, keeping each issuer's filings and both scores together.
+The estimated change stayed positive when we left out each quarter in turn,
+but the interval includes zero. Most corrections occurred in one quarter,
+and many returns span the same trading days. Resampling issuers cannot tell
+us how the result would vary across different market conditions.
+
+Of the 134 replacements, 99 changed a numerical score. We kept all 134.
+The earlier 136 filings from January through June 2025 showed a larger
+difference (−0.0755 to +0.0552). Their return windows overlap the test
+period, so we kept them separate. The remaining 275 filings came after the
+last full quarter with price coverage and were left unscored for returns.
+
+Neither rule was fitted to returns. The comparison is retrospective because
+the filing cohort was already known and price histories existed in earlier
+research caches. The original study's status above is unchanged.
+
+[First-run results](../../data/evals/results/hu5-quarterly-returns-v1/first-run.json)
+· [Offline replay](../research/historical-universe/README.md#replay-the-quarterly-return-comparison)
+
 ## Evaluation discipline going forward
 
 Future promotable claims must retain exact PIT feature and outcome lineage, predeclared horizons and split logic, purging of unrealized development outcomes, multiple-testing-aware gates, explicit transaction-cost assumptions, robustness diagnostics, immutable code/config/data identity, and an honest terminal state of `PROMOTE`, `REJECT`, or `INSUFFICIENT`.

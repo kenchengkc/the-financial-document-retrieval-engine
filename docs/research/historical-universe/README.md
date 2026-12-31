@@ -139,8 +139,9 @@ filings fixed and changes the earliest filing in each affected comparison.
 For American Electric Power, the new source is [June 2024](https://www.sec.gov/Archives/edgar/data/4904/000000490424000081/aep-20240630.htm).
 Its score becomes `25/71 − 37/39 ≈ −0.59661`. Across the 301 corrections,
 222 values changed and 51 switched sign. The other 389 quarterly scores and
-all 3,307 annual scores retained their values and source filings. This checks
-dates and coverage. Predictive performance remains untested.
+all 3,307 annual scores retained their values and source filings. The separate
+[return comparison](../../evaluations/eval_results.md#quarterly-return-comparison)
+found no clear predictive improvement on 279 later filings.
 
 New panels allow a seven-day difference to accommodate 53-week fiscal years.
 Each earlier filing must already have been public when the next filing became
@@ -169,3 +170,33 @@ to reproduce the study's section boundaries. Apply `_texts_by_section` to
 Risk Factors and `_risk_factor_changes` to each pair in [panel.py](../../../src/fdre/research/panel.py).
 All 301 middle passage counts matched the frozen counts. Add `--details` to
 the comparison command to inspect each score and its three sources.
+
+## Replay the quarterly return comparison
+
+The [protocol](quarterly-returns-protocol.md) fixes the dates, input hashes,
+and decision rule. With the private first-run cache in
+`data/cache/quarterly-returns/`, run from the repository root
+
+```sh
+uv run --offline --no-sync python -m scripts.research.hu5_quarterly_returns
+```
+
+The command reads local files only. Compare the output with the
+[first run](../../../data/evals/results/hu5-quarterly-returns-v1/first-run.json).
+Use `--cache-dir` for a different directory. The optional `--save-pairs`
+writes one private row per filing and refuses to overwrite an existing file.
+
+The cache contains two inputs.
+
+* `mapping.json` is the output of `write_hu5_multiclass_lineage` on the
+  [frozen panel](../../../src/fdre/research/hu5_frozen_cohort.py)'s
+  `resolve_mapping` result. It records the securities that belonged to each
+  issuer on the filing date.
+* The 139 `tiingo_*.json` files hold adjusted closes for 138 securities and
+  SPY. They cover January 2, 2025 through June 18 or July 10, 2026. The
+  replay checks the entire SPY calendar and the prices against the hashes in
+  the protocol before computing any returns. A fresh download may contain
+  revised adjustments. Treat it as a different dataset.
+
+The repository contains the aggregate results and the hash of the private
+rows. A fresh checkout alone cannot reproduce the prices.

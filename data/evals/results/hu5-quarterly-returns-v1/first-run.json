@@ -1,0 +1,79 @@
+{
+  "by_quarter": {
+    "2025Q3": {
+      "corrected": -0.08727458030813727,
+      "delta": 0.01922942393401318,
+      "filings": 121,
+      "issuers": 121,
+      "original": -0.10650400424215045,
+      "replacements": 120,
+      "scores_changed": 89
+    },
+    "2025Q4": {
+      "corrected": 0.11660374090717159,
+      "delta": -6.649202572187041e-05,
+      "filings": 122,
+      "issuers": 120,
+      "original": 0.11667023293289346,
+      "replacements": 13,
+      "scores_changed": 9
+    },
+    "2026Q1": {
+      "corrected": -0.05134172767444371,
+      "delta": -0.005933968525186961,
+      "filings": 36,
+      "issuers": 36,
+      "original": -0.04540775914925675,
+      "replacements": 1,
+      "scores_changed": 1
+    }
+  },
+  "decision": "inconclusive",
+  "delta_omitting_quarter": {
+    "2025Q3": 0.0006727049056684392,
+    "2025Q4": 0.015830557793670347,
+    "2026Q1": 0.00031471430326995235
+  },
+  "earlier_context": {
+    "corrected": 0.05516251482716743,
+    "delta": 0.13070972126728436,
+    "filings": 136,
+    "issuers": 134,
+    "original": -0.07554720644011695,
+    "replacements": 136,
+    "scores_changed": 104
+  },
+  "first_entry": "2025-07-03",
+  "issuer_bootstrap": {
+    "delta_95pct": [
+      -0.06731960729095923,
+      0.07212855656661625
+    ],
+    "draws": 2000,
+    "seed": 17
+  },
+  "last_exit": "2026-07-02",
+  "market_data_version": "8d66796ff0a3a30caa09173393605fbc3a956223568379e4c189e09a6e301a80",
+  "outcome_mapping_id": "17c668c61da943beb48c9f3dd58325ab7222bb3836d21774eacfa07b0f704cd2",
+  "paired_rows_sha256": "6f38203f6f3437cccd75917a18c16c907823c3996fce9e08f497055ab7e04d51",
+  "replaced_sources": {
+    "corrected": -0.03539890335365922,
+    "delta": 0.019117733661650448,
+    "filings": 134,
+    "issuers": 134,
+    "original": -0.05451663701530967,
+    "replacements": 134,
+    "scores_changed": 99
+  },
+  "study": "hu5-quarterly-returns-v1",
+  "test": {
+    "corrected": -0.0003005853046318851,
+    "delta": 0.002106877202665612,
+    "filings": 279,
+    "issuers": 137,
+    "original": -0.0024074625072974974,
+    "replacements": 134,
+    "scores_changed": 99
+  },
+  "window": "SPY 1:63"
+}

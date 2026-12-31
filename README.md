@@ -63,7 +63,7 @@ client can retrieve a passage, its filing and its source without a live SEC requ
 | [Can a filing support the calculation?](docs/evaluations/filing_ratios.md) | In 17 new Q3 filings the calculation passed 25/27 supported questions and declined all seven unsupported ones. Both misses involved utility revenue. |
 | [How much relevant evidence appears in the first ten results?](docs/evaluations/eval_results.md#retrieval-benchmark) | On 40 published questions, hybrid Recall@10 was **37.5%**, versus 35% for vectors and 25% for keywords. The target is 85%. |
 | [Can a reader distinguish buying a company from buying its assets?](docs/evaluations/acquisition_transactions.md) | On 48 fictional pairs, false confirmations fell from 6 to 2. Both readers recognized 35 supported purchases. Four changed decisions were inconclusive (p = 0.125). |
-| [Do changes in risk disclosures predict returns?](docs/evaluations/eval_results.md#current-interpretation) | **Insufficient data.** The first study stopped on ambiguous share classes. The amended run lacked three benchmark return windows. Neither run scored returns. |
+| [Did matching the right quarters improve return predictions?](docs/evaluations/eval_results.md#quarterly-return-comparison) | **Inconclusive.** Across 279 filings, the correlation between scores and later returns was near zero for both versions. The [full study](docs/evaluations/eval_results.md#current-interpretation) still needs more price history. |
 
 Try [financial ratios](https://thefdre.com/lab/ratios) in the filing lab. Check
 the figures behind Chevron’s reported ratio, then move the cutoff to one second
