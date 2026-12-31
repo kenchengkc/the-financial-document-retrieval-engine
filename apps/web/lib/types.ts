@@ -28,6 +28,9 @@ export type CoverageResponse = {
   indexed_count: number;
   sp500_indexed_count: number;
   document_count: number;
+  searchable_filing_count: number;
+  historical_filing_count: number;
+  last_successful_update_at: string | null;
   chunk_count: number;
   indexed_tickers: string[];
 };
@@ -313,36 +316,4 @@ export type ResearchPanel = {
   feature_version: string;
   corpus_snapshot_id: string;
   rows: ResearchPanelRow[];
-};
-
-export type UnchunkedDocument = {
-  document_id: number;
-  ticker: string;
-  accession_number: string;
-  form_type: string;
-  filing_date: string | null;
-  local_path: string | null;
-  element_count: number;
-  reason: string;
-};
-
-export type OperationsQuality = {
-  generated_at: string;
-  company_count: number;
-  document_count: number;
-  chunk_count: number;
-  embedding_count: number;
-  stale_after_days: number;
-  stale_tickers: string[];
-  missing_expected_filings: string[];
-  duplicate_accession_groups: number;
-  documents_without_chunks: number;
-  unchunked_documents: UnchunkedDocument[];
-  chunks_without_embeddings: number;
-  facts_without_documents: number;
-  freshness_ratio: number;
-  document_chunk_coverage: number;
-  embedding_coverage: number;
-  recent_ingestion_success_rate: number;
-  latest_ingestion_completed_at: string | null;
 };

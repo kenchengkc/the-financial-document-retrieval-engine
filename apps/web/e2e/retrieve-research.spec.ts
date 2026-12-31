@@ -18,15 +18,15 @@ async function mockBase(page: Page) {
         indexed_count: 499,
         sp500_indexed_count: 499,
         document_count: 3204,
+        searchable_filing_count: 3204,
+        historical_filing_count: 0,
+        last_successful_update_at: null,
         chunk_count: 3039403,
         indexed_tickers: ["AAPL", "MSFT"],
       }),
     }),
   );
   await page.route("**/companies**", (route) =>
-    route.fulfill({ status: 503, contentType: "application/json", body: "{}" }),
-  );
-  await page.route("**/operations/quality**", (route) =>
     route.fulfill({ status: 503, contentType: "application/json", body: "{}" }),
   );
 }

@@ -2,13 +2,12 @@
 
 import { useEffect, useState } from "react";
 
-import { fetchCompanies, fetchCoverage, fetchOperationsQuality } from "@/lib/api";
-import type { Company, CoverageResponse, OperationsQuality } from "@/lib/types";
+import { fetchCompanies, fetchCoverage } from "@/lib/api";
+import type { Company, CoverageResponse } from "@/lib/types";
 
 type FoundationData = {
   companies: Company[];
   coverage: CoverageResponse | null;
-  operations: OperationsQuality | null;
 };
 
 type FoundationSource = keyof FoundationData;
@@ -18,23 +17,19 @@ type SourceStatuses = Record<FoundationSource, SourceStatus>;
 export type Foundation = {
   data: FoundationData;
   sourceStatuses: SourceStatuses;
-  cacheLoaded: boolean;
 };
 
 const EMPTY_DATA: FoundationData = {
   companies: [],
   coverage: null,
-  operations: null,
 };
 
 const INITIAL_SOURCE_STATUSES: SourceStatuses = {
   companies: "loading",
   coverage: "loading",
-  operations: "loading",
 };
 
-const FOUNDATION_CACHE_KEY = "fdre.foundation.v2";
-const LEGACY_FOUNDATION_CACHE_KEY = "fdre.foundation.v1";
+const FOUNDATION_CACHE_KEY = "fdre.foundation.v3";
 const FOUNDATION_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
 
 type FoundationCache = {
@@ -42,47 +37,27 @@ type FoundationCache = {
   data: FoundationData;
 };
 
-function parseFoundationCache(raw: string): FoundationCache | null {
-  const cached = JSON.parse(raw) as FoundationCache;
-  if (
-    !Number.isFinite(cached.savedAt) ||
-    Date.now() - cached.savedAt > FOUNDATION_CACHE_TTL_MS ||
-    !cached.data ||
-    !Array.isArray(cached.data.companies)
-  ) {
-    return null;
-  }
-  return cached;
-}
-
-function foundationCacheIsCurrent(cached: FoundationCache) {
-  const coverage = cached.data.coverage;
-  if (!coverage) return false;
-  return (
-    coverage.sp500_catalog_count >= coverage.sp500_indexed_count &&
-    coverage.sp500_indexed_count >= coverage.indexed_count - 5
-  );
-}
-
 function readFoundationCache(): FoundationCache | null {
   try {
-    const currentRaw = window.localStorage.getItem(FOUNDATION_CACHE_KEY);
-    if (currentRaw) {
-      const current = parseFoundationCache(currentRaw);
-      if (current && foundationCacheIsCurrent(current)) return current;
-      window.localStorage.removeItem(FOUNDATION_CACHE_KEY);
+    const raw = window.localStorage.getItem(FOUNDATION_CACHE_KEY);
+    if (!raw) return null;
+    const cached = JSON.parse(raw) as FoundationCache;
+    const coverage = cached.data?.coverage;
+    if (
+      Number.isFinite(cached.savedAt) &&
+      Date.now() - cached.savedAt <= FOUNDATION_CACHE_TTL_MS &&
+      Array.isArray(cached.data?.companies) &&
+      coverage &&
+      Number.isInteger(coverage.searchable_filing_count) &&
+      Number.isInteger(coverage.historical_filing_count) &&
+      coverage.last_successful_update_at !== undefined &&
+      coverage.sp500_catalog_count >= coverage.sp500_indexed_count &&
+      coverage.sp500_indexed_count >= coverage.indexed_count - 5
+    ) {
+      return cached;
     }
-
-    const legacyRaw = window.localStorage.getItem(LEGACY_FOUNDATION_CACHE_KEY);
-    if (!legacyRaw) return null;
-    const legacy = parseFoundationCache(legacyRaw);
-    if (!legacy || !foundationCacheIsCurrent(legacy)) {
-      window.localStorage.removeItem(LEGACY_FOUNDATION_CACHE_KEY);
-      return null;
-    }
-    window.localStorage.setItem(FOUNDATION_CACHE_KEY, legacyRaw);
-    window.localStorage.removeItem(LEGACY_FOUNDATION_CACHE_KEY);
-    return legacy;
+    window.localStorage.removeItem(FOUNDATION_CACHE_KEY);
+    return null;
   } catch {
     return null;
   }
@@ -99,7 +74,7 @@ function writeFoundationCache(data: FoundationData) {
   }
 }
 
-/** Loads the coverage, company and data-quality responses once for every part of the page. */
+/** Shares one set of coverage and company data across the page. */
 export function useFoundation(): Foundation {
   const [data, setData] = useState<FoundationData>(EMPTY_DATA);
   const [sourceStatuses, setSourceStatuses] =
@@ -116,7 +91,7 @@ export function useFoundation(): Foundation {
         if (!active) return;
         setData(cached.data);
         setCacheLoaded(true);
-        setSourceStatuses({ companies: "ready", coverage: "ready", operations: "ready" });
+        setSourceStatuses({ companies: "ready", coverage: "ready" });
       }, 0);
       retryWaits.set(restoreTimer, () => undefined);
       return () => {
@@ -166,13 +141,9 @@ export function useFoundation(): Foundation {
       }
     }
 
-    const coverageRequest = loadSource(
+    void loadSource(
       "coverage",
-      async () => {
-        const coverage = await fetchCoverage();
-        if (!coverage) throw new Error("Coverage is unavailable.");
-        return coverage;
-      },
+      fetchCoverage,
       (current, coverage) => ({ ...current, coverage }),
     );
     void loadSource(
@@ -180,14 +151,6 @@ export function useFoundation(): Foundation {
       fetchCompanies,
       (current, response) => ({ ...current, companies: response.companies }),
     );
-    void coverageRequest.then(() => {
-      if (!active) return;
-      void loadSource(
-        "operations",
-        fetchOperationsQuality,
-        (current, operations) => ({ ...current, operations }),
-      );
-    });
 
     return () => {
       active = false;
@@ -201,8 +164,8 @@ export function useFoundation(): Foundation {
 
   const foundationReady = Object.values(sourceStatuses).every((status) => status === "ready");
   useEffect(() => {
-    if (foundationReady) writeFoundationCache(data);
-  }, [data, foundationReady]);
+    if (foundationReady && !cacheLoaded) writeFoundationCache(data);
+  }, [data, foundationReady, cacheLoaded]);
 
-  return { data, sourceStatuses, cacheLoaded };
+  return { data, sourceStatuses };
 }

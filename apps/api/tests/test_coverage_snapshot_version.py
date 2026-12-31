@@ -3,9 +3,15 @@ from __future__ import annotations
 from unittest.mock import MagicMock
 
 import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session
 
+from apps.api.app.db import Base
+from apps.api.app.models import Chunk, Company, Document, DocumentElement
 from apps.api.app.schemas.companies import CoverageResponse
 from apps.api.app.services import companies_service
+from apps.api.app.services.metric_snapshot_service import write_metric_snapshot
+from fdre.retrieval.scope import RESEARCH_ARCHIVE_PROFILE
 
 
 def _coverage(
@@ -26,6 +32,9 @@ def _coverage(
             len(tickers) if sp500_indexed_count is None else sp500_indexed_count
         ),
         document_count=document_count,
+        searchable_filing_count=1,
+        historical_filing_count=0,
+        last_successful_update_at=None,
         chunk_count=chunk_count,
         indexed_tickers=tickers,
     )
@@ -122,6 +131,75 @@ def test_get_coverage_rebinds_stale_catalog_without_rebuilding_corpus(
     assert len(written) == 1
     assert written[0]["payload"] == result.model_dump(mode="json")
     session.commit.assert_called_once()
+
+
+def test_legacy_coverage_backfills_once_without_rescanning_embeddings(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    legacy = _coverage(catalog_count=5, sp500_catalog_count=5, chunk_count=3_065_436)
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    companies_service.clear_coverage_cache()
+    monkeypatch.setattr(companies_service, "catalog_company_count", lambda: 5_794)
+    monkeypatch.setattr(companies_service, "sp500_primary_tickers", lambda: ["AAPL"])
+    monkeypatch.setattr(
+        companies_service,
+        "_build_coverage",
+        lambda _session: pytest.fail("legacy coverage must not rescan embeddings"),
+    )
+    with Session(engine) as session:
+        company = Company(ticker="AAPL", cik="0000320193", name="Apple Inc.")
+        live = Document(
+            company=company, source_type="sec", form_type="10-K", accession_number="live"
+        )
+        live.chunks.append(
+            Chunk(
+                element=DocumentElement(document=live, element_type="text"),
+                chunk_text="Revenue grew.",
+                chunk_type="text",
+            )
+        )
+        session.add(company)
+        write_metric_snapshot(
+            session,
+            metric_key=companies_service._COVERAGE_SNAPSHOT_KEY,
+            payload=legacy.model_dump(
+                mode="json",
+                exclude={
+                    "searchable_filing_count",
+                    "historical_filing_count",
+                    "last_successful_update_at",
+                },
+            ),
+        )
+        session.commit()
+        session.add(
+            Document(
+                company=company,
+                source_type="sec",
+                form_type="10-K",
+                accession_number="archive",
+                metadata_json={"research_archive": {"profile": RESEARCH_ARCHIVE_PROFILE}},
+            )
+        )
+        session.commit()
+        result = companies_service.get_coverage(session)
+        assert result.catalog_count == 5_794
+        assert result.indexed_tickers == ["AAPL"]
+        assert result.chunk_count == 3_065_436
+        assert result.document_count == 2
+        assert result.searchable_filing_count == 1
+        assert result.historical_filing_count == 1
+        assert result.last_successful_update_at is None
+
+    companies_service.clear_coverage_cache()
+    monkeypatch.setattr(
+        companies_service,
+        "_filing_coverage",
+        lambda _session: pytest.fail("a null update date should not force a refresh"),
+    )
+    with Session(engine) as session:
+        assert companies_service.get_coverage(session) == result
 
 
 def test_get_coverage_builds_corpus_snapshot_when_none_exists(

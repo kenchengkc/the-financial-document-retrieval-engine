@@ -5,7 +5,6 @@ import type {
   CoverageResponse,
   FilingDifference,
   FinancialFactsResponse,
-  OperationsQuality,
   ResearchPanel,
   SearchFilters,
   SearchResponse,
@@ -22,18 +21,6 @@ async function parseError(response: Response) {
     return payload.detail ?? `API request failed with status ${response.status}.`;
   } catch {
     return `API request failed with status ${response.status}.`;
-  }
-}
-
-export async function fetchCoverage(): Promise<CoverageResponse | null> {
-  try {
-    const response = await fetch(`${API_URL}/coverage`, { cache: "no-store" });
-    if (!response.ok) {
-      return null;
-    }
-    return (await response.json()) as CoverageResponse;
-  } catch {
-    return null;
   }
 }
 
@@ -124,12 +111,14 @@ export function runThematicScan(
   });
 }
 
-export function fetchCompanies(): Promise<CompaniesResponse> {
-  return getJson<CompaniesResponse>("/companies?indexed_only=true&limit=500");
+export async function fetchCoverage(): Promise<CoverageResponse> {
+  const coverage = await getJson<CoverageResponse | null>("/coverage");
+  if (!coverage) throw new Error("Coverage is unavailable.");
+  return coverage;
 }
 
-export function fetchOperationsQuality(): Promise<OperationsQuality> {
-  return getJson<OperationsQuality>("/operations/quality");
+export function fetchCompanies(): Promise<CompaniesResponse> {
+  return getJson<CompaniesResponse>("/companies?indexed_only=true&limit=500");
 }
 
 export function fetchFilingDifference(

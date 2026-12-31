@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Generator
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -12,10 +13,11 @@ from sqlalchemy.pool import StaticPool
 
 from apps.api.app.db import Base, get_db_session
 from apps.api.app.main import create_app
-from apps.api.app.models import Chunk, Company, Document, DocumentElement
+from apps.api.app.models import Chunk, Company, Document, DocumentElement, IngestionRun
 from apps.api.app.services.companies_service import clear_coverage_cache, get_coverage
 from fdre.indexing.embeddings import LocalHashEmbeddingProvider, rebuild_embeddings
 from fdre.ingestion.ticker_map import _load_listed_companies, _sp500_primary_tickers
+from fdre.retrieval.scope import RESEARCH_ARCHIVE_PROFILE
 
 
 @pytest.fixture(autouse=True)
@@ -157,7 +159,71 @@ def test_coverage_reports_catalog_and_indexed_counts(
     assert payload["sp500_indexed_count"] == 1
     assert payload["indexed_tickers"] == ["AAPL"]
     assert payload["document_count"] == 2
+    assert payload["searchable_filing_count"] == 2
+    assert payload["historical_filing_count"] == 0
+    assert payload["last_successful_update_at"] is None
     assert payload["chunk_count"] == 1
+
+
+def test_coverage_counts_each_searchable_filing_once_and_only_archived_history() -> None:
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        company = Company(ticker="AAPL", cik="0000320193", name="Apple Inc.")
+        for accession, passages in (
+            ("live", 2),
+            ("pending", 0),
+            ("archive", 0),
+            ("archive-with-passages", 1),
+        ):
+            document = Document(
+                company=company,
+                source_type="sec",
+                form_type="10-K",
+                accession_number=accession,
+            )
+            if accession.startswith("archive"):
+                document.metadata_json = {"research_archive": {"profile": RESEARCH_ARCHIVE_PROFILE}}
+            for _ in range(passages):
+                document.chunks.append(
+                    Chunk(
+                        element=DocumentElement(document=document, element_type="text"),
+                        chunk_text="Revenue grew.",
+                        chunk_type="text",
+                    )
+                )
+        session.add(company)
+        session.commit()
+
+        coverage = get_coverage(session)
+
+    assert coverage.document_count == 4
+    assert coverage.searchable_filing_count == 1
+    assert coverage.historical_filing_count == 2
+
+
+def test_coverage_reports_only_the_latest_successful_ingestion() -> None:
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        for day, status in ((1, "completed"), (2, "completed"), (3, "failed")):
+            session.add(
+                IngestionRun(
+                    run_key=f"run-{day}",
+                    pipeline="sec",
+                    status=status,
+                    config_json={},
+                    stage_counts_json={},
+                    failures_json=[],
+                    provider_usage_json={},
+                    completed_at=datetime(2026, 11, day, tzinfo=UTC),
+                )
+            )
+        session.commit()
+
+        coverage = get_coverage(session)
+
+    assert coverage.last_successful_update_at == datetime(2026, 11, 2, tzinfo=UTC)
 
 
 def test_companies_endpoint_supports_indexed_only_filter() -> None:

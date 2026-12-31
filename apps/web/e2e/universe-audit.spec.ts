@@ -67,6 +67,9 @@ async function mockFoundation(page: Page) {
         indexed_count: 499,
         sp500_indexed_count: 499,
         document_count: 3000,
+        searchable_filing_count: 3000,
+        historical_filing_count: 0,
+        last_successful_update_at: null,
         chunk_count: 3000000,
         indexed_tickers: ["AAPL"],
       }),
@@ -77,32 +80,6 @@ async function mockFoundation(page: Page) {
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({ total: 0, companies: [] }),
-    }),
-  );
-  await page.route("**/operations/quality**", (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        generated_at: "2026-09-09T12:00:00Z",
-        company_count: 499,
-        document_count: 3000,
-        chunk_count: 3000000,
-        embedding_count: 3000000,
-        stale_after_days: 150,
-        stale_tickers: [],
-        missing_expected_filings: [],
-        duplicate_accession_groups: 0,
-        documents_without_chunks: 0,
-        unchunked_documents: [],
-        chunks_without_embeddings: 0,
-        facts_without_documents: 0,
-        freshness_ratio: 1,
-        document_chunk_coverage: 1,
-        embedding_coverage: 1,
-        recent_ingestion_success_rate: 1,
-        latest_ingestion_completed_at: "2026-09-09T11:30:00Z",
-      }),
     }),
   );
 }

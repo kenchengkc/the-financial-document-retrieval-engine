@@ -23,15 +23,15 @@ async function mockHealthAndCoverage(page: import("@playwright/test").Page) {
         indexed_count: 499,
         sp500_indexed_count: 499,
         document_count: 997,
+        searchable_filing_count: 997,
+        historical_filing_count: 0,
+        last_successful_update_at: null,
         chunk_count: 1072194,
         indexed_tickers: ["META"],
       }),
     }),
   );
   await page.route("**/companies**", (route) =>
-    route.fulfill({ status: 503, contentType: "application/json", body: "{}" }),
-  );
-  await page.route("**/operations/quality**", (route) =>
     route.fulfill({ status: 503, contentType: "application/json", body: "{}" }),
   );
 }

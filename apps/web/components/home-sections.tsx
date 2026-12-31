@@ -102,32 +102,29 @@ const count = (value: number) => value.toLocaleString("en-US");
 
 export function CoverageFigures({ foundation }: { foundation: Foundation }) {
   const { data, sourceStatuses } = foundation;
-  const { coverage, operations } = data;
-  const updatedAt = operations?.latest_ingestion_completed_at;
-  const searchable = operations
-    ? operations.document_count - operations.documents_without_chunks
-    : null;
-  const failed = sourceStatuses.coverage === "error" || sourceStatuses.operations === "error";
-  const show = (value: string | null | undefined, status: string) =>
-    value ?? (status === "loading" ? "Loading" : "Unavailable");
+  const { coverage } = data;
+  const updatedAt = coverage?.last_successful_update_at;
+  const searchable = coverage?.searchable_filing_count;
+  const loading = sourceStatuses.coverage === "loading";
+  const show = (value: string | null | undefined) => value ?? (loading ? "Loading" : "Unavailable");
 
   const figures = [
     {
       label: "S&P 500 companies",
-      value: show(coverage && count(coverage.sp500_indexed_count), sourceStatuses.coverage),
+      value: show(coverage && count(coverage.sp500_indexed_count)),
     },
     {
       label:
-        searchable === null ? "filings" : `filings, ${count(searchable)} with searchable passages`,
-      value: show(coverage && count(coverage.document_count), sourceStatuses.coverage),
+        searchable == null ? "filings" : `filings, ${count(searchable)} with searchable passages`,
+      value: show(coverage && count(coverage.document_count)),
     },
     {
       label: "searchable passages",
-      value: show(coverage && count(coverage.chunk_count), sourceStatuses.coverage),
+      value: show(coverage && count(coverage.chunk_count)),
     },
     {
-      label: "last filing update",
-      value: show(updatedAt && utcDate(updatedAt), sourceStatuses.operations),
+      label: "last update",
+      value: show(updatedAt && utcDate(updatedAt)),
     },
   ];
 
@@ -135,7 +132,7 @@ export function CoverageFigures({ foundation }: { foundation: Foundation }) {
     <section
       className={styles.coverage}
       aria-label="Filing coverage"
-      aria-busy={Object.values(sourceStatuses).includes("loading")}
+      aria-busy={loading}
     >
       <dl>
         {figures.map((figure) => (
@@ -148,9 +145,7 @@ export function CoverageFigures({ foundation }: { foundation: Foundation }) {
         ))}
       </dl>
       <p role="status">
-        {failed
-          ? "The data service did not respond, so some counts are missing. "
-          : "Counts come from the live database. "}
+        {sourceStatuses.coverage === "error" && "The data service did not respond, so some counts are missing. "}
         Automatic filing updates are switched off to control cost, so newer filings may be missing.
       </p>
     </section>

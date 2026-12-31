@@ -10,13 +10,11 @@ const coverage = {
   indexed_count: 499,
   sp500_indexed_count: 498,
   document_count: 1200,
+  searchable_filing_count: 300,
+  historical_filing_count: 900,
+  last_successful_update_at: "2026-11-02T19:32:15Z",
   chunk_count: 345678,
   indexed_tickers: ["META"],
-};
-const operations = {
-  document_count: 1200,
-  documents_without_chunks: 900,
-  latest_ingestion_completed_at: "2026-11-02T19:32:15Z",
 };
 
 async function mockData(page: Page) {
@@ -24,7 +22,6 @@ async function mockData(page: Page) {
     route.fulfill({ status: 503, json: { detail: "Not mocked" } }),
   );
   await page.route("**/coverage", (route) => route.fulfill({ json: coverage }));
-  await page.route("**/operations/quality**", (route) => route.fulfill({ json: operations }));
 }
 
 const hero = (page: Page) => page.locator("#top");
@@ -191,15 +188,18 @@ test("reads coverage from the API and says so when it is loading or down", async
   await page.route("**/fdre-api/**", (route) => route.fulfill({ status: 503, json: {} }));
   await page.route("**/coverage", async (route) => {
     await pending;
-    await route.fulfill({ json: coverage });
+    await route.fulfill({ status: 503, json: {} });
   });
+  await page.route("**/coverage", (route) => route.fulfill({ json: null }), { times: 1 });
   const region = page.getByRole("region", { name: "Filing coverage" });
   const figures = region.locator("dd");
 
   await page.goto("/");
   await expect(figures).toHaveText(["Loading", "Loading", "Loading", "Loading"]);
   release();
-  await expect(figures).toHaveText(["498", "1,200", "345,678", "Unavailable"], { timeout: 10_000 });
+  const unavailable = ["Unavailable", "Unavailable", "Unavailable", "Unavailable"];
+  await expect(figures).toHaveText(unavailable, { timeout: 10_000 });
+  await expect(page.getByRole("region", { name: "Data coverage" }).locator("dd")).toHaveText(unavailable);
   await expect(region.getByRole("status")).toContainText("some counts are missing");
 
   await page.unrouteAll();

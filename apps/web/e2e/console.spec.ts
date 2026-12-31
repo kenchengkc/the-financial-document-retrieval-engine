@@ -1,29 +1,25 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 
+const coverage = {
+  catalog_count: 5794,
+  sp500_catalog_count: 499,
+  indexed_count: 495,
+  sp500_indexed_count: 495,
+  document_count: 997,
+  searchable_filing_count: 940,
+  historical_filing_count: 50,
+  last_successful_update_at: "2026-07-16T19:30:33Z",
+  chunk_count: 1065227,
+  indexed_tickers: ["AAPL"],
+};
+
 async function mockBase(page: Page) {
   await page.route("**/fdre-api/**", (route) => route.abort());
   await page.route("**/health", (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ status: "ok" }) }),
   );
-  await page.route("**/coverage", (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        catalog_count: 5794,
-        sp500_catalog_count: 499,
-        indexed_count: 495,
-        sp500_indexed_count: 495,
-        document_count: 997,
-        chunk_count: 1065227,
-        indexed_tickers: ["AAPL"],
-      }),
-    }),
-  );
+  await page.route("**/coverage", (route) => route.fulfill({ json: coverage }));
   await page.route("**/companies**", (route) =>
-    route.fulfill({ status: 503, contentType: "application/json", body: "{}" }),
-  );
-  await page.route("**/operations/quality**", (route) =>
     route.fulfill({ status: 503, contentType: "application/json", body: "{}" }),
   );
 }
@@ -209,13 +205,11 @@ test("replaces the scan skeleton with an error and lets the next scan finish", a
 
 test("renders the company coverage in data status", async ({ page }) => {
   await mockBase(page);
-  let releaseOperations = () => {};
-  const operationsPending = new Promise<void>((resolve) => {
-    releaseOperations = resolve;
-  });
-  await page.route("**/operations/quality**", async (route) => {
-    await operationsPending;
-    await route.fulfill({ status: 503, contentType: "application/json", body: "{}" });
+  let releaseCoverage = () => {};
+  const pending = new Promise<void>((resolve) => { releaseCoverage = resolve; });
+  await page.route("**/coverage", async (route) => {
+    await pending;
+    await route.fulfill({ json: coverage });
   });
   await page.route("**/companies**", (route) =>
     route.fulfill({
@@ -234,13 +228,12 @@ test("renders the company coverage in data status", async ({ page }) => {
   await page.goto("/");
   const foundation = page.locator(".data-foundation");
   await expect(foundation).toContainText("Data status");
-  await expect(page.locator(".foundation-stat").first()).toContainText("495");
   await expect(page.locator(".foundation-company").first()).toContainText("KKR");
-  await expect(
-    page.locator(".foundation-stat").filter({ hasText: "vector coverage" }).locator("strong"),
-  ).toHaveText("Loading");
-  await expect(foundation).not.toContainText("N/A");
-  releaseOperations();
+  const figures = foundation.getByRole("region", { name: "Data coverage" }).locator("dd");
+  await expect(figures).toHaveText(["Loading", "Loading", "Loading", "Loading"]);
+  releaseCoverage();
+  await expect(figures).toHaveText(["495", "940", "50", "Jul 16, 2026"]);
+  await expect(page.locator(".foundation-stat").first()).toContainText("495");
 });
 
 test("uses a fresh foundation snapshot without waking the data service", async ({ page }) => {
@@ -248,7 +241,7 @@ test("uses a fresh foundation snapshot without waking the data service", async (
   await page.addInitScript(
     ({ savedAt }) => {
       window.localStorage.setItem(
-        "fdre.foundation.v1",
+        "fdre.foundation.v3",
         JSON.stringify({
           savedAt,
           data: {
@@ -258,6 +251,9 @@ test("uses a fresh foundation snapshot without waking the data service", async (
               indexed_count: 498,
               sp500_indexed_count: 498,
               document_count: 2766,
+              searchable_filing_count: 2766,
+              historical_filing_count: 0,
+              last_successful_update_at: null,
               chunk_count: 2715610,
               indexed_tickers: ["AAPL", "MSFT"],
             },
@@ -265,26 +261,6 @@ test("uses a fresh foundation snapshot without waking the data service", async (
               { ticker: "ARE", cik: "1", name: "Alexandria", exchange: "NYSE", document_count: 13, chunk_count: 42236, indexed: true },
               { ticker: "AAPL", cik: "2", name: "Apple", exchange: "Nasdaq", document_count: 13, chunk_count: 6056, indexed: true },
             ],
-            operations: {
-              generated_at: "2026-07-17T04:53:23Z",
-              company_count: 499,
-              document_count: 2766,
-              chunk_count: 2715610,
-              embedding_count: 2715610,
-              stale_after_days: 150,
-              stale_tickers: [],
-              missing_expected_filings: [],
-              duplicate_accession_groups: 0,
-              documents_without_chunks: 0,
-              unchunked_documents: [],
-              chunks_without_embeddings: 0,
-              facts_without_documents: 0,
-              freshness_ratio: 0.998,
-              document_chunk_coverage: 1,
-              embedding_coverage: 1,
-              recent_ingestion_success_rate: 1,
-              latest_ingestion_completed_at: "2026-07-16T11:30:33Z",
-            },
           },
         }),
       );
@@ -312,19 +288,25 @@ test("uses a fresh foundation snapshot without waking the data service", async (
   await page.goto("/");
   const foundation = page.locator(".data-foundation");
   await expect(page.locator(".foundation-stat").first()).toContainText("498");
-  await expect(foundation).toContainText("100.0%");
+  await expect(foundation.getByRole("region", { name: "Data coverage" }).locator("dd")).toHaveText([
+    "498", "2,766", "0", "Unavailable",
+  ]);
   await expect(foundation).toContainText("42,236 passages");
   await expect(foundation).not.toContainText("N/A");
-  await expect.poll(() => foundationRequests).toBe(0);
+  expect(foundationRequests).toBe(0);
+  const savedAt = await page.evaluate(() =>
+    JSON.parse(window.localStorage.getItem("fdre.foundation.v3")!).savedAt,
+  );
+  expect(savedAt).toBe(cachedAt);
   releaseRequests();
 });
 
-test("rejects stale v2 S&P coverage cache and refetches live coverage", async ({ page }) => {
+test("rejects stale S&P coverage cache and refetches live coverage", async ({ page }) => {
   const cachedAt = Date.now();
   await page.addInitScript(
     ({ savedAt }) => {
       window.localStorage.setItem(
-        "fdre.foundation.v2",
+        "fdre.foundation.v3",
         JSON.stringify({
           savedAt,
           data: {
@@ -334,6 +316,9 @@ test("rejects stale v2 S&P coverage cache and refetches live coverage", async ({
               indexed_count: 499,
               sp500_indexed_count: 4,
               document_count: 2766,
+              searchable_filing_count: 2766,
+              historical_filing_count: 0,
+              last_successful_update_at: null,
               chunk_count: 2715610,
               indexed_tickers: ["ARE", "MET", "AEP", "BX", "SO"],
             },
@@ -341,7 +326,6 @@ test("rejects stale v2 S&P coverage cache and refetches live coverage", async ({
               { ticker: "ARE", cik: "1", name: "Alexandria", exchange: "NYSE", document_count: 13, chunk_count: 45698, indexed: true },
               { ticker: "AAPL", cik: "2", name: "Apple", exchange: "Nasdaq", document_count: 13, chunk_count: 6056, indexed: true },
             ],
-            operations: null,
           },
         }),
       );
@@ -355,19 +339,7 @@ test("rejects stale v2 S&P coverage cache and refetches live coverage", async ({
   );
   await page.route("**/coverage", (route) => {
     coverageRequests += 1;
-    return route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        catalog_count: 5794,
-        sp500_catalog_count: 499,
-        indexed_count: 499,
-        sp500_indexed_count: 499,
-        document_count: 2766,
-        chunk_count: 2715610,
-        indexed_tickers: ["ARE", "MET", "AEP", "BX", "SO"],
-      }),
-    });
+    return route.fulfill({ json: { ...coverage, indexed_count: 499, sp500_indexed_count: 499 } });
   });
   await page.route("**/companies**", (route) =>
     route.fulfill({
@@ -381,9 +353,6 @@ test("rejects stale v2 S&P coverage cache and refetches live coverage", async ({
         ],
       }),
     }),
-  );
-  await page.route("**/operations/quality**", (route) =>
-    route.fulfill({ status: 200, contentType: "application/json", body: "{}" }),
   );
 
   await page.goto("/");
@@ -399,22 +368,15 @@ test.describe("filing update date", () => {
 
   test("shows the same UTC day to every reader", async ({ page }) => {
     await mockBase(page);
-    await page.route("**/operations/quality**", (route) =>
-      route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ latest_ingestion_completed_at: "2026-07-16T19:30:33Z" }),
-      }),
-    );
 
     await page.goto("/");
     const update = page
       .getByRole("region", { name: "Filing coverage" })
-      .locator("div", { has: page.getByText("last filing update") })
+      .locator("div", { has: page.getByText("last update") })
       .locator("dd");
     await expect(update).toHaveText("Jul 16, 2026");
     await expect(
-      page.locator(".foundation-stat").filter({ hasText: "last successful update" }).locator("strong"),
+      page.locator(".foundation-stat").filter({ hasText: "last update" }).locator("strong"),
     ).toHaveText("Jul 16, 2026");
   });
 });
@@ -697,40 +659,40 @@ test("queries originally reported facts and builds a point-in-time dataset", asy
   expect(panelRequestUrl).toContain("limit=25");
 });
 
-test("renders live data quality in the data foundation", async ({ page }) => {
+test("shows searchable and historical filings without requesting operations data", async ({ page }) => {
   await mockBase(page);
-  await page.route("**/operations/quality**", (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        generated_at: "2026-06-14T18:50:29Z",
-        company_count: 500,
-        document_count: 997,
-        chunk_count: 1072194,
-        embedding_count: 1065227,
-        stale_after_days: 150,
-        stale_tickers: ["EXMPL"],
-        missing_expected_filings: [],
-        duplicate_accession_groups: 0,
-        documents_without_chunks: 0,
-        unchunked_documents: [],
-        chunks_without_embeddings: 6967,
-        facts_without_documents: 0,
-        freshness_ratio: 0.996,
-        document_chunk_coverage: 1.0,
-        embedding_coverage: 0.9935,
-        recent_ingestion_success_rate: 1.0,
-        latest_ingestion_completed_at: "2026-06-14T10:12:55Z",
-      }),
-    }),
-  );
+  const operationsRequests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/operations/quality")) operationsRequests.push(request.url());
+  });
+  await page.route("**/coverage", (route) => route.fulfill({
+    json: {
+      ...coverage,
+      document_count: 13525,
+      searchable_filing_count: 3493,
+      historical_filing_count: 10032,
+      last_successful_update_at: "2026-11-02T19:32:15Z",
+    },
+  }));
 
+  await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/");
-  await expect(page.locator(".foundation-meters")).toContainText("Vector coverage");
-  await expect(page.locator(".foundation-ops")).toContainText("passages without vectors");
-  await expect(
-    page.locator(".foundation-stat").filter({ hasText: "last successful update" }).locator("strong"),
-  ).toHaveText("Jun 14, 2026");
+  const foundation = page.getByRole("region", { name: "Data status" });
+  const detail = foundation.getByRole("region", { name: "Data coverage" });
+  await expect(detail.locator("dt")).toHaveText([
+    "Companies covered", "Searchable filings", "Historical filings", "Last update",
+  ]);
+  await expect(detail.locator("dd")).toHaveText(["495", "3,493", "10,032", "Nov 2, 2026"]);
+  await expect(foundation).not.toContainText(/Operations|Vector coverage|Freshness ratio/i);
   await expect(page.locator(".foundation-stats")).not.toContainText("median response time");
+  const date = foundation.locator(".foundation-stat strong").filter({ hasText: "Nov 2, 2026" });
+  await page.evaluate(() => document.fonts.ready);
+  expect(await date.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await expectNoHorizontalOverflow(page);
+  const toggle = foundation.getByRole("button", { name: /Data status/ });
+  await toggle.click();
+  await expect(detail).toBeHidden();
+  await toggle.click();
+  await expect(detail).toBeVisible();
+  expect(operationsRequests).toEqual([]);
 });

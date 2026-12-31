@@ -2,22 +2,28 @@ from __future__ import annotations
 
 import threading
 import time
+from datetime import UTC
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from apps.api.app.models import Chunk, Company, Document, Embedding
-from apps.api.app.schemas.companies import CompaniesResponse, CompanySummary, CoverageResponse
+from apps.api.app.models import Chunk, Company, Document, Embedding, IngestionRun
+from apps.api.app.schemas.companies import (
+    CompaniesResponse,
+    CompanySummary,
+    CoverageResponse,
+    FilingCoverage,
+)
 from apps.api.app.services.metric_snapshot_service import (
     read_metric_snapshot,
     write_metric_snapshot,
 )
 from fdre.ingestion.ticker_map import catalog_company_count, sp500_primary_tickers
+from fdre.retrieval.scope import retrieval_indexable_document_clause
 
 _DEMO_TICKERS = frozenset({"EXMPL"})
-# The corpus only changes when ingest runs (daily), but these aggregates cost
-# ~10s of Neon compute over 2.7M embedding rows. Cache them long enough that
-# sparse traffic actually hits the cache instead of always paying cold price.
+# Ingestion refreshes persisted snapshots. Cache them across visits to avoid
+# waking the database for repeated coverage and company requests.
 _COVERAGE_CACHE_TTL_SECONDS = 900.0
 _coverage_cache: dict[int, tuple[float, CoverageResponse]] = {}
 _coverage_cache_lock = threading.Lock()
@@ -38,17 +44,20 @@ def get_coverage(session: Session) -> CoverageResponse:
             return cached[1].model_copy(deep=True)
 
     payload = read_metric_snapshot(session, _COVERAGE_SNAPSHOT_KEY)
-    response = CoverageResponse.model_validate(payload) if payload is not None else None
-    if response is None:
+    if payload is None:
         response = _build_coverage(session)
         _persist_coverage_snapshot(session, response)
-    elif not _coverage_snapshot_is_current(response):
-        # Ingestion owns the indexed-ticker/corpus snapshot. Static catalog files
-        # can change independently (or become visible after a packaging fix), so
-        # rebind the persisted ticker set to the current catalog without forcing
-        # a multi-million-row embedding scan inside an API request transaction.
-        response = _rebind_coverage_catalog(response)
-        _persist_coverage_snapshot(session, response)
+    else:
+        # Upgrade old snapshots and rebind changed catalogs without scanning embeddings.
+        missing = FilingCoverage.model_fields.keys() - payload.keys()
+        if missing:
+            payload.update(_filing_coverage(session).model_dump())
+        response = CoverageResponse.model_validate(payload)
+        stale_catalog = not _coverage_snapshot_is_current(response)
+        if stale_catalog:
+            response = _rebind_coverage_catalog(response)
+        if missing or stale_catalog:
+            _persist_coverage_snapshot(session, response)
 
     with _coverage_cache_lock:
         _coverage_cache[cache_key] = (
@@ -108,6 +117,31 @@ def _coverage_snapshot_is_current(response: CoverageResponse) -> bool:
     )
 
 
+def _filing_coverage(session: Session) -> FilingCoverage:
+    indexable = retrieval_indexable_document_clause()
+    last_success = (
+        select(func.max(IngestionRun.completed_at))
+        .where(IngestionRun.status == "completed")
+        .scalar_subquery()
+    )
+    total, searchable, historical, updated_at = session.execute(
+        select(
+            func.count(),
+            func.count().filter(indexable, Document.chunks.any()),
+            func.count().filter(~indexable),
+            last_success,
+        ).select_from(Document)
+    ).one()
+    if updated_at is not None and updated_at.tzinfo is None:
+        updated_at = updated_at.replace(tzinfo=UTC)
+    return FilingCoverage(
+        document_count=total,
+        searchable_filing_count=searchable,
+        historical_filing_count=historical,
+        last_successful_update_at=updated_at,
+    )
+
+
 def _build_coverage(session: Session) -> CoverageResponse:
     indexed_tickers = [
         ticker for ticker in _indexed_company_tickers(session) if ticker not in _DEMO_TICKERS
@@ -115,7 +149,6 @@ def _build_coverage(session: Session) -> CoverageResponse:
     sp500_catalog = set(sp500_primary_tickers())
     sp500_indexed = [ticker for ticker in indexed_tickers if ticker in sp500_catalog]
 
-    document_count = session.scalar(select(func.count()).select_from(Document)) or 0
     chunk_count = session.scalar(
         select(func.count(func.distinct(Embedding.chunk_id))).select_from(Embedding)
     ) or 0
@@ -125,7 +158,7 @@ def _build_coverage(session: Session) -> CoverageResponse:
         sp500_catalog_count=len(sp500_catalog),
         indexed_count=len(indexed_tickers),
         sp500_indexed_count=len(sp500_indexed),
-        document_count=document_count,
+        **_filing_coverage(session).model_dump(),
         chunk_count=chunk_count,
         indexed_tickers=indexed_tickers,
     )
