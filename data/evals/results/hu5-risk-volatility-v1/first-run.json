@@ -1,0 +1,50 @@
+{
+  "added_sentences": 5289,
+  "amount": 0.3676939145471329,
+  "by_quarter": {
+    "2026Q2": {
+      "amount": 0.519758064516129,
+      "content": 0.03064516129032258,
+      "delta": -0.4891129032258065,
+      "filings": 31,
+      "issuers": 31,
+      "prior_volatility": 0.5975806451612903,
+      "sentence_churn": -0.30491291825546224
+    },
+    "2026Q3": {
+      "amount": 0.2582869855394883,
+      "content": 0.017130144605116797,
+      "delta": -0.2411568409343715,
+      "filings": 30,
+      "issuers": 30,
+      "prior_volatility": 0.51412680756396,
+      "sentence_churn": -0.35290467056913116
+    }
+  },
+  "content": 0.03172924378635643,
+  "decision": "amount",
+  "delta": -0.33596467076077646,
+  "filings": 61,
+  "first_entry": "2026-04-24",
+  "issuer_bootstrap": {
+    "delta_95pct": [
+      -0.6539847970015853,
+      -0.011014480105625812
+    ],
+    "draws": 2000,
+    "seed": 17
+  },
+  "issuers": 38,
+  "last_exit": "2026-12-02",
+  "missing_section": 63,
+  "no_new_sentences": 151,
+  "outcome_mapping_id": "17c668c61da943beb48c9f3dd58325ab7222bb3836d21774eacfa07b0f704cd2",
+  "paired_rows_sha256": "ecf43aee2a641e69ad4205825164e0a9a06cf144618c3f96da300874aea279aa",
+  "partial_rank_correlation": 0.05804525527841237,
+  "predictions_sha256": "37bdde2d5a30ce5b570ce8e574162cb48d20e62add55b0a23c03b3c2530acf60",
+  "price_sha256": "e3bca23bc2ac855438fc75204a152bb8b831bcc669dc982bb10c1d04c1949d9c",
+  "prior_volatility": 0.5715494447382338,
+  "sentence_churn": -0.30921658345968933,
+  "study": "hu5-risk-volatility-v1",
+  "window": "issuer volatility 1:63"
+}

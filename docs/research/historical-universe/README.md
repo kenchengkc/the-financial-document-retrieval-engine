@@ -244,3 +244,25 @@ HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false uv run --offline --no-sync \
 Compare the accessions, sentence hashes and scores with the frozen
 predictions. Model outputs can vary slightly across machines. The return
 calculation accepts only the exact first-run predictions.
+
+## Replay the risk volatility test
+
+The [volatility test](risk-volatility-protocol.md) uses the frozen disclosure
+scores and private price cache from the return comparison above. It reads
+the full series of daily prices. Run it with
+
+```sh
+uv run --offline --no-sync python -m scripts.research.hu5_risk_content --volatility
+```
+
+Use `--cache-dir` if the price files and `mapping.json` are in another
+directory. The command checks the dates and prices for every share class
+and stops if a required close is missing. It needs no database connection,
+model weights or API credentials. Compare the output with the
+[first run](../../../data/evals/results/hu5-risk-volatility-v1/first-run.json).
+
+To keep a private copy of the measurements, add `--save-pairs`. The command
+writes `paired-volatility.jsonl` once and leaves the earlier return files
+alone. In these rows, `original` counts words and `corrected` measures the
+model's support for harm. The volatility fields are daily rates in decimal
+form. For example, 0.02 means a daily move of 2% on a root mean square basis.

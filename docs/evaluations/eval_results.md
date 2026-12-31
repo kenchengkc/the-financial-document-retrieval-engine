@@ -295,6 +295,58 @@ both Alphabet share classes and the [AvalonBay share conversion](../research/his
 · [Frozen predictions](../../data/evals/results/hu5-risk-content-v1/predictions.json)
 · [Offline replay](../research/historical-universe/README.md#replay-the-risk-content-test)
 
+## New risk wording and later volatility
+
+**December 31, 2026. Word count ranked future volatility better than the
+content model in both quarters.** The strongest predictor we checked was
+how much the stock had moved in the ten trading days before the filing.
+
+We reused the [frozen predictions](../../data/evals/results/hu5-risk-content-v1/predictions.json)
+from the return comparison. Each method saw the same 5,289 sentences.
+One counted their words. The other averaged the local model's support for
+the claim that the business had already suffered harm. We expected more
+words or stronger evidence of harm to predict larger price movements in
+either direction.
+
+The table shows Spearman rank correlations. A higher positive value means
+the signal did a better job of identifying which stocks would move more.
+
+| Filing dates in 2026 | Filings | Content | Word count | Prior volatility | Content minus word count |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **All eligible dates** | **61** | **0.0317** | **0.3677** | **0.5715** | **−0.3360** |
+| April 23–June 15 | 31 | 0.0306 | 0.5198 | 0.5976 | −0.4891 |
+| July 22–September 1 | 30 | 0.0171 | 0.2583 | 0.5141 | −0.2412 |
+
+The **95% interval for content minus word count was −0.6540 to −0.0110**.
+We drew 2,000 samples from the 38 companies, keeping each company's filings
+together. The interval narrowly excludes zero. That and the consistent
+direction in both quarters meet the [decision rule](../research/historical-universe/risk-volatility-protocol.md)
+we recorded before measuring volatility.
+
+After accounting for word count and prior volatility, the content score's
+rank correlation with future volatility was 0.0580. The fraction of
+sentences added or removed had a correlation of −0.3092. This distinction
+matters. A short section can change completely with very few new words.
+The comparison does not establish that word count adds predictive value
+beyond recent price history.
+
+For each filing we measured the typical size of 62 daily moves from the
+first through the 63rd trading close after the event session, using the
+root mean square of daily returns. The prior measure used only closes
+strictly before the publication date in New York. We verified all 61 price
+histories, including the share conversion for AvalonBay and both share
+classes for Alphabet.
+
+This was a retrospective test. We had already examined returns on these
+dates. Neither method was fitted to the volatility results. Only 61 of 275
+filings had qualifying new text in matched sections. The price windows
+overlap and cover two filing periods, so the result may differ in other
+markets or years.
+
+[First-run results](../../data/evals/results/hu5-risk-volatility-v1/first-run.json)
+· [Offline replay](../research/historical-universe/README.md#replay-the-risk-volatility-test)
+· [Calculation](https://github.com/kenchengkc/the-financial-document-retrieval-engine/blob/5750c3f373ce37a569c2f51f027b87cf451eb14e/src/fdre/research/hu5_content_volatility.py)
+
 ## Evaluation discipline going forward
 
 Future promotable claims must retain exact PIT feature and outcome lineage, predeclared horizons and split logic, purging of unrealized development outcomes, multiple-testing-aware gates, explicit transaction-cost assumptions, robustness diagnostics, immutable code/config/data identity, and an honest terminal state of `PROMOTE`, `REJECT`, or `INSUFFICIENT`.
