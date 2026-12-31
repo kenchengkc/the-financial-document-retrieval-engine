@@ -200,3 +200,47 @@ The cache contains two inputs.
 
 The repository contains the aggregate results and the hash of the private
 rows. A fresh checkout alone cannot reproduce the prices.
+
+## Replay the risk content test
+
+This [separate test](risk-content-protocol.md) uses the 275 later quarterly
+filings. It compares how much new text the company added with how strongly
+that text suggests the business has already suffered harm.
+
+The [predictions](../../../data/evals/results/hu5-risk-content-v1/predictions.json)
+include both filing identifiers, sentence and word counts, a hash of the
+added sentences, and scores. To repeat the return calculation with the
+private first-run price files and `mapping.json` in `data/cache/risk-content/`,
+run
+
+```sh
+uv run --offline --no-sync python -m scripts.research.hu5_risk_content
+```
+
+Use `--cache-dir` to point at a different copy of those files. The command
+checks the predictions, trading calendar, security mapping and all 41 price
+files before calculating results. It never downloads prices or runs a model.
+The optional `--save-pairs` records private, filing-level returns once.
+
+### Rebuild the text scores
+
+Rebuilding requires the 550 SEC documents for the current and prior
+filings in [reserved_filings](../../../src/fdre/research/hu5_risk_content.py).
+Store each primary HTML document under its frozen SHA-256 as the filename,
+without an extension. If the SEC added a variable script at the end, follow
+the [source checks](#source-checks). Every file must match its frozen hash.
+
+With the [local model and optional packages](../../evaluations/local_nli.md#reproduce-the-results)
+already cached, set `SOURCES` to that directory and choose a new predictions
+path. The preparation step has no access to returns through its inputs.
+
+```sh
+HF_HUB_OFFLINE=1 TOKENIZERS_PARALLELISM=false uv run --offline --no-sync \
+  --with torch==2.9.1 --with transformers==4.57.6 \
+  python -m scripts.research.hu5_risk_content --prepare-from "$SOURCES" \
+  --predictions /tmp/risk-content-replay.json
+```
+
+Compare the accessions, sentence hashes and scores with the frozen
+predictions. Model outputs can vary slightly across machines. The return
+calculation accepts only the exact first-run predictions.

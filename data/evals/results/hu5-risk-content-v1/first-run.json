@@ -1,0 +1,50 @@
+{
+  "added_sentences": 5289,
+  "amount": 0.012903396397166752,
+  "by_quarter": {
+    "2026Q2": {
+      "amount": -0.1782258064516129,
+      "content": -0.03790322580645161,
+      "corrected_v4": -0.12741935483870967,
+      "delta": 0.1403225806451613,
+      "filings": 31,
+      "issuers": 31,
+      "sentence_churn": 0.05228836190661928
+    },
+    "2026Q3": {
+      "amount": 0.192880978865406,
+      "content": -0.15728587319243603,
+      "corrected_v4": 0.08431590656284761,
+      "delta": -0.35016685205784204,
+      "filings": 30,
+      "issuers": 30,
+      "sentence_churn": 0.003421829384962487
+    }
+  },
+  "content": -0.10988894764674775,
+  "corrected_v4": 0.10386039132734003,
+  "decision": "inconclusive",
+  "delta": -0.12279234404391451,
+  "filings": 61,
+  "first_entry": "2026-04-24",
+  "issuer_bootstrap": {
+    "delta_95pct": [
+      -0.39698980012516405,
+      0.18487001168648698
+    ],
+    "draws": 2000,
+    "seed": 17
+  },
+  "issuers": 38,
+  "last_exit": "2026-12-02",
+  "missing_section": 63,
+  "no_new_sentences": 151,
+  "outcome_mapping_id": "17c668c61da943beb48c9f3dd58325ab7222bb3836d21774eacfa07b0f704cd2",
+  "paired_rows_sha256": "6c49fccf533027a9ed1fc4b7c55e6978a8d65a86b3ea780db6423c8874328f2a",
+  "partial_rank_correlation": -0.11746588187031501,
+  "predictions_sha256": "37bdde2d5a30ce5b570ce8e574162cb48d20e62add55b0a23c03b3c2530acf60",
+  "price_sha256": "e3bca23bc2ac855438fc75204a152bb8b831bcc669dc982bb10c1d04c1949d9c",
+  "sentence_churn": 0.06516927121282434,
+  "study": "hu5-risk-content-v1",
+  "window": "SPY 1:63"
+}

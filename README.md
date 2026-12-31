@@ -64,6 +64,7 @@ client can retrieve a passage, its filing and its source without a live SEC requ
 | [How much relevant evidence appears in the first ten results?](docs/evaluations/eval_results.md#retrieval-benchmark) | On 40 published questions, hybrid Recall@10 was **37.5%**, versus 35% for vectors and 25% for keywords. The target is 85%. |
 | [Can a reader distinguish buying a company from buying its assets?](docs/evaluations/acquisition_transactions.md) | On 48 fictional pairs, false confirmations fell from 6 to 2. Both readers recognized 35 supported purchases. Four changed decisions were inconclusive (p = 0.125). |
 | [Did matching the right quarters improve return predictions?](docs/evaluations/eval_results.md#quarterly-return-comparison) | **Inconclusive.** Across 279 filings, the correlation between scores and later returns was near zero for both versions. The [full study](docs/evaluations/eval_results.md#current-interpretation) still needs more price history. |
+| [Did the wording of new risk disclosures predict returns better than word count?](docs/evaluations/eval_results.md#new-risk-wording-and-later-returns) | **Inconclusive.** Across 61 later filings, the local model did worse overall than word count. Each method did better in one of the two quarters. |
 
 Try [financial ratios](https://thefdre.com/lab/ratios) in the filing lab. Check
 the figures behind Chevron’s reported ratio, then move the cutoff to one second

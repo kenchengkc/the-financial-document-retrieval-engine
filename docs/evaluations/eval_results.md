@@ -239,6 +239,62 @@ research caches. The original study's status above is unchanged.
 [First-run results](../../data/evals/results/hu5-quarterly-returns-v1/first-run.json)
 · [Offline replay](../research/historical-universe/README.md#replay-the-quarterly-return-comparison)
 
+## New risk wording and later returns
+
+**December 31, 2026 · Inconclusive.** The local model did worse overall
+than counting new words. The comparison changed direction between the two
+filing periods. We found no reliable improvement from scoring the wording.
+
+We screened all 275 filings reserved in the previous comparison. We could
+identify an explicit Item 1A section with text in both years for 212 of
+them. Of those, 151 had no new sentences under the
+[matching rules](../research/historical-universe/risk-content-protocol.md).
+That left **61 filings from 38 companies**, with 5,289 new sentences.
+All 61 had complete returns. The result applies only to filings with
+qualifying text. A rewritten sentence can describe an old risk.
+
+For each new sentence, the [local model](local_nli.md) estimated how
+strongly the text supported a claim that the business had already suffered
+harm. For example, a factory closure that cut sales would count more heavily
+than a warning that a closure could cut sales. We averaged the model's
+scores within each filing. We compared that average with the number of
+words in the same sentences. Both methods predicted lower returns for
+larger values.
+
+The table shows how closely each prediction ranked subsequent returns
+relative to SPY, from the close at session +1 through the close at +63.
+Higher correlations are better. The last column subtracts the word-count
+correlation from the content correlation.
+
+| Filing dates in 2026 | Filings | Word count | Content | Difference |
+| --- | ---: | ---: | ---: | ---: |
+| **All eligible dates** | **61** | **+0.0129** | **−0.1099** | **−0.1228** |
+| April 23–June 15 | 31 | −0.1782 | −0.0379 | +0.1403 |
+| July 22–September 1 | 30 | +0.1929 | −0.1573 | −0.3502 |
+
+The **95% interval for the difference was −0.3970 to +0.1849** across 2,000
+samples drawn by company. Keeping each company's filings together accounts
+for repeated observations. The return windows still overlap across
+companies, and two filing periods give limited evidence about other years.
+
+After accounting for word count, the content score's rank correlation was
+−0.1175. On the same 61 filings, the correlations were +0.0652 for
+the score based on the share of sentences added or removed and +0.1039 for
+the corrected quarterly passage score.
+These were secondary checks. Neither determined the result.
+
+The test used historical filings and a pretrained model. We
+[froze the predictions](https://github.com/kenchengkc/the-financial-document-retrieval-engine/commit/9858090ad8399eb28cac7970e50fa0b70c83cee3)
+before calculating the new returns. Neither method learned from returns.
+The first group's return dates partly overlap the previous study. The
+second group's filings all became available after that study's last exit.
+We kept the same dates and security mapping for both methods, including
+both Alphabet share classes and the [AvalonBay share conversion](../research/historical-universe/risk-content-protocol.md#price-coverage-check-before-scoring).
+
+[First-run results](../../data/evals/results/hu5-risk-content-v1/first-run.json)
+· [Frozen predictions](../../data/evals/results/hu5-risk-content-v1/predictions.json)
+· [Offline replay](../research/historical-universe/README.md#replay-the-risk-content-test)
+
 ## Evaluation discipline going forward
 
 Future promotable claims must retain exact PIT feature and outcome lineage, predeclared horizons and split logic, purging of unrealized development outcomes, multiple-testing-aware gates, explicit transaction-cost assumptions, robustness diagnostics, immutable code/config/data identity, and an honest terminal state of `PROMOTE`, `REJECT`, or `INSUFFICIENT`.
