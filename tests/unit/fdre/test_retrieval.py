@@ -22,7 +22,11 @@ from fdre.indexing.embeddings import (
 )
 from fdre.retrieval.dense import DenseRetriever
 from fdre.retrieval.hybrid import HybridRetriever, reciprocal_rank_fusion
-from fdre.retrieval.preprocess import load_company_references
+from fdre.retrieval.preprocess import (
+    apply_latest_filing_filter,
+    load_company_references,
+    preprocess_query,
+)
 from fdre.retrieval.query import AmendmentPolicy, RetrievalCandidate, SearchFilters
 from fdre.retrieval.rerank import FakeReranker, VoyageReranker, reranker_from_settings
 from fdre.retrieval.scope import RESEARCH_ARCHIVE_PROFILE
@@ -211,6 +215,115 @@ def test_retrieval_filters_by_exact_accession() -> None:
             assert accessions == {"0001045810-25-000023"}
 
 
+def test_broad_search_blends_marked_filings_without_swamping_dense_matches() -> None:
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    provider = LocalHashEmbeddingProvider(dimensions=32)
+    retriever = HybridRetriever(DenseRetriever(provider), SparseRetriever())
+    with Session(engine) as session:
+        _seed_retrieval_data(session)
+        rebuild_embeddings(session, provider)
+        original = retriever.search(session, "data center", filters=SearchFilters(), limit=4)
+        assert len(original) == 3
+        new = Document(
+            company=Company(ticker="NEW", cik="0000012345", name="New Company"),
+            source_type="sec",
+            form_type="10-Q",
+            accession_number="new",
+            metadata_json={"keyword_only": True},
+        )
+        for _ in range(8):
+            new.chunks.append(
+                Chunk(
+                    element=DocumentElement(document=new, element_type="text"),
+                    chunk_text="Data center construction increased.",
+                    chunk_type="text",
+                )
+            )
+        session.add(new)
+        session.commit()
+        mixed = retriever.search(session, "data center", filters=SearchFilters(), limit=4)
+        assert [hit.chunk_id for hit in mixed if hit.dense_score is not None] == [
+            hit.chunk_id for hit in original
+        ]
+        assert sum(hit.sparse_score is not None for hit in mixed) == 1
+        assert retriever.search(
+            session, "data breach", filters=SearchFilters(accession_numbers=["new"]), limit=4
+        ) == []
+        only_new = retriever.search(
+            session, "data center", filters=SearchFilters(accession_numbers=["new"]), limit=4
+        )
+        for question in (
+            "Which issuers discuss data center?",
+            "Which companies mention data center?",
+        ):
+            hits = retriever.search(session, question, filters=SearchFilters(), limit=4)
+            assert any(hit.chunk_id == new.chunks[0].id for hit in hits)
+        # Generic terms added for finance queries must not create spurious evidence.
+        assert not retriever.search(
+            session,
+            "operating leases",
+            queries=["operating leases construction increased"],
+            filters=SearchFilters(tickers=["NEW"]),
+            limit=4,
+        )
+        assert len(only_new) == 4
+        assert all(hit.dense_score is None and hit.sparse_score for hit in only_new)
+
+
+def test_keyword_search_uses_filing_eligibility_and_latest_ignores_the_archive() -> None:
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    retriever = HybridRetriever(DenseRetriever(LocalHashEmbeddingProvider()), SparseRetriever())
+    cutoff = datetime(2026, 5, 10, tzinfo=UTC)
+    with Session(engine) as session:
+        company = Company(ticker="TEST", cik="0000012345", name="Test Company")
+        for accession, days in (
+            ("unmarked", -4),
+            ("live", -3),
+            ("archive", -2),
+            ("amendment", -1),
+            ("future", 1),
+        ):
+            available_at = cutoff + timedelta(days=days)
+            document = Document(
+                company=company,
+                source_type="sec",
+                form_type="10-Q",
+                accession_number=accession,
+                filing_date=available_at.date(),
+                available_at=available_at,
+                is_amendment=accession == "amendment",
+                metadata_json={"keyword_only": accession != "unmarked"},
+            )
+            if accession == "archive":
+                document.metadata_json = {
+                    "keyword_only": True,
+                    "research_archive": {"profile": RESEARCH_ARCHIVE_PROFILE},
+                }
+            document.chunks.append(
+                Chunk(
+                    element=DocumentElement(document=document, element_type="text"),
+                    chunk_text="Battery storage.",
+                    chunk_type="text",
+                    metadata_json={"accession_number": accession},
+                )
+            )
+        session.add(company)
+        session.commit()
+        filters = SearchFilters(ciks=[company.cik], as_of=cutoff, amendment_policy="exclude")
+        hits = retriever.search(session, "battery", filters=filters, limit=10)
+        assert [hit.metadata["accession_number"] for hit in hits] == ["live"]
+        other = filters.model_copy(update={"ciks": ["0000000001"]})
+        assert retriever.search(session, "battery", filters=other, limit=10) == []
+        query = "TEST latest 10-Q battery"
+        processed = preprocess_query(
+            query, companies=load_company_references(session), filters=filters
+        )
+        latest = apply_latest_filing_filter(session, query, processed)
+        assert latest.filters.filing_date_from == (cutoff - timedelta(days=3)).date()
+
+
 def test_postgres_searches_agree_on_eligible_filings() -> None:
     database_url = os.getenv("FDRE_POSTGRES_TEST_URL")
     if not database_url:
@@ -275,6 +388,49 @@ def test_postgres_searches_agree_on_eligible_filings() -> None:
                 assert [hit.chunk_id for hit in matches] == [chunk_ids[accession]]
                 matches = sparse.search(session, "turbine", filters=filters, limit=10)
                 assert [hit.chunk_id for hit in matches] == [chunk_ids[accession]]
+
+        keyword_filing = Document(
+            company=company,
+            source_type="sec",
+            form_type="10-K",
+            accession_number="new",
+            available_at=cutoff,
+            metadata_json={"keyword_only": True},
+        )
+        marked = Chunk(
+            document=keyword_filing,
+            element=DocumentElement(document=keyword_filing, element_type="text"),
+            chunk_text="Turbine construction",
+            chunk_type="text",
+        )
+        session.add(marked)
+        session.flush()
+        filters = SearchFilters(ciks=[company.cik], as_of=cutoff)
+        for query, expected_ids in (
+            ("turbine", [marked.id]),
+            ("turbine construction", [marked.id]),
+            ("turbine damage", []),
+        ):
+            matches = sparse.search(session, query, filters=filters, limit=10, scope="keyword")
+            assert [hit.chunk_id for hit in matches] == expected_ids
+
+        keyword_filing.chunks.append(
+            Chunk(
+                element=DocumentElement(document=keyword_filing, element_type="text"),
+                chunk_text="Construction " * 20,
+                chunk_type="text",
+            )
+        )
+        session.flush()
+        scoped = SearchFilters(tickers=["SCOPE"], accession_numbers=["new"], as_of=cutoff)
+        phrase = sparse.search(session, "turbine construction", filters=scoped, limit=1)
+        assert phrase[0].chunk_id == marked.id
+        marked.embeddings.append(
+            Embedding(provider="voyage", model="voyage-4-large", dimensions=512, vector=vector)
+        )
+        session.flush()
+        assert not sparse.search(session, "turbine", filters=scoped, limit=10, scope="keyword")
+        assert sparse.search(session, "turbine", filters=scoped, limit=10, scope="standard")
 
 
 def test_expand_with_neighbors_adds_adjacent_chunks() -> None:

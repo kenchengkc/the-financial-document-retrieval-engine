@@ -1,0 +1,177 @@
+from __future__ import annotations
+
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+import httpx
+import pytest
+import scripts.ingestion.weekly_filings as cli
+from sqlalchemy import Engine, create_engine, func, select
+from sqlalchemy.orm import Session
+
+from apps.api.app.db import Base
+from apps.api.app.models import Chunk, Company, Document, Embedding, IngestionRun
+from apps.api.app.services.companies_service import get_coverage, refresh_company_snapshots
+from apps.api.app.services.metric_snapshot_service import (
+    read_metric_snapshot,
+    write_metric_snapshot,
+)
+from fdre.ingestion import weekly_filings as weekly
+from fdre.ingestion.filing_discovery import FilingCandidate
+from fdre.ingestion.sec_client import SECClient
+
+DAY = date(2026, 12, 18)
+ACCESSIONS = ["0000320193-26-000001", "0000320193-26-000002"]
+
+
+@pytest.fixture
+def engine() -> Engine:
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        session.add(Company(cik="0000320193", ticker="AAPL", name="Apple Inc."))
+        write_metric_snapshot(session, metric_key="thematic-v1:test", payload={"old": True})
+        refresh_company_snapshots(session)
+    return engine
+
+
+@pytest.fixture
+def client(tmp_path: Path) -> SECClient:
+    def respond(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/master.idx"):
+            lines = ["CIK|Company Name|Form Type|Date Filed|Filename"]
+            lines.extend(f"320193|Apple|10-Q|{DAY}|edgar/data/320193/{a}.txt" for a in ACCESSIONS)
+            return httpx.Response(200, text="\n".join(lines))
+        if request.url.path.endswith("CIK0000320193.json"):
+            recent = {
+                "accessionNumber": ACCESSIONS,
+                "form": ["10-Q"] * 2,
+                "filingDate": [DAY.isoformat()] * 2,
+                "reportDate": ["2026-06-30", "2026-09-30"],
+                "acceptanceDateTime": [f"{DAY}T19:00:00Z"] * 2,
+                "primaryDocument": ["quarter.htm"] * 2,
+            }
+            return httpx.Response(
+                200, json={"cik": "320193", "tickers": ["AAPL"], "filings": {"recent": recent}}
+            )
+        assert request.url.path.endswith("/quarter.htm")
+        period = (
+            "2026-06-30" if ACCESSIONS[0].replace("-", "") in request.url.path else "2026-09-30"
+        )
+        html = f"""<html xmlns="http://www.w3.org/1999/xhtml"
+            xmlns:x="http://www.xbrl.org/2003/instance"
+            xmlns:ix="http://www.xbrl.org/2013/inlineXBRL"
+            xmlns:dei="http://xbrl.sec.gov/dei/2026"><body>
+          <x:context id="c1"><x:entity>
+            <x:identifier scheme="http://www.sec.gov/CIK">0000320193</x:identifier>
+          </x:entity><x:period><x:startDate>2026-01-01</x:startDate>
+            <x:endDate>{period}</x:endDate></x:period></x:context>
+          <ix:nonNumeric name="dei:DocumentType" contextRef="c1">10-Q</ix:nonNumeric>
+          <ix:nonNumeric name="dei:EntityCentralIndexKey" contextRef="c1">0000320193</ix:nonNumeric>
+          <p>Demand for devices grew.</p></body></html>"""
+        return httpx.Response(200, text=html)
+
+    return SECClient(
+        user_agent="FDRE tests test@example.com",
+        cache_dir=tmp_path,
+        requests_per_second=1000,
+        http_client=httpx.Client(transport=httpx.MockTransport(respond)),
+    )
+
+
+def test_weekly_import_resumes_same_day_backlog_without_duplicate_writes(
+    engine: Engine, client: SECClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(weekly, "MAX_FILINGS", 1)
+    first = weekly.weekly_import(engine, client, through=DAY)
+    assert first["added"] == first["deferred"] == 1
+    assert weekly.weekly_import(engine, client, through=DAY)["added"] == 0
+    assert weekly.weekly_import(engine, client, through=DAY + timedelta(days=7))["added"] == 1
+    assert weekly.weekly_import(engine, client, through=DAY + timedelta(days=14))["added"] == 0
+    with Session(engine) as session:
+        assert sorted(session.scalars(select(Document.accession_number))) == ACCESSIONS
+        assert session.scalar(select(func.count()).select_from(IngestionRun)) == 2
+        assert session.scalar(select(Embedding.id)) is None
+        assert read_metric_snapshot(session, "thematic-v1:test") is None
+        counts = get_coverage(session)
+        assert counts.document_count == counts.searchable_filing_count == 2
+        assert counts.chunk_count == session.scalar(select(func.count()).select_from(Chunk))
+        assert counts.latest_filing_date == DAY
+        assert counts.last_embedding_update_at is None
+
+
+def test_failed_publication_retries_without_advancing_checkpoint(
+    engine: Engine, client: SECClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail(*args: object, **kwargs: object) -> None:
+        raise RuntimeError("checkpoint failed")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(weekly, "write_metric_snapshot", fail)
+        with pytest.raises(RuntimeError, match="checkpoint failed"):
+            weekly.weekly_import(engine, client, through=DAY)
+    with Session(engine) as session:
+        assert session.scalar(select(Document.id)) is None
+        assert session.scalar(select(IngestionRun.id)) is None
+        assert read_metric_snapshot(session, weekly.CHECKPOINT) is None
+        assert read_metric_snapshot(session, "thematic-v1:test") == {"old": True}
+        assert get_coverage(session).document_count == 0
+    assert weekly.weekly_import(engine, client, through=DAY)["added"] == 2
+
+
+@pytest.mark.parametrize("cap", ["MAX_PASSAGES", "MAX_SOURCE_BYTES"])
+def test_oversized_filing_stops_before_writes(
+    engine: Engine, client: SECClient, cap: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(weekly, cap, 0)
+    with pytest.raises(ValueError, match="exceeds batch budget"):
+        weekly.weekly_import(engine, client, through=DAY)
+    with Session(engine) as session:
+        assert read_metric_snapshot(session, weekly.CHECKPOINT) is None
+
+
+def test_daily_check_and_expired_approval_never_connect(
+    client: SECClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(SECClient, "from_settings", lambda: client)
+    monkeypatch.setattr(cli, "previous_weekday", lambda _: DAY)
+    monkeypatch.setattr(cli, "create_db_engine", lambda: pytest.fail("unexpected connection"))
+    monkeypatch.setattr(sys, "argv", ["weekly_filings"])
+    cli.main()
+    monkeypatch.setattr(sys, "argv", ["weekly_filings", "--publish"])
+    monkeypatch.setenv("KEYWORD_IMPORT_MONTH", "2001-01")
+    with pytest.raises(SystemExit) as error:
+        cli.main()
+    assert error.value.code == 2
+
+
+def test_backlog_cannot_hide_the_current_week(
+    engine: Engine, client: SECClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    current = date(2027, 4, 8)
+    days = (weekly.FIRST_DAY, current)
+    filings = tuple(
+        FilingCandidate("AAPL", "0000320193", "10-Q", day, number)
+        for day, number in zip(days, ACCESSIONS, strict=True)
+    )
+    seen: list[date] = []
+
+    def discover(_: SECClient, *, filed_from: date, filed_to: date) -> tuple[FilingCandidate, ...]:
+        return tuple(f for f in filings if filed_from <= f.filing_date <= filed_to)
+
+    def collect(missing: list[FilingCandidate], _: SECClient) -> list[object]:
+        seen.extend(f.filing_date for f in missing)
+        return []
+
+    monkeypatch.setattr(weekly, "discover_filings", discover)
+    monkeypatch.setattr(weekly, "prepare_batch", collect)
+    report = weekly.weekly_import(engine, client, through=current)
+    assert seen == [current, weekly.FIRST_DAY]
+    assert report["resume"] == weekly.FIRST_DAY.isoformat()
+
+
+def test_first_check_in_january_uses_the_last_published_quarter() -> None:
+    assert weekly.previous_weekday(date(2027, 1, 2)) == date(2026, 12, 31)
+    assert weekly.previous_weekday(date(2027, 1, 4)) == date(2026, 12, 31)
+    assert weekly.previous_weekday(date(2027, 1, 5)) == date(2027, 1, 4)

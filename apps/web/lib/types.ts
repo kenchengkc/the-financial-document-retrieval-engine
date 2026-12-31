@@ -30,6 +30,8 @@ export type CoverageResponse = {
   document_count: number;
   searchable_filing_count: number;
   historical_filing_count: number;
+  latest_filing_date: string | null;
+  last_embedding_update_at: string | null;
   last_successful_update_at: string | null;
   chunk_count: number;
   indexed_tickers: string[];

@@ -20,6 +20,8 @@ async function mockBase(page: Page) {
         document_count: 3204,
         searchable_filing_count: 3204,
         historical_filing_count: 0,
+        latest_filing_date: null,
+        last_embedding_update_at: null,
         last_successful_update_at: null,
         chunk_count: 3039403,
         indexed_tickers: ["AAPL", "MSFT"],

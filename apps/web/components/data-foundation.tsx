@@ -37,13 +37,13 @@ export function DataFoundation({
   const { coverage } = data;
   const coverageLoading = sourceStatuses.coverage === "loading" && !coverage;
   const companiesLoading = sourceStatuses.companies === "loading" && !data.companies.length;
-  const updatedAt = coverage?.last_successful_update_at;
-  const lastUpdate = updatedAt ? utcDate(updatedAt) : "Unavailable";
+  const latestFiling = coverage?.latest_filing_date;
+  const searchUpdate = coverage?.last_embedding_update_at;
   const strip = [
     { label: "companies", value: compactNumber(coverage?.indexed_count) },
     { label: "filings", value: compactNumber(coverage?.document_count) },
     { label: "passages", value: compactNumber(coverage?.chunk_count) },
-    { label: "last update", value: lastUpdate },
+    { label: "Latest filing", value: latestFiling ? utcDate(latestFiling) : "Unavailable" },
   ].map((item) => ({ ...item, loading: coverageLoading }));
   if (runs.length) {
     strip.push({
@@ -56,7 +56,7 @@ export function DataFoundation({
     { label: "Companies covered", value: coverage?.indexed_count },
     { label: "Searchable filings", value: coverage?.searchable_filing_count },
     { label: "Historical filings", value: coverage?.historical_filing_count },
-    { label: "Last update", value: lastUpdate },
+    { label: "Last semantic search update", value: searchUpdate ? utcDate(searchUpdate) : null },
   ];
   const pendingSources = Object.values(sourceStatuses).filter((status) => status === "loading").length;
   const failedSources = Object.values(sourceStatuses).filter((status) => status === "error").length;
@@ -167,7 +167,10 @@ export function DataFoundation({
             <h3 id="data-coverage-title">
               <Database size={16} aria-hidden="true" /> Data coverage
             </h3>
-            <p>Historical filings are kept for research and don’t appear in search results.</p>
+            <p>
+              New filings can match keywords before they match by meaning.
+              Historical filings don’t appear in search results.
+            </p>
             <dl className="foundation-coverage">
               {figures.map(({ label, value }) => (
                 <div key={label}>

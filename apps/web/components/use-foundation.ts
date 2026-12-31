@@ -50,7 +50,8 @@ function readFoundationCache(): FoundationCache | null {
       coverage &&
       Number.isInteger(coverage.searchable_filing_count) &&
       Number.isInteger(coverage.historical_filing_count) &&
-      coverage.last_successful_update_at !== undefined &&
+      coverage.latest_filing_date !== undefined &&
+      coverage.last_embedding_update_at !== undefined &&
       coverage.sp500_catalog_count >= coverage.sp500_indexed_count &&
       coverage.sp500_indexed_count >= coverage.indexed_count - 5
     ) {

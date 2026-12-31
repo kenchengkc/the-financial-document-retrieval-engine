@@ -103,7 +103,7 @@ const count = (value: number) => value.toLocaleString("en-US");
 export function CoverageFigures({ foundation }: { foundation: Foundation }) {
   const { data, sourceStatuses } = foundation;
   const { coverage } = data;
-  const updatedAt = coverage?.last_successful_update_at;
+  const latestFiling = coverage?.latest_filing_date;
   const searchable = coverage?.searchable_filing_count;
   const loading = sourceStatuses.coverage === "loading";
   const show = (value: string | null | undefined) => value ?? (loading ? "Loading" : "Unavailable");
@@ -123,8 +123,8 @@ export function CoverageFigures({ foundation }: { foundation: Foundation }) {
       value: show(coverage && count(coverage.chunk_count)),
     },
     {
-      label: "last update",
-      value: show(updatedAt && utcDate(updatedAt)),
+      label: "Latest filing",
+      value: show(latestFiling && utcDate(latestFiling)),
     },
   ];
 
@@ -146,7 +146,7 @@ export function CoverageFigures({ foundation }: { foundation: Foundation }) {
       </dl>
       <p role="status">
         {sourceStatuses.coverage === "error" && "The data service did not respond, so some counts are missing. "}
-        Automatic filing updates are switched off to control cost, so newer filings may be missing.
+        We check the SEC daily. New filings appear in search after import.
       </p>
     </section>
   );

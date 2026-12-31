@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -88,17 +88,43 @@ def document_chunk_metadata(document: Document, element: DocumentElement) -> dic
     }
 
 
+def chunk_specs(
+    elements: Iterable[DocumentElement], *, max_tokens: int = 220
+) -> Iterator[tuple[int, ChunkSpec]]:
+    """Yield each distinct passage with the index of its first source element."""
+    from fdre.chunking.table_chunker import TableChunker
+
+    text_chunker = ElementChunker(max_tokens=max_tokens)
+    table_chunker = TableChunker()
+    seen: set[str] = set()
+    for index, element in enumerate(elements):
+        chunker = table_chunker if element.element_type == "table" else text_chunker
+        for spec in chunker.chunk(element, metadata={}):
+            key = " ".join(spec.chunk_text.split()).casefold()
+            if key not in seen:
+                seen.add(key)
+                yield index, spec
+
+
+def chunk_fields(document: Document, element: DocumentElement, spec: ChunkSpec) -> dict[str, Any]:
+    return {
+        "chunk_text": spec.chunk_text,
+        "chunk_type": spec.chunk_type,
+        "section": spec.section,
+        "page_start": spec.page_start,
+        "page_end": spec.page_end,
+        "token_count": spec.token_count,
+        "metadata_json": document_chunk_metadata(document, element) | spec.metadata,
+    }
+
+
 def rebuild_document_chunks(
     session: Session,
     document_id: int,
     *,
     max_tokens: int = 220,
 ) -> list[Chunk]:
-    from fdre.chunking.table_chunker import TableChunker
-
-    document = session.scalar(
-        select(Document).where(Document.id == document_id).with_for_update()
-    )
+    document = session.scalar(select(Document).where(Document.id == document_id).with_for_update())
     if document is None:
         raise ValueError(f"Document {document_id} does not exist")
     # Load company in a separate query; joinedload + FOR UPDATE breaks on Postgres.
@@ -112,10 +138,7 @@ def rebuild_document_chunks(
     session.execute(delete(Chunk).where(Chunk.document_id == document_id))
     session.flush()
 
-    text_chunker = ElementChunker(max_tokens=max_tokens)
-    table_chunker = TableChunker()
     stored: list[Chunk] = []
-    seen_texts: set[str] = set()
     elements = sorted(
         session.scalars(
             select(DocumentElement).where(DocumentElement.document_id == document_id)
@@ -126,33 +149,11 @@ def rebuild_document_chunks(
             element.id,
         ),
     )
-    for element in elements:
-        metadata = document_chunk_metadata(document, element)
-        specs = (
-            table_chunker.chunk(element, metadata=metadata)
-            if element.element_type == "table"
-            else text_chunker.chunk(element, metadata=metadata)
-        )
-        for spec in specs:
-            # Skip chunks whose text already appeared in this document (e.g. repeated
-            # "Table of Contents" / "PART II" boilerplate), keeping the first occurrence.
-            dedup_key = " ".join(spec.chunk_text.split()).casefold()
-            if dedup_key in seen_texts:
-                continue
-            seen_texts.add(dedup_key)
-            chunk = Chunk(
-                document=document,
-                element=element,
-                chunk_text=spec.chunk_text,
-                chunk_type=spec.chunk_type,
-                section=spec.section,
-                page_start=spec.page_start,
-                page_end=spec.page_end,
-                token_count=spec.token_count,
-                metadata_json=spec.metadata,
-            )
-            session.add(chunk)
-            stored.append(chunk)
+    for index, spec in chunk_specs(elements, max_tokens=max_tokens):
+        element = elements[index]
+        chunk = Chunk(document=document, element=element, **chunk_fields(document, element, spec))
+        session.add(chunk)
+        stored.append(chunk)
 
     session.commit()
     return stored

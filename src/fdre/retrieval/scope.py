@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from sqlalchemy import or_
 from sqlalchemy.sql import ColumnElement, Select
@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from fdre.retrieval.query import SearchFilters
 
 RESEARCH_ARCHIVE_PROFILE = "fdre-research-archive-v1"
+_Row = TypeVar("_Row", bound=tuple[Any, ...])
 
 
 def document_is_retrieval_indexable(document: Any) -> bool:
@@ -36,9 +37,9 @@ def retrieval_indexable_document_clause() -> ColumnElement[bool]:
 
 
 def apply_filing_filters(
-    statement: Select[tuple[Chunk, float]],
+    statement: Select[_Row],
     filters: SearchFilters,
-) -> Select[tuple[Chunk, float]]:
+) -> Select[_Row]:
     """Join candidate passages to their filings and limit which ones can be returned."""
     statement = (
         statement.join(Document, Document.id == Chunk.document_id)

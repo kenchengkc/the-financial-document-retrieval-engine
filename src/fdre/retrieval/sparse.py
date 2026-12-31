@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from sqlalchemy.orm import Session
 
-from fdre.indexing.sparse_index import PostgresFullTextIndexer
+from fdre.indexing.sparse_index import PostgresFullTextIndexer, SearchScope
 from fdre.retrieval.bm25 import BM25Okapi, tokenize
 from fdre.retrieval.query import RetrievalCandidate, SearchFilters
 
@@ -29,6 +29,7 @@ class SparseRetriever:
         *,
         filters: SearchFilters,
         limit: int,
+        scope: SearchScope = "all",
     ) -> list[RetrievalCandidate]:
         # Postgres FTS is the (fast, indexed) candidate generator; BM25 then
         # re-ranks that pool with saturating TF-IDF, which ranks keyword queries
@@ -41,7 +42,9 @@ class SparseRetriever:
                 metadata=hit.chunk.metadata_json or {},
                 sparse_score=hit.score,
             )
-            for hit in self.indexer.search(session, query, filters=filters, limit=pool_limit)
+            for hit in self.indexer.search(
+                session, query, filters=filters, limit=pool_limit, scope=scope
+            )
         ]
         if not self.bm25 or len(candidates) <= 1:
             return candidates[:limit]

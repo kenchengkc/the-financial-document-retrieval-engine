@@ -79,17 +79,13 @@ class HybridRetriever:
         variants = list(dict.fromkeys([query, *(queries or [])]))
         # Unfiltered thematic scans only need a small diversified pool; a 5x
         # oversample on 2.7M chunks is wasted work before issuer diversification.
-        # Dense ANN is the primary signal for cross-sectional themes; skipping
-        # full-corpus sparse OR FTS roughly halves wall time toward the 5s gate.
         unfiltered = not filters.tickers
         candidate_limit = max(limit * 5, 20) if not unfiltered else max(limit, 20)
         store: dict[int, RetrievalCandidate] = {}
         rankings: list[tuple[float, list[int]]] = []
 
         embedding_started = perf_counter()
-        query_vectors = self.dense.provider.embed_texts(
-            list(variants), input_type="query"
-        )
+        query_vectors = self.dense.provider.embed_texts(list(variants), input_type="query")
         embedding_ms = round((perf_counter() - embedding_started) * 1000)
 
         dense_ms = 0
@@ -108,16 +104,31 @@ class HybridRetriever:
             if not unfiltered:
                 sparse_started = perf_counter()
                 sparse_candidates = self.sparse.search(
-                    session, variant, filters=filters, limit=candidate_limit
+                    session,
+                    variant,
+                    filters=filters,
+                    limit=candidate_limit,
+                    scope="all" if variant == query else "standard",
                 )
                 sparse_ms += round((perf_counter() - sparse_started) * 1000)
             for candidate in (*dense_candidates, *sparse_candidates):
                 _merge_into_store(store, candidate)
             rankings.append((self.dense_weight, [c.chunk_id for c in dense_candidates]))
             if sparse_candidates:
-                rankings.append(
-                    (self.sparse_weight, [c.chunk_id for c in sparse_candidates])
-                )
+                rankings.append((self.sparse_weight, [c.chunk_id for c in sparse_candidates]))
+
+        if unfiltered and self.sparse_weight:
+            # Search the original terms once, only among filings without vectors.
+            # Keep most slots for dense results, filling any shortfall with keyword hits.
+            keyword_limit = max(1, limit // 4, limit - len(store))
+            sparse_started = perf_counter()
+            keyword_hits = self.sparse.search(
+                session, query, filters=filters, limit=keyword_limit, scope="keyword"
+            )
+            sparse_ms += round((perf_counter() - sparse_started) * 1000)
+            for candidate in keyword_hits:
+                _merge_into_store(store, candidate)
+            rankings.append((self.sparse_weight, [c.chunk_id for c in keyword_hits]))
 
         fusion_started = perf_counter()
         if self.fusion == "weighted":
@@ -188,7 +199,4 @@ def _normalized_scores(scores: dict[int, float]) -> dict[int, float]:
     maximum = max(scores.values())
     if maximum == minimum:
         return dict.fromkeys(scores, 1.0)
-    return {
-        chunk_id: (score - minimum) / (maximum - minimum)
-        for chunk_id, score in scores.items()
-    }
+    return {chunk_id: (score - minimum) / (maximum - minimum) for chunk_id, score in scores.items()}

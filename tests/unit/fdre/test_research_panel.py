@@ -396,6 +396,11 @@ def test_latest_with_priors_only_preserves_materialized_row_semantics() -> None:
             query,
             latest_with_priors_only=True,
         )
+        limited = build_research_panel(
+            session,
+            query.model_copy(update={"limit": 2}),
+            latest_with_priors_only=True,
+        )
 
     assert [row.accession_number for row in full.rows] == [
         "annual-2023",
@@ -406,10 +411,13 @@ def test_latest_with_priors_only_preserves_materialized_row_semantics() -> None:
         "annual-2024",
         "annual-2025",
     ]
+    assert [row.accession_number for row in limited.rows] == [
+        "annual-2024",
+        "annual-2025",
+    ]
     assert pruned.corpus_snapshot_id == full.corpus_snapshot_id
     full_by_accession = {row.accession_number: row for row in full.rows}
     for row in pruned.rows:
         assert row.model_dump(mode="json") == full_by_accession[
             row.accession_number
         ].model_dump(mode="json")
-    

@@ -33,6 +33,40 @@ These controls prevent unattended paid indexing; they are not an account-wide do
 Voyage's invoice is authoritative: stored token counts are word-based estimates, and credits,
 provider tokenization, query usage, retries, and taxes can differ from those estimates.
 
+## Weekly filing imports
+
+[SEC filing checks](../../.github/workflows/weekly-filings.yml) runs daily at
+09:27 UTC. Manual runs only check the SEC index. The check lists reports from
+the past week and uses no database or model credentials. Run it locally with
+`SEC_USER_AGENT` set and `python -m scripts.ingestion.weekly_filings`.
+
+Saturday imports default to off. After reviewing the [pilot](../evaluations/weekly_filings.md)
+and the current month's costs, set the GitHub Actions repository variable
+`KEYWORD_IMPORT_MONTH` to the current UTC month in `YYYY-MM` format only if
+projected total spending including these imports stays below $10. Clear it to
+pause imports. Approval expires at month end. The importer checks the month
+again before opening a database connection. It never receives Voyage credentials.
+Keep the older paid ingestion workflows disabled.
+
+Allow for up to five 12-minute jobs in a month, database idle time, storage
+growth and other users of the project. The month check does not read the
+Neon invoice or cap unrelated spending. If the forecast is uncertain, leave
+the variable unset. A daily index check alone does not change search results.
+
+Each approved run compares SEC filing IDs with existing records. It processes
+newer reports first, up to 64 filings, 50,000 passages or 128 MiB of source
+HTML, whichever comes first. The first run starts at November 2, 2026.
+Later runs revisit eight days for delayed filings. If the backlog spans more
+than 92 days, the importer also checks the latest two weeks. Watch the
+`deferred` count and `resume` date in the job log. A busy filing season can
+produce more filings than a batch can take.
+
+The run saves passages, counts and progress in one transaction. A failed batch
+leaves those records unchanged. Check the reported filing and rerun the scheduled
+job after resolving the failure. Replaying a completed check skips the batch.
+The text importer leaves Company Facts on its own schedule. Financial filters
+still require reported figures for the latest period.
+
 ## Budget guardrails
 
 | Level | Monthly recurring spend | Action |

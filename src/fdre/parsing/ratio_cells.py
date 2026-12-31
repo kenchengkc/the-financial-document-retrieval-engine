@@ -131,16 +131,52 @@ def _amount(node: Any, displayed: str, scale: int) -> Decimal | None:
     return Decimal(f"{node.get('sign', '')}{digits}e{scale}")
 
 
-def read_ratio_cells(raw: bytes, *, cik: str, end: date) -> list[RatioCell]:
-    """Return only table facts with a unique fragment, a consolidated context and a USD unit."""
-    if b"nonFraction" not in raw:
-        return []
+def _inline_root(raw: bytes) -> Any:
     parser = etree.XMLParser(resolve_entities=False, load_dtd=False, no_network=True)
     try:
         root = etree.fromstring(raw, parser)
     except etree.XMLSyntaxError:
+        return None
+    return None if root.getroottree().docinfo.doctype else root
+
+
+def matches_filing_cover(raw: bytes, *, cik: str, form_type: str, end: date) -> bool:
+    """Verify the form and issuer against a single consolidated reporting period."""
+    root = _inline_root(raw)
+    if root is None or root.tag != _HTML + "html":
+        return False
+    contexts = _contexts(root, cik, end)
+    ids = Counter(root.xpath("//@id", smart_strings=False))
+    expected = {"EntityCentralIndexKey": cik, "DocumentType": form_type}
+    seen: set[str] = set()
+    cover_context = None
+    for node in root.iter(_IX + "nonNumeric"):
+        namespace, concept = _qname(node, node.get("name", ""))
+        if concept not in expected or not re.fullmatch(
+            r"https?://xbrl\.sec\.gov/dei/[0-9]{4}", namespace
+        ):
+            continue
+        context = node.get("contextRef")
+        if (
+            contexts.get(context) is None
+            or ids[context] != 1
+            or (cover_context is not None and context != cover_context)
+            or node.get("continuedAt") is not None
+            or node.get("target") is not None
+            or "".join(node.itertext()).strip() != expected[concept]
+        ):
+            return False
+        cover_context = context
+        seen.add(concept)
+    return seen == expected.keys()
+
+
+def read_ratio_cells(raw: bytes, *, cik: str, end: date) -> list[RatioCell]:
+    """Return only table facts with a unique fragment, a consolidated context and a USD unit."""
+    if b"nonFraction" not in raw:
         return []
-    if root.getroottree().docinfo.doctype:
+    root = _inline_root(raw)
+    if root is None:
         return []
     ids = Counter(root.xpath("//@id", smart_strings=False))
     contexts = _contexts(root, cik.zfill(10), end)

@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import threading
 import time
-from datetime import UTC
+from datetime import UTC, datetime
+from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from apps.api.app.models import Chunk, Company, Document, Embedding, IngestionRun
@@ -32,6 +33,14 @@ _companies_cache: dict[int, tuple[float, list[CompanySummary]]] = {}
 _companies_cache_lock = threading.Lock()
 _COVERAGE_SNAPSHOT_KEY = "research-console:coverage"
 _COMPANIES_SNAPSHOT_KEY = "research-console:companies"
+_KEYWORD_DOCUMENT_IDS = (
+    select(Document.id)
+    .where(
+        Document.metadata_json["keyword_only"].as_boolean().is_(True),
+        retrieval_indexable_document_clause(),
+    )
+    .correlate(None)
+)
 
 
 def get_coverage(session: Session) -> CoverageResponse:
@@ -49,14 +58,11 @@ def get_coverage(session: Session) -> CoverageResponse:
         _persist_coverage_snapshot(session, response)
     else:
         # Upgrade old snapshots and rebind changed catalogs without scanning embeddings.
-        missing = FilingCoverage.model_fields.keys() - payload.keys()
-        if missing:
-            payload.update(_filing_coverage(session).model_dump())
-        response = CoverageResponse.model_validate(payload)
+        response, upgraded = _load_coverage_snapshot(session, payload)
         stale_catalog = not _coverage_snapshot_is_current(response)
         if stale_catalog:
             response = _rebind_coverage_catalog(response)
-        if missing or stale_catalog:
+        if upgraded or stale_catalog:
             _persist_coverage_snapshot(session, response)
 
     with _coverage_cache_lock:
@@ -65,6 +71,15 @@ def get_coverage(session: Session) -> CoverageResponse:
             response.model_copy(deep=True),
         )
     return response
+
+
+def _load_coverage_snapshot(
+    session: Session, payload: dict[str, Any]
+) -> tuple[CoverageResponse, bool]:
+    missing = FilingCoverage.model_fields.keys() - payload.keys()
+    if missing:
+        payload.update(_filing_coverage(session).model_dump())
+    return CoverageResponse.model_validate(payload), bool(missing)
 
 
 def _persist_coverage_snapshot(session: Session, response: CoverageResponse) -> None:
@@ -117,28 +132,39 @@ def _coverage_snapshot_is_current(response: CoverageResponse) -> bool:
     )
 
 
+def _as_utc(value: datetime | None) -> datetime | None:
+    if value is not None and value.tzinfo is None:
+        return value.replace(tzinfo=UTC)
+    return value
+
+
 def _filing_coverage(session: Session) -> FilingCoverage:
     indexable = retrieval_indexable_document_clause()
-    last_success = (
-        select(func.max(IngestionRun.completed_at))
-        .where(IngestionRun.status == "completed")
-        .scalar_subquery()
+    searchable = indexable & Document.chunks.any()
+    last_success = select(func.max(IngestionRun.completed_at)).where(
+        IngestionRun.status == "completed"
     )
-    total, searchable, historical, updated_at = session.execute(
+    last_embeddings = last_success.where(
+        IngestionRun.pipeline == "ticker_batch",
+        IngestionRun.provider_usage_json["new_embeddings"].as_integer() > 0,
+    )
+    total, available, historical, latest, updated_at, embedded_at = session.execute(
         select(
             func.count(),
-            func.count().filter(indexable, Document.chunks.any()),
+            func.count().filter(searchable),
             func.count().filter(~indexable),
-            last_success,
+            func.max(Document.filing_date).filter(searchable),
+            last_success.scalar_subquery(),
+            last_embeddings.scalar_subquery(),
         ).select_from(Document)
     ).one()
-    if updated_at is not None and updated_at.tzinfo is None:
-        updated_at = updated_at.replace(tzinfo=UTC)
     return FilingCoverage(
         document_count=total,
-        searchable_filing_count=searchable,
+        searchable_filing_count=available,
         historical_filing_count=historical,
-        last_successful_update_at=updated_at,
+        latest_filing_date=latest,
+        last_successful_update_at=_as_utc(updated_at),
+        last_embedding_update_at=_as_utc(embedded_at),
     )
 
 
@@ -151,6 +177,13 @@ def _build_coverage(session: Session) -> CoverageResponse:
 
     chunk_count = session.scalar(
         select(func.count(func.distinct(Embedding.chunk_id))).select_from(Embedding)
+    ) or 0
+    # A manual indexing run may have already embedded some of the new passages.
+    chunk_count += session.scalar(
+        select(func.count()).select_from(Chunk).where(
+            Chunk.document_id.in_(_KEYWORD_DOCUMENT_IDS),
+            ~Chunk.embeddings.any(),
+        )
     ) or 0
 
     return CoverageResponse(
@@ -181,7 +214,9 @@ def _indexed_company_tickers(session: Session) -> list[str]:
     )
     indexed_company_ids = (
         select(Document.company_id)
-        .where(embedded_chunk_exists)
+        .where(
+            embedded_chunk_exists | (Document.id.in_(_KEYWORD_DOCUMENT_IDS) & Document.chunks.any())
+        )
         .distinct()
         .subquery()
     )
@@ -243,6 +278,66 @@ def _cached_company_rows(session: Session) -> list[CompanySummary]:
     return rows
 
 
+def record_keyword_additions(
+    session: Session,
+    additions: dict[str, list[int]],
+    completed_at: datetime,
+) -> None:
+    """Update snapshots with inserted filings. The caller commits and clears the cache."""
+    if not additions:
+        return
+    if any(not counts or min(counts) < 1 for counts in additions.values()):
+        raise ValueError("New filings must have searchable passages")
+
+    payload = read_metric_snapshot(session, _COVERAGE_SNAPSHOT_KEY)
+    if payload is not None:
+        coverage, upgraded = _load_coverage_snapshot(session, payload)
+        # Reconstructing legacy filing totals already includes this batch.
+        if not upgraded:
+            added = sum(len(counts) for counts in additions.values())
+            coverage.document_count += added
+            coverage.searchable_filing_count += added
+            latest = session.scalar(
+                select(func.max(Document.filing_date))
+                .join(Company)
+                .where(
+                    Company.ticker.in_(additions.keys()),
+                    retrieval_indexable_document_clause(),
+                    Document.chunks.any(),
+                )
+            )
+            if latest and (not coverage.latest_filing_date or latest > coverage.latest_filing_date):
+                coverage.latest_filing_date = latest
+        coverage.chunk_count += sum(sum(counts) for counts in additions.values())
+        coverage.indexed_tickers.extend(additions)
+        coverage.last_successful_update_at = completed_at
+        write_metric_snapshot(
+            session,
+            metric_key=_COVERAGE_SNAPSHOT_KEY,
+            payload=_rebind_coverage_catalog(coverage).model_dump(mode="json"),
+        )
+
+    payload = read_metric_snapshot(session, _COMPANIES_SNAPSHOT_KEY)
+    if payload is not None:
+        rows = CompaniesResponse.model_validate(payload).companies
+        missing = set(additions)
+        for row in rows:
+            if row.ticker in missing:
+                counts = additions[row.ticker]
+                row.document_count += len(counts)
+                row.chunk_count += sum(counts)
+                row.indexed = True
+                missing.remove(row.ticker)
+        if missing:
+            rows.extend(_indexed_company_rows(session, tickers=missing))
+            rows.sort(key=lambda row: row.ticker)
+        write_metric_snapshot(
+            session,
+            metric_key=_COMPANIES_SNAPSHOT_KEY,
+            payload=CompaniesResponse(total=len(rows), companies=rows).model_dump(mode="json"),
+        )
+
+
 def refresh_company_snapshots(
     session: Session,
 ) -> tuple[CoverageResponse, list[CompanySummary]]:
@@ -263,7 +358,10 @@ def refresh_company_snapshots(
     return coverage, rows
 
 
-def _indexed_company_rows(session: Session) -> list[CompanySummary]:
+def _indexed_company_rows(
+    session: Session, *, tickers: set[str] | None = None
+) -> list[CompanySummary]:
+    searchable = or_(Embedding.chunk_id.is_not(None), Chunk.document_id.in_(_KEYWORD_DOCUMENT_IDS))
     statement = (
         select(
             Company.ticker,
@@ -271,7 +369,7 @@ def _indexed_company_rows(session: Session) -> list[CompanySummary]:
             Company.name,
             Company.exchange,
             func.count(func.distinct(Document.id)).label("document_count"),
-            func.count(func.distinct(Embedding.chunk_id)).label("chunk_count"),
+            func.count(func.distinct(Chunk.id)).filter(searchable).label("chunk_count"),
         )
         .select_from(Company)
         .outerjoin(Document, Document.company_id == Company.id)
@@ -281,6 +379,8 @@ def _indexed_company_rows(session: Session) -> list[CompanySummary]:
         .group_by(Company.id)
         .order_by(Company.ticker)
     )
+    if tickers is not None:
+        statement = statement.where(Company.ticker.in_(tickers))
     rows = session.execute(statement).all()
     return [
         CompanySummary(

@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from apps.api.app.models import Chunk, Company, Document
 from fdre.retrieval.query import PreprocessedQuery, RouteName, SearchFilters
+from fdre.retrieval.scope import retrieval_indexable_document_clause
 
 FORM_PATTERNS = {
     "10-K": re.compile(r"\b(?:10-k|annual report)\b", re.I),
@@ -225,6 +226,7 @@ def apply_latest_filing_filter(
             Company.ticker == filters.tickers[0],
             Document.form_type == filters.form_types[0],
             Document.filing_date.is_not(None),
+            retrieval_indexable_document_clause(),
         )
     )
     if filters.as_of is not None:

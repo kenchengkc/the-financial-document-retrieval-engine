@@ -12,6 +12,8 @@ const coverage = {
   document_count: 1200,
   searchable_filing_count: 300,
   historical_filing_count: 900,
+  latest_filing_date: "2026-11-02",
+  last_embedding_update_at: "2026-10-20T19:32:15Z",
   last_successful_update_at: "2026-11-02T19:32:15Z",
   chunk_count: 345678,
   indexed_tickers: ["META"],
@@ -209,5 +211,5 @@ test("reads coverage from the API and says so when it is loading or down", async
   await page.reload();
   await expect(figures).toHaveText(["498", "1,200", "345,678", "Nov 2, 2026"]);
   await expect(region).toContainText("300 with searchable passages");
-  await expect(region.getByRole("status")).toContainText("Automatic filing updates are switched off");
+  await expect(region.getByRole("status")).toContainText("We check the SEC daily");
 });

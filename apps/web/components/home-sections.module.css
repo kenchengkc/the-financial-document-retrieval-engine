@@ -120,12 +120,8 @@
   .run h2, .tools h2 { font-size: 31px; }
   .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
   .coverage dl { column-gap: 18px; }
-  .coverage dd { font-size: 26px; }
+  .coverage dd { font-size: min(26px, 6vw); }
   .tools { padding-top: 48px; }
   .tools li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .tools a { justify-self: start; padding: 4px 0; }
-}
-
-@media (max-width: 360px) {
-  .coverage dd { font-size: 23px; }
 }

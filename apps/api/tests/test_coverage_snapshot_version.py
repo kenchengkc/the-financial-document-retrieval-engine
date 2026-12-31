@@ -35,6 +35,8 @@ def _coverage(
         searchable_filing_count=1,
         historical_filing_count=0,
         last_successful_update_at=None,
+        latest_filing_date=None,
+        last_embedding_update_at=None,
         chunk_count=chunk_count,
         indexed_tickers=tickers,
     )

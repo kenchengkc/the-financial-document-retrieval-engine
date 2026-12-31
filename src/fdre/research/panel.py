@@ -239,7 +239,6 @@ def build_research_panel(
             Document.available_at.is_not(None),
             Document.period_end_date.is_not(None),
         )
-        .order_by(Document.available_at, Document.id)
     )
     if query.tickers:
         statement = statement.where(
@@ -261,7 +260,14 @@ def build_research_panel(
         statement = statement.where(Document.available_at <= query.as_of)
     if not query.include_amendments:
         statement = statement.where(Document.is_amendment.is_(False))
+    # Screen needs the newest filings even when history exceeds the panel limit.
+    if latest_with_priors_only:
+        statement = statement.order_by(Document.available_at.desc(), Document.id.desc())
+    else:
+        statement = statement.order_by(Document.available_at, Document.id)
     documents = list(session.scalars(statement.limit(query.limit)).unique())
+    if latest_with_priors_only:
+        documents.reverse()
     _record_timing(timings_ms, "panel_document_select", document_select_started)
     if not documents:
         return empty_research_panel(query)

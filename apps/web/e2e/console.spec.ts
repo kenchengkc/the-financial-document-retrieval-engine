@@ -8,6 +8,8 @@ const coverage = {
   document_count: 997,
   searchable_filing_count: 940,
   historical_filing_count: 50,
+  latest_filing_date: "2026-07-15",
+  last_embedding_update_at: "2026-07-14T19:30:33Z",
   last_successful_update_at: "2026-07-16T19:30:33Z",
   chunk_count: 1065227,
   indexed_tickers: ["AAPL"],
@@ -232,7 +234,7 @@ test("renders the company coverage in data status", async ({ page }) => {
   const figures = foundation.getByRole("region", { name: "Data coverage" }).locator("dd");
   await expect(figures).toHaveText(["Loading", "Loading", "Loading", "Loading"]);
   releaseCoverage();
-  await expect(figures).toHaveText(["495", "940", "50", "Jul 16, 2026"]);
+  await expect(figures).toHaveText(["495", "940", "50", "Jul 14, 2026"]);
   await expect(page.locator(".foundation-stat").first()).toContainText("495");
 });
 
@@ -253,6 +255,8 @@ test("uses a fresh foundation snapshot without waking the data service", async (
               document_count: 2766,
               searchable_filing_count: 2766,
               historical_filing_count: 0,
+              latest_filing_date: null,
+              last_embedding_update_at: null,
               last_successful_update_at: null,
               chunk_count: 2715610,
               indexed_tickers: ["AAPL", "MSFT"],
@@ -318,6 +322,8 @@ test("rejects stale S&P coverage cache and refetches live coverage", async ({ pa
               document_count: 2766,
               searchable_filing_count: 2766,
               historical_filing_count: 0,
+              latest_filing_date: null,
+              last_embedding_update_at: null,
               last_successful_update_at: null,
               chunk_count: 2715610,
               indexed_tickers: ["ARE", "MET", "AEP", "BX", "SO"],
@@ -363,22 +369,43 @@ test("rejects stale S&P coverage cache and refetches live coverage", async ({ pa
   expect(coverageRequests).toBeGreaterThan(0);
 });
 
-test.describe("filing update date", () => {
+test.describe("filing coverage dates", () => {
   test.use({ timezoneId: "Asia/Hong_Kong" });
 
-  test("shows the same UTC day to every reader", async ({ page }) => {
+  test("distinguishes the latest filing and the search update in UTC", async ({ page }) => {
     await mockBase(page);
 
     await page.goto("/");
     const update = page
       .getByRole("region", { name: "Filing coverage" })
-      .locator("div", { has: page.getByText("last update") })
+      .locator("div", { has: page.getByText("Latest filing") })
       .locator("dd");
-    await expect(update).toHaveText("Jul 16, 2026");
+    await expect(update).toHaveText("Jul 15, 2026");
     await expect(
-      page.locator(".foundation-stat").filter({ hasText: "last update" }).locator("strong"),
-    ).toHaveText("Jul 16, 2026");
+      page.locator(".foundation-stat").filter({ hasText: "Latest filing" }).locator("strong"),
+    ).toHaveText("Jul 15, 2026");
+    await expect(page.locator(".foundation-coverage dd").last()).toHaveText("Jul 14, 2026");
   });
+});
+
+test("refreshes old cached coverage and never substitutes an import date", async ({ page }) => {
+  const legacy = { ...coverage, latest_filing_date: undefined, last_embedding_update_at: undefined };
+  await page.addInitScript((oldCoverage) => {
+    localStorage.setItem("fdre.foundation.v3", JSON.stringify({
+      savedAt: Date.now(),
+      data: { coverage: oldCoverage, companies: [] },
+    }));
+  }, legacy);
+  await mockBase(page);
+  await page.route("**/coverage", (route) => route.fulfill({
+    json: { ...legacy, searchable_filing_count: 955 },
+  }));
+  await page.goto("/");
+  await expect(page.locator(".foundation-coverage dd")).toHaveText([
+    "495", "955", "50", "Unavailable",
+  ]);
+  await expect(page.getByRole("region", { name: "Filing coverage" }).locator("dd").last())
+    .toHaveText("Unavailable");
 });
 
 test("renders the published signal study", async ({ page }) => {
@@ -671,7 +698,9 @@ test("shows searchable and historical filings without requesting operations data
       document_count: 13525,
       searchable_filing_count: 3493,
       historical_filing_count: 10032,
-      last_successful_update_at: "2026-11-02T19:32:15Z",
+      latest_filing_date: "2026-12-31",
+      last_embedding_update_at: "2026-09-30T23:58:00Z",
+      last_successful_update_at: "2027-01-02T19:32:15Z",
     },
   }));
 
@@ -680,14 +709,16 @@ test("shows searchable and historical filings without requesting operations data
   const foundation = page.getByRole("region", { name: "Data status" });
   const detail = foundation.getByRole("region", { name: "Data coverage" });
   await expect(detail.locator("dt")).toHaveText([
-    "Companies covered", "Searchable filings", "Historical filings", "Last update",
+    "Companies covered", "Searchable filings", "Historical filings", "Last semantic search update",
   ]);
-  await expect(detail.locator("dd")).toHaveText(["495", "3,493", "10,032", "Nov 2, 2026"]);
+  await expect(detail.locator("dd")).toHaveText(["495", "3,493", "10,032", "Sep 30, 2026"]);
   await expect(foundation).not.toContainText(/Operations|Vector coverage|Freshness ratio/i);
   await expect(page.locator(".foundation-stats")).not.toContainText("median response time");
-  const date = foundation.locator(".foundation-stat strong").filter({ hasText: "Nov 2, 2026" });
+  const date = foundation.locator(".foundation-stat strong").filter({ hasText: "Dec 31, 2026" });
+  const homeDate = page.getByRole("region", { name: "Filing coverage" }).locator("dd").last();
   await page.evaluate(() => document.fonts.ready);
   expect(await date.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  expect(await homeDate.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   await expectNoHorizontalOverflow(page);
   const toggle = foundation.getByRole("button", { name: /Data status/ });
   await toggle.click();

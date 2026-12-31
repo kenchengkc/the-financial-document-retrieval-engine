@@ -10,13 +10,17 @@ from sqlalchemy.orm import Session
 
 from apps.api.app.db import Base
 from apps.api.app.models import Chunk, Company, Document, DocumentElement, FinancialFact
+from fdre.indexing.embeddings import LocalHashEmbeddingProvider
 from fdre.research.screen import (
     ResearchScreenPlan,
     ScreenCondition,
     execute_research_screen,
     validate_screen_lineage,
 )
+from fdre.retrieval.dense import DenseRetriever
+from fdre.retrieval.hybrid import HybridRetriever
 from fdre.retrieval.query import RetrievalCandidate, SearchFilters
+from fdre.retrieval.sparse import SparseRetriever
 
 
 def _add_quarter(
@@ -251,6 +255,31 @@ def test_screen_filters_structured_features_before_one_semantic_search() -> None
     assert condition.source_accessions == ["aaa-2025-q1", "aaa-2024-q1"]
     assert condition.max_information_timestamp <= result.plan.as_of
     assert "aaa-2026-q1-future" not in row.source_accessions
+
+
+def test_broad_screen_can_find_the_latest_keyword_only_filing() -> None:
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        chunks = _seed_screen_data(session)
+        for chunk in chunks.values():
+            chunk.document.metadata_json = {"keyword_only": True}
+        session.commit()
+
+        retriever = HybridRetriever(DenseRetriever(LocalHashEmbeddingProvider()), SparseRetriever())
+        result = execute_research_screen(
+            session,
+            ResearchScreenPlan(
+                as_of=datetime(2026, 6, 1, tzinfo=UTC),
+                semantic_query="infrastructure",
+            ),
+            semantic_search=lambda query, filters, limit: retriever.search(
+                session, query, filters=filters, limit=limit
+            ),
+        )
+        assert result.manifest.semantic_candidate_count == 1
+        assert [row.accession_number for row in result.rows] == ["bbb-2025-q1"]
+        validate_screen_lineage(result.plan, result.rows)
 
 
 def test_structured_only_screen_makes_no_semantic_call() -> None:

@@ -25,6 +25,8 @@ async function mockHealthAndCoverage(page: import("@playwright/test").Page) {
         document_count: 997,
         searchable_filing_count: 997,
         historical_filing_count: 0,
+        latest_filing_date: null,
+        last_embedding_update_at: null,
         last_successful_update_at: null,
         chunk_count: 1072194,
         indexed_tickers: ["META"],

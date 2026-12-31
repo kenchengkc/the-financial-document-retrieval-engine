@@ -1,0 +1,47 @@
+name: SEC filing checks
+
+on:
+  schedule:
+    - cron: "27 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fdre-keyword-filings
+  cancel-in-progress: false
+
+jobs:
+  filings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      PAID_EMBEDDING_INDEXING_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-python
+
+      - name: Choose the Saturday import only for a budgeted month
+        id: mode
+        env:
+          APPROVED_MONTH: ${{ vars.KEYWORD_IMPORT_MONTH }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == schedule && "$(date -u +%u)" == 6 && "$APPROVED_MONTH" == "$(date -u +%Y-%m)" ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check the SEC index without a database
+        if: steps.mode.outputs.publish != 'true'
+        run: python -m scripts.ingestion.weekly_filings
+
+      - name: Import new filings for keyword search
+        if: steps.mode.outputs.publish == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT }}
+          KEYWORD_IMPORT_MONTH: ${{ vars.KEYWORD_IMPORT_MONTH }}
+        run: |
+          test -n "$DATABASE_URL"
+          alembic current --check-heads
+          python -m scripts.ingestion.weekly_filings --publish

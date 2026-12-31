@@ -2050,6 +2050,7 @@
   font: var(--type-mono-md);
   font-weight: 600;
   text-align: right;
+  white-space: nowrap;
 }
 
 .foundation-unavailable {

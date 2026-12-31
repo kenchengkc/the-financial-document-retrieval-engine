@@ -31,9 +31,12 @@ return it. The [saved example](apps/web/app/home-evidence.json) is
 These counts come from the live [coverage](https://api.thefdre.com/coverage) and
 [data quality](https://api.thefdre.com/operations/quality) endpoints. The
 [research archive](docs/research/archive.md) stores older annual reports without
-passages, so text search does not reach them. Scheduled ingestion is off to stay
-within the [cost budget](docs/operations/cost_budget.md), so later filings may be
-missing. [Earlier snapshots](docs/evaluations/eval_results.md#current-production-snapshot)
+passages, so text search does not reach them.
+
+FDRE checks the SEC daily for new 10-Ks and 10-Qs. The [weekly import](docs/operations/cost_budget.md#weekly-filing-imports)
+runs only in months with an approved budget. New reports can match keywords
+in search and Screen before a manual update adds them to semantic search.
+[Three-filing pilot](docs/evaluations/weekly_filings.md) · [Earlier snapshots](docs/evaluations/eval_results.md#current-production-snapshot)
 
 ## Architecture
 
@@ -41,8 +44,9 @@ The Python importer and FastAPI share one PostgreSQL database. The Next.js
 client can retrieve a passage, its filing and its source without a live SEC request.
 
 - [Search](src/fdre/retrieval/hybrid.py) combines keyword and vector scores for
-  ticker queries. Broader searches [fetch vector candidates](src/fdre/retrieval/dense.py)
-  before filtering, so narrow filters can return fewer than `top_k` passages.
+  ticker queries. Broader searches also check new reports that have no vectors
+  for the requested keywords. Screen only uses evidence from each company’s
+  latest eligible filing.
 - Vectors use pgvector's `halfvec`, which cut the database from
   [about 15 GB to 11 GB](docs/evaluations/eval_results.md#storage-and-cached-answer-measurements).
   In the [filtered search benchmark](docs/evaluations/eval_results.md#exact-versus-ann),
