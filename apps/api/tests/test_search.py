@@ -141,3 +141,53 @@ def test_search_service_passes_all_preprocessed_rewrites_to_hybrid_fusion(
     assert captured["query"] == result.preprocessed.rewritten_queries[0]
     assert captured["queries"] == result.preprocessed.rewritten_queries
     assert captured["filters"] == result.preprocessed.filters
+
+
+def test_thematic_scan_keeps_other_companies_when_one_new_filing_dominates() -> None:
+    engine = create_engine(
+        "sqlite+pysqlite:///:memory:",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        embedded = [f"ISSUER{i}" for i in range(6)]
+        for index, ticker in enumerate([*embedded, "NEW"]):
+            filing = Document(
+                company=Company(ticker=ticker, cik=f"{index + 1:010}", name=ticker),
+                source_type="sec",
+                form_type="10-Q",
+                accession_number=ticker,
+                metadata_json={"keyword_only": ticker == "NEW"},
+            )
+            for _ in range(12 if ticker == "NEW" else 1):
+                filing.chunks.append(
+                    Chunk(
+                        element=DocumentElement(document=filing, element_type="text"),
+                        chunk_type="text",
+                        chunk_text="Data center construction " + "capacity " * index,
+                        metadata_json={"ticker": ticker},
+                    )
+                )
+            session.add(filing)
+        session.commit()
+        rebuild_embeddings(session, LocalHashEmbeddingProvider(), tickers=embedded)
+
+    def override_session() -> Generator[Session, None, None]:
+        with Session(engine) as session:
+            yield session
+
+    app = create_app()
+    app.dependency_overrides[get_db_session] = override_session
+    app.dependency_overrides[get_settings] = lambda: Settings(
+        EMBEDDING_PROVIDER="local_hash", EMBEDDING_MODEL="local-hash-v1", RERANKER_PROVIDER="none"
+    )
+    response = TestClient(app).post(
+        "/research/thematic-scan",
+        json={"query": "data center construction", "issuers": 6, "results_per_issuer": 1},
+    )
+    assert response.status_code == 200
+    issuers = response.json()["issuers"]
+    assert "NEW" in {company["ticker"] for company in issuers}
+    assert len(issuers) == 6
+    assert all(len(company["evidence"]) == 1 for company in issuers)

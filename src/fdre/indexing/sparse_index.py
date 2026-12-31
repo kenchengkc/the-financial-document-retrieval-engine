@@ -67,7 +67,7 @@ class PostgresFullTextIndexer:
         limit: int,
         scope: SearchScope = "all",
     ) -> list[SparseHit]:
-        if scope == "keyword":
+        if scope == "keyword" and not filters.tickers:
             query = _QUESTION_PREFIX.sub("", query.strip())
         if session.get_bind().dialect.name == "postgresql":
             return self._search_postgres(session, query, filters=filters, limit=limit, scope=scope)
@@ -85,26 +85,30 @@ class PostgresFullTextIndexer:
         tsquery = build_sparse_tsquery(
             query,
             max_tokens=None if filters.tickers else MAX_SPARSE_TOKENS,
-            match_all=scope == "keyword",
+            match_all=scope == "keyword" and not filters.tickers,
         )
         if not tsquery:
             return []
         parsed_query = func.to_tsquery("english", tsquery)
         rank: ColumnElement[float] = func.ts_rank_cd(Chunk.search_vector, parsed_query)
-        if scope == "all" and filters.tickers and " | " in tsquery:
+        if scope != "standard" and filters.tickers and " | " in tsquery:
             # Favor a phrase in new reports over repeated mentions of a single
             # word. Keep partial matches for long, conversational questions.
             phrase = func.phraseto_tsquery("english", query)
             # Normalization 32 bounds cover density below 1, even for repetitive tables.
             density = func.ts_rank_cd(Chunk.search_vector, parsed_query, 32)
             bonus = case((Chunk.search_vector.op("@@")(phrase), 1.0), else_=0.0)
-            rank = case((_KEYWORD_ONLY, density + bonus), else_=rank)
+            rank = density + bonus if scope == "keyword" else case(
+                (_KEYWORD_ONLY, density + bonus), else_=rank
+            )
         score = rank.label("sparse_score")
         statement = select(Chunk, score).where(Chunk.search_vector.op("@@")(parsed_query))
         statement = apply_filing_filters(statement, filters)
         if scope == "keyword":
-            # Don't touch the passage index when the corpus is fully embedded.
-            if session.scalar(select(Document.id).where(_KEYWORD_DOCUMENT).limit(1)) is None:
+            # Skip a corpus-wide passage search before the first keyword import.
+            if not filters.tickers and session.scalar(
+                select(Document.id).where(_KEYWORD_DOCUMENT).limit(1)
+            ) is None:
                 return []
             statement = statement.where(_KEYWORD_ONLY)
         elif scope == "standard":
@@ -124,7 +128,8 @@ class PostgresFullTextIndexer:
         statement = select(Chunk).order_by(Chunk.id)
         if scope == "keyword":
             statement = apply_filing_filters(statement, filters).where(_KEYWORD_ONLY)
-            query_tokens = set(_sparse_tokens(query)[:MAX_SPARSE_TOKENS])
+            tokens = _sparse_tokens(query)
+            query_tokens = set(tokens if filters.tickers else tokens[:MAX_SPARSE_TOKENS])
         else:
             if scope == "standard":
                 statement = statement.join(Document).where(~_KEYWORD_ONLY)
@@ -138,7 +143,7 @@ class PostgresFullTextIndexer:
             text_tokens = TOKEN_PATTERN.findall(chunk.chunk_text.casefold())
             frequencies = {token: text_tokens.count(token) for token in query_tokens}
             if not any(frequencies.values()) or (
-                scope == "keyword" and not all(frequencies.values())
+                scope == "keyword" and not filters.tickers and not all(frequencies.values())
             ):
                 continue
             score = sum(math.log1p(count) for count in frequencies.values()) / len(query_tokens)

@@ -117,6 +117,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
 
+    env:
+      # Next.js saves the proxy destination at build time. Keep unmocked browser requests local.
+      FDRE_API_ORIGIN: http://127.0.0.1:8000
+
     defaults:
       run:
         working-directory: apps/web

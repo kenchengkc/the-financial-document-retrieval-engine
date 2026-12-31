@@ -353,7 +353,11 @@ def thematic_scan(
             settings,
             query=request.query,
             filters=request.filters,
-            top_k=min(100, request.issuers * request.results_per_issuer * 2),
+            # Group the existing shortlist before repeated passages from one
+            # filing can crowd other companies out of the scan.
+            top_k=min(
+                100, max(settings.rerank_top_n, request.issuers * request.results_per_issuer * 2)
+            ),
         )
     except DBAPIError as error:
         if getattr(error.orig, "sqlstate", None) != "57014":

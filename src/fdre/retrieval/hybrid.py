@@ -108,7 +108,7 @@ class HybridRetriever:
                     variant,
                     filters=filters,
                     limit=candidate_limit,
-                    scope="all" if variant == query else "standard",
+                    scope="standard",
                 )
                 sparse_ms += round((perf_counter() - sparse_started) * 1000)
             for candidate in (*dense_candidates, *sparse_candidates):
@@ -117,7 +117,8 @@ class HybridRetriever:
             if sparse_candidates:
                 rankings.append((self.sparse_weight, [c.chunk_id for c in sparse_candidates]))
 
-        if unfiltered and self.sparse_weight:
+        keyword_hits: list[RetrievalCandidate] = []
+        if self.sparse_weight:
             # Search the original terms once, only among filings without vectors.
             # Keep most slots for dense results, filling any shortfall with keyword hits.
             keyword_limit = max(1, limit // 4, limit - len(store))
@@ -132,7 +133,7 @@ class HybridRetriever:
 
         fusion_started = perf_counter()
         if self.fusion == "weighted":
-            self._score_weighted(store, rankings)
+            self._score_weighted(store, {hit.chunk_id for hit in keyword_hits})
         else:
             for chunk_id, score in reciprocal_rank_fusion(rankings, k=self.rrf_k).items():
                 store[chunk_id].hybrid_score = score
@@ -159,14 +160,18 @@ class HybridRetriever:
     def _score_weighted(
         self,
         store: dict[int, RetrievalCandidate],
-        rankings: list[tuple[float, list[int]]],
+        keyword_ids: set[int],
     ) -> None:
         dense_normalized = _normalized_scores(
             {cid: store[cid].dense_score or 0.0 for cid in store if store[cid].dense_score}
         )
-        sparse_normalized = _normalized_scores(
-            {cid: store[cid].sparse_score or 0.0 for cid in store if store[cid].sparse_score}
-        )
+        sparse = {cid: hit.sparse_score for cid, hit in store.items() if hit.sparse_score}
+        sparse_normalized = _normalized_scores(sparse)
+        if keyword_ids:
+            # Compare new matches against all lexical hits, so a lone weak
+            # match gets no special boost. Keep the prior scale for older hits.
+            standard = {cid: score for cid, score in sparse.items() if cid not in keyword_ids}
+            sparse_normalized.update(_normalized_scores(standard))
         for chunk_id, candidate in store.items():
             candidate.hybrid_score = self.dense_weight * dense_normalized.get(
                 chunk_id, 0.0

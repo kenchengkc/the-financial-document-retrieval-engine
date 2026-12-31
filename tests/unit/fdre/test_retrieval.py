@@ -271,6 +271,50 @@ def test_broad_search_blends_marked_filings_without_swamping_dense_matches() -> 
         assert all(hit.dense_score is None and hit.sparse_score for hit in only_new)
 
 
+def test_new_keyword_matches_do_not_rescale_an_issuers_existing_evidence() -> None:
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    provider = LocalHashEmbeddingProvider()
+    retriever = HybridRetriever(DenseRetriever(provider), SparseRetriever())
+    filters = SearchFilters(tickers=["NVDA"])
+    with Session(engine) as session:
+        _seed_retrieval_data(session)
+        rebuild_embeddings(session, provider)
+        query = "data center revenue"
+        original = retriever.search(session, query, filters=filters, limit=10)
+        new = Document(
+            company=session.scalars(select(Company)).one(),
+            source_type="sec",
+            form_type="10-Q",
+            accession_number="new",
+            metadata_json={"keyword_only": True},
+        )
+        for count in range(1, 20):
+            new.chunks.append(
+                Chunk(
+                    element=DocumentElement(document=new, element_type="text"),
+                    chunk_text="revenue " * count,
+                    chunk_type="text",
+                    metadata_json={"ticker": "NVDA"},
+                )
+            )
+        session.add(new)
+        session.commit()
+        mixed = retriever.search(session, query, filters=filters, limit=10)
+        assert any(hit.dense_score is None for hit in mixed)
+        retained = [hit for hit in mixed if hit.dense_score is not None]
+        assert [(hit.chunk_id, hit.hybrid_score) for hit in retained] == [
+            (hit.chunk_id, hit.hybrid_score) for hit in original
+        ]
+        # Tied partial matches must not all receive the maximum lexical score.
+        for chunk in new.chunks:
+            chunk.chunk_text = "Revenue fell."
+        session.commit()
+        tied = retriever.search(session, query, filters=filters, limit=10)
+        assert tied[0].chunk_id == original[0].chunk_id
+        assert max(hit.hybrid_score or 0 for hit in tied if hit.dense_score is None) < 0.5
+
+
 def test_keyword_search_uses_filing_eligibility_and_latest_ignores_the_archive() -> None:
     engine = create_engine("sqlite+pysqlite:///:memory:")
     Base.metadata.create_all(engine)

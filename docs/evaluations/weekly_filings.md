@@ -1,4 +1,6 @@
-# Keyword search on three new SEC reports
+# Weekly filing imports and search quality
+
+## Three reports on a Neon branch
 
 On December 31, 2026, an isolated Neon branch imported two 10-Qs and one
 10-K. Search found the expected phrase in its first five results for all six
@@ -14,7 +16,7 @@ the six queries. In the local replay, Costco's top excerpt said “membership fe
 | [Costco 10-Q](https://www.sec.gov/Archives/edgar/data/909832/000090983226000185/cost-20261122.htm) | membership fees | 4 | No |
 | Costco 10-Q | comparable sales | 1 | Yes |
 
-## What the test covers
+### What the test covers
 
 The six phrases were selected before downloading the reports. Local testing
 exposed irrelevant matches from query expansion, so these are development
@@ -35,7 +37,7 @@ results across the full corpus.
 - The local PostgreSQL replay after adding cover-page validation and adjusting
   phrase scoring produced the same ranks and exact matches.
 
-## Compatibility with existing searches
+### Compatibility with existing searches
 
 A separate offline comparison used PostgreSQL 14, local hash vectors and
 75 reviewed evidence excerpts for 80 development questions. With all
@@ -49,7 +51,7 @@ Moving each issuer-specific target to keyword search in turn preserved all
 These fixtures omit some filing dates. The comparison measures changes on
 the same excerpts and filters. The SEC sample above tests real timestamps.
 
-## Database use
+### Database use
 
 The branch added 2,094 passages and zero embeddings. Publishing the three
 filings and their coverage counts took 20.1 seconds from the test client.
@@ -70,5 +72,55 @@ Five 12-minute runs at the project's maximum of 8 compute units would cost
 about $0.85 in compute before idle time. Source sizes, index growth, retries,
 query load and compute scaling can change both estimates.
 
-The existing December spend exceeded the $10 target. Production imports
-remained off. See the [monthly budget check](../operations/cost_budget.md#weekly-filing-imports).
+## Replaying a full batch locally
+
+We started with the most recent filings in the December 30, 2026 SEC index.
+The first 54 reports fit in 128 MiB of source HTML. The next one put
+the batch over the limit. On local PostgreSQL 16, the weekly command added
+42,233 passages and zero embeddings. Tables and indexes grew by 93 MB.
+Repeating the command added nothing. This measures local storage growth.
+The production database can reuse space and has different write latency.
+
+We ran the same 80 development questions with and without those reports. For
+each of the 75 answerable questions, the original collection included the
+first reviewed excerpt, indexed with local 64-dimensional hash vectors.
+We used the expected ticker and section filters, no date cutoff and no reranker.
+Ten questions named companies in the batch.
+
+| Collection | Expected excerpt in the first ten | Mean reciprocal rank, search API |
+| --- | ---: | ---: |
+| Original excerpts | 65/75 | 0.86 |
+| With 54 reports, scores scaled together | 63/75 | 0.84 |
+| With 54 reports, prior scores preserved | 65/75 | 0.86 |
+
+The new passages pushed two older NVIDIA excerpts from ranks 1 and 2 to 29
+and 30. An issuer search now compares text-only matches against all keyword
+hits while keeping the original scale for passages with vectors. All 65
+previously found excerpts kept their ranks. Ten remained outside the top ten.
+On the original excerpts alone, one search reordered three results with
+scores below 0.000001. The expected excerpt stayed first.
+
+In the 54-report collection alone, the six phrases above appeared in the first
+five results with a company filter. At the same acceptance cutoffs, four of
+six searches without the filter matched the exact phrase and original company.
+Other retailers ranked ahead of Costco for “comparable sales”, and
+“membership fees” matched different wording.
+
+The website calls `/research/thematic-scan`. It now groups companies using
+the full shortlist already retrieved. On the 54 reports, “data center
+constructions” returned six companies instead of five. An API regression test
+with twelve matching passages from one new filing went from two companies to
+six. These development checks do not measure production Voyage rankings or
+prove that each additional excerpt is relevant.
+
+## Planning a five-Saturday month
+
+At the [Launch rate](https://neon.com/docs/introduction/plans), five minutes of
+idle time after each run adds up to $0.35 at 8 compute units. Including the
+jobs and the larger storage estimate above, allow about $1.44 on top of normal
+usage. Retained filings continue to incur storage costs after approval expires.
+
+Check [monthly spending](../operations/cost_budget.md#weekly-filing-imports)
+and recent compute time before renewing. A database that stays awake between
+requests can use more than the import budget in a few days. Check for repeated
+calls to `/ready`, which queries PostgreSQL. Use `/health` for recurring checks.
