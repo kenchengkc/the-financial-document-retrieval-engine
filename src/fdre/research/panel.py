@@ -33,7 +33,8 @@ PanelFeature = Literal[
     "xbrl_margins",
 ]
 ExportFormat = Literal["json", "csv", "parquet"]
-FEATURE_VERSION = "fdre-panel-v3"
+LEGACY_PANEL_VERSION = "fdre-panel-v3"
+FEATURE_VERSION = "fdre-panel-v4"
 PANEL_FEATURE_ORDER: tuple[PanelFeature, ...] = (
     "filing_length",
     "section_novelty",
@@ -582,6 +583,7 @@ def _build_row(
     elements_by_document: dict[int, list[PanelElement]],
     facts_by_document: dict[int, list[PanelFact]],
     risk_change_metrics: RiskChangeMetrics | None = None,
+    panel_version: str = FEATURE_VERSION,
 ) -> ResearchPanelRow:
     available_at = _required_datetime(document.available_at)
     selected_features: set[PanelFeature] = set(query.features or DEFAULT_PANEL_FEATURES)
@@ -606,6 +608,9 @@ def _build_row(
         _fact_values(facts_by_document.get(prior.id, []), available_at)
         if prior is not None
         else {}
+    )
+    missing_quarter = (
+        panel_version == FEATURE_VERSION and document.form_type == "10-Q" and prior is None
     )
     risk_change = None
     if prior is not None and "risk_changes" in selected_features:
@@ -650,7 +655,7 @@ def _build_row(
         ),
         section_novelty=(
             _section_novelty(texts_by_section, prior_sections)
-            if "section_novelty" in selected_features
+            if "section_novelty" in selected_features and not missing_quarter
             else {}
         ),
         disclosure_similarity=(
@@ -732,7 +737,7 @@ def _build_row(
             "xbrl_features": source_accessions,
         },
         feature_lineage=feature_lineage,
-        calculation_version=FEATURE_VERSION,
+        calculation_version=panel_version,
         corpus_snapshot_id=snapshot_id,
         max_source_available_at=max(
             (

@@ -22,6 +22,7 @@ from apps.api.app.models import Company, Document, DocumentElement, ResearchExpe
 from fdre.research.filing_diffs import select_comparable_document_from_candidates
 from fdre.research.panel import (
     FEATURE_VERSION,
+    LEGACY_PANEL_VERSION,
     PanelElement,
     ResearchPanel,
     ResearchPanelQuery,
@@ -211,7 +212,7 @@ def replay_risk_churn_panel_input(
         raise ValueError("risk-churn panel replay input digest mismatch")
     if replay_input.replay_input_version != _PANEL_REPLAY_VERSION:
         raise ValueError("risk-churn panel replay input version mismatch")
-    if replay_input.panel_feature_version != FEATURE_VERSION:
+    if replay_input.panel_feature_version not in (LEGACY_PANEL_VERSION, FEATURE_VERSION):
         raise ValueError("risk-churn panel replay feature version mismatch")
     _validate_supported_query(replay_input.query)
 
@@ -246,6 +247,7 @@ def replay_risk_churn_panel_input(
         documents,
         replay_input.query,
         latest_with_priors_only=replay_input.latest_with_priors_only,
+        panel_version=replay_input.panel_feature_version,
     )
     row_accessions = [document.accession_number for document in selected_documents]
     if row_accessions != replay_input.row_accessions:
@@ -290,6 +292,7 @@ def replay_risk_churn_panel_input(
             prior=prior_by_document[document.id],
             elements_by_document=elements,
             facts_by_document={},
+            panel_version=replay_input.panel_feature_version,
         )
         for document in selected_documents
     ]
@@ -298,7 +301,7 @@ def replay_risk_churn_panel_input(
         raise ValueError("risk-churn panel replay row digest mismatch")
     return ResearchPanel(
         query=replay_input.query,
-        feature_version=FEATURE_VERSION,
+        feature_version=replay_input.panel_feature_version,
         corpus_snapshot_id=snapshot_id,
         rows=rows,
     )
@@ -381,6 +384,7 @@ def _select_panel_documents(
     query: ResearchPanelQuery,
     *,
     latest_with_priors_only: bool,
+    panel_version: str = FEATURE_VERSION,
 ) -> tuple[list[Document], dict[int, Document | None]]:
     tickers = {ticker.upper() for ticker in query.tickers}
     ciks = set(query.ciks)
@@ -415,6 +419,7 @@ def _select_panel_documents(
             document,
             documents_by_company[document.company_id],
             as_of=document.available_at,
+            legacy_quarterly=panel_version == LEGACY_PANEL_VERSION,
         )
         prior_by_document[document.id] = prior
     if latest_with_priors_only:

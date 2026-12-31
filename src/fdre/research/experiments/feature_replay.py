@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from apps.api.app.models import ResearchExperiment
 from fdre.research.experiments.event_study import FilingEvent
-from fdre.research.panel import FEATURE_VERSION, ResearchPanelRow
+from fdre.research.panel import FEATURE_VERSION, LEGACY_PANEL_VERSION, ResearchPanelRow
 from fdre.research.signals.risk_churn_acceleration import (
     RISK_CHURN_ACCELERATION_VERSION,
     RISK_CHURN_NEUTRALIZATION_VERSION,
@@ -54,6 +54,11 @@ def build_risk_churn_feature_replay_input(
     if len(snapshots) != 1:
         raise ValueError("risk-churn feature replay requires one corpus snapshot")
     corpus_snapshot_id = next(iter(snapshots))
+    panel_version = rows[0].calculation_version
+    if panel_version not in (LEGACY_PANEL_VERSION, FEATURE_VERSION) or any(
+        row.calculation_version != panel_version for row in rows
+    ):
+        raise ValueError("risk-churn feature replay panel version mismatch")
     normalized_sectors = {
         ticker.upper(): sector
         for ticker, sector in sorted(sector_by_ticker.items())
@@ -62,7 +67,7 @@ def build_risk_churn_feature_replay_input(
         "replay_input_version": _FEATURE_REPLAY_VERSION,
         "signal_name": RISK_CHURN_SIGNAL_NAME,
         "dataset_version": f"panel:{corpus_snapshot_id}",
-        "panel_feature_version": FEATURE_VERSION,
+        "panel_feature_version": panel_version,
         "feature_version": _FEATURE_VERSION,
         "corpus_snapshot_id": corpus_snapshot_id,
         "neutralization_min_group": neutralization_min_group,
@@ -84,7 +89,9 @@ def replay_risk_churn_feature_input(
         raise ValueError("risk-churn feature replay input digest mismatch")
     if replay_input.signal_name != RISK_CHURN_SIGNAL_NAME:
         raise ValueError("risk-churn feature replay signal mismatch")
-    if replay_input.panel_feature_version != FEATURE_VERSION:
+    if replay_input.panel_feature_version not in (LEGACY_PANEL_VERSION, FEATURE_VERSION) or any(
+        row.calculation_version != replay_input.panel_feature_version for row in replay_input.rows
+    ):
         raise ValueError("risk-churn feature replay panel version mismatch")
     if replay_input.feature_version != _FEATURE_VERSION:
         raise ValueError("risk-churn feature replay calculation version mismatch")

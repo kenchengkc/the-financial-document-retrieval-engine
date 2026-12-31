@@ -9,9 +9,10 @@ from scripts.research.hu5_quarterly_audit import main
 from fdre.research.hu5_filing_snapshot import (
     FrozenHU5Filing,
     load_hu5_filing_snapshot,
+    load_hu5_quarterly_history,
     load_hu5_risk_changes,
 )
-from fdre.research.hu5_quarterly import audit_quarterly_pairs
+from fdre.research.hu5_quarterly import audit_quarterly_pairs, replay_hu5_risk_scores
 from fdre.research.panel import RiskChangeMetrics
 
 
@@ -94,3 +95,62 @@ def test_command_reports_the_sensitivity_without_changing_raw_scores(
     assert len(report["chains"]) == 690
     for row in report["chains"]:
         assert row["score"] == row["prior_churn"] - row["current_churn"]
+
+
+def test_aligned_scoring_preserves_the_entire_original_cohort() -> None:
+    original = audit_quarterly_pairs(
+        load_hu5_filing_snapshot(), load_hu5_risk_changes(), tolerance_days=7
+    )
+    revised = replay_hu5_risk_scores().quarterly
+    assert len(original) == len(revised) == 690
+    for before, after in zip(original, revised, strict=True):
+        assert before.current == after.current
+        assert before.prior == after.prior
+        assert before.current_churn == after.current_churn
+        assert after.earlier.available_at <= after.prior.available_at <= after.current.available_at
+        assert after.current.cik == after.prior.cik == after.earlier.cik
+        assert abs(after.prior_offset_days) <= 7 and abs(after.current_offset_days) <= 7
+        if not before.prior_outside:
+            assert before == after
+        else:
+            assert before.earlier.accession_number != after.earlier.accession_number
+    aep = next(c for c in revised if c.current.accession_number == "0000004904-26-000059")
+    assert aep.earlier.accession_number == "0000004904-24-000081"
+    assert aep.score == pytest.approx(25 / 71 - 37 / 39)
+    # Replaying the original snapshot must never pick up a corrected pair.
+    assert load_hu5_risk_changes()[aep.prior.document_id][0] == 1103
+
+
+def test_benchmark_runs_the_original_and_aligned_scores_offline(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(sys, "argv", ["audit", "--compare"])
+    main()
+    result = json.loads(capsys.readouterr().out)
+    assert result["raw_events"] == result["aligned"]["raw_events"] == 3997
+    assert result["panel_version"] == "fdre-panel-v3"
+    assert result["aligned"]["panel_version"] == "fdre-panel-v4"
+    assert result["quarterly_chains"] == 690
+    assert result["outside_either"] == 301
+    assert result["aligned"]["quarterly_chains"] == 690
+    assert result["aligned"]["outside_either"] == 0
+    assert result["changed_scores"] == 222
+    assert result["sign_reversals"] == 51
+
+
+def test_no_missing_or_late_history_can_enter_the_revised_study(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from fdre.research import hu5_quarterly as scoring
+
+    history = load_hu5_quarterly_history()
+    monkeypatch.setattr(scoring, "load_hu5_quarterly_history", lambda: history)
+    prior_id, (source, counts) = history.popitem()
+    with pytest.raises(ValueError, match="missing year-ago comparisons"):
+        replay_hu5_risk_scores()
+
+    prior = next(f for f in load_hu5_filing_snapshot() if f.document_id == prior_id)
+    late = replace(source, available_at=prior.available_at + timedelta(seconds=1))
+    history[prior_id] = (late, counts)
+    with pytest.raises(ValueError, match="filing pairs differ"):
+        replay_hu5_risk_scores()

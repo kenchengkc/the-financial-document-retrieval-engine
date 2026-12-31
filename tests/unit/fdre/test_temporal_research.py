@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from apps.api.app.db import Base
 from apps.api.app.models import Chunk, Company, Document, DocumentElement
 from fdre.research.filing_diffs import compare_filing_to_prior, select_comparable_document
+from fdre.research.panel import ResearchPanelQuery, build_research_panel
 from fdre.retrieval.query import SearchFilters, chunk_matches_filters
 
 
@@ -180,6 +181,41 @@ def test_quarterly_comparison_prefers_same_quarter_prior_year() -> None:
     assert comparable.accession_number == prior_year.accession_number
     assert comparable.accession_number != recent_quarter.accession_number
     assert basis == "same_quarter_prior_year"
+
+
+@pytest.mark.parametrize("offset", [-8, -7, 7, 8, 92, 274])
+def test_quarterly_comparison_requires_a_public_year_ago_filing(offset: int) -> None:
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    company = Company(ticker="ABC", cik="0000000001", name="ABC")
+    end = date(2025, 6, 30)
+    for accession, period, published in [
+        ("candidate", end - timedelta(days=365 - offset), datetime(2025, 5, 1, tzinfo=UTC)),
+        ("late", end - timedelta(days=365), datetime(2025, 8, 2, tzinfo=UTC)),
+        ("current", end, datetime(2025, 8, 1, tzinfo=UTC)),
+    ]:
+        current = _document(
+            company, accession=accession, form_type="10-Q",
+            period_end=period, accepted_at=published, passages=["Unchanged text."],
+        )
+    with Session(engine) as session:
+        session.add(company)
+        session.commit()
+        prior, basis = select_comparable_document(
+            session, current, as_of=datetime(2026, 1, 1, tzinfo=UTC)
+        )
+        panel = build_research_panel(
+            session,
+            ResearchPanelQuery(tickers=["ABC"], features=["risk_changes", "section_novelty"]),
+        )
+        row = next(row for row in panel.rows if row.accession_number == "current")
+        if abs(offset) <= 7:
+            assert prior is not None and prior.accession_number == "candidate"
+            assert basis == "same_quarter_prior_year"
+            assert row.risk_churn_rate == 0 and row.section_novelty == {"Risk Factors": 0}
+        else:
+            assert (prior, basis) == (None, "none")
+            assert row.risk_churn_rate is None and row.section_novelty == {}
 
 
 class _SubmissionsClient:

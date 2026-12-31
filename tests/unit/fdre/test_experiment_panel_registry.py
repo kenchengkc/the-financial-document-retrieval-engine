@@ -140,6 +140,14 @@ def _build_source_panel(session: Session) -> ResearchPanel:
                 f"{ticker}-Q{quarter}",
                 changed=rank * scale,
             )
+            # Each 2024 acceleration needs the same quarter in both preceding years.
+            _document(
+                company,
+                accession=f"{ticker}-Q{quarter}-2022",
+                period_end=prior_end.replace(year=2022),
+                available_at=prior_available.replace(year=2022),
+                passages=prior,
+            )
             _document(
                 company,
                 accession=f"{ticker}-Q{quarter}-2023",

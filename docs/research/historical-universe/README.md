@@ -82,10 +82,9 @@ The [last recorded result](flagship-amended-rerun-2026-09-06.md) is `INSUFFICIEN
 
 ## Check both intervals in a quarterly score
 
-The [10-Q selector](../../../src/fdre/research/filing_diffs.py) picks the
-eligible earlier period nearest to 365 days before the current period end.
-It has no distance limit. A close match today can still compare against a
-much shorter interval in the preceding year.
+The original study used the nearest earlier 10-Q to a target of 365 days
+before the current period end. That rule had no distance limit. A close match
+today could still compare against a much shorter interval in the preceding year.
 
 After [setup](../../../CONTRIBUTING.md#python-environment), run the audit offline
 from the repository root. It uses the [verified filing dates and passage counts](../../../src/fdre/research/hu5_filing_snapshot.py)
@@ -114,3 +113,59 @@ those pairs zero churn.
 
 This is a sensitivity check before historical membership and sector adjustments.
 It leaves all scores and the frozen experiment unchanged. It uses no returns.
+
+## Replay the corrected quarterly scores
+
+All 301 missing quarters came before the first 10-Q on file for their issuer.
+Discarding those scores would have dropped 16 issuers. We recovered the earlier
+10-Qs from [EDGAR](https://www.sec.gov/search-filings/edgar-application-programming-interfaces)
+and kept the same 690 decision dates. Run both versions offline with
+
+```sh
+uv run --offline --no-sync python -m scripts.research.hu5_quarterly_audit --compare
+```
+
+| Before membership and sector adjustments | Original v3 | Corrected v4 |
+| --- | ---: | ---: |
+| Quarterly scores | 690 | 690 |
+| Issuers with quarterly scores | 153 | 153 |
+| Scores with both intervals within seven days of a year | 389 | 690 |
+| Largest interval error | 281 days | 6 days |
+| Scores with an empty passage comparison | 153 | 153 |
+
+The [replay](../../../src/fdre/research/hu5_quarterly.py) runs the same panel
+selector and scoring function as the research pipeline. It keeps the later two
+filings fixed and changes the earliest filing in each affected comparison.
+For American Electric Power, the new source is [June 2024](https://www.sec.gov/Archives/edgar/data/4904/000000490424000081/aep-20240630.htm).
+Its score becomes `25/71 − 37/39 ≈ −0.59661`. Across the 301 corrections,
+222 values changed and 51 switched sign. The other 389 quarterly scores and
+all 3,307 annual scores retained their values and source filings. This checks
+dates and coverage. Predictive performance remains untested.
+
+New panels allow a seven-day difference to accommodate 53-week fiscal years.
+Each earlier filing must already have been public when the next filing became
+available. If the live database lacks a qualifying quarter, the panel leaves
+the comparison unavailable. It never fetches filings during a request.
+The original study and stored v3 panels still replay the original rule.
+
+### Source checks
+
+The [history file](../../../src/fdre/research/hu5_quarterly_history_20261231.csv.gz)
+stores source identifiers, primary filenames, dates, hashes and four passage
+counts per pair. The additional filings serve only as comparison sources.
+The uncompressed CSV has SHA-256
+`23a229450616ee70fdd3db81478bbe55a2a9d27777028b71fc1824d3e7e677bd`.
+
+To verify the counts independently, use each issuer's SEC submissions to check
+the accession, form, reporting date and acceptance time. Retrieve both primary
+documents with [the SEC client](../../../src/fdre/ingestion/sec_client.py).
+Remove the variable trailing script inserted by the SEC web server before
+checking the filing hashes. All 301 middle filings matched their frozen hashes.
+Keep the frozen publication time for each existing filing. Use the SEC acceptance
+time for each newly recovered filing.
+
+Use the [original parser](https://github.com/kenchengkc/the-financial-document-retrieval-engine/blob/6218163414ac7657feb5239ea6c3738e566f9fa2/src/fdre/parsing/html_filing_parser.py)
+to reproduce the study's section boundaries. Apply `_texts_by_section` to
+Risk Factors and `_risk_factor_changes` to each pair in [panel.py](../../../src/fdre/research/panel.py).
+All 301 middle passage counts matched the frozen counts. Add `--details` to
+the comparison command to inspect each score and its three sources.

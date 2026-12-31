@@ -54,7 +54,7 @@ flowchart LR
 
 - Filing differences use deterministic comparable periods and classify added/removed/changed passages.
 - Company Facts preserve raw facts and map restrained canonical metrics.
-- Research panels use the `fdre-panel-v3` feature contract.
+- New research panels use `fdre-panel-v4`. A 10-Q comparison needs an earlier filing already public at the decision time, with a period end within seven days of the year-ago target. Stored v3 panels replay their original selection rule.
 - Every computed feature carries deterministic lineage with calculation version, parameters, exact source accessions, per-source availability timestamps, corpus snapshot identity, and SHA-256 lineage ID.
 - Cross-sectional screens evaluate structured conditions before optional semantic retrieval and constrain evidence to exact PIT-selected accessions.
 - Signal studies consume provider-neutral adjusted bars and retain selected feature lineage in events and experiment identity.

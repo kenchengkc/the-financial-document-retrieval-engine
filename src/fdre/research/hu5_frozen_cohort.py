@@ -14,7 +14,11 @@ from apps.api.app.models import Company, Document
 from fdre.parsing.sec_provenance import parse_sec_filing_bytes
 from fdre.research.experiments.event_study import FilingEvent
 from fdre.research.experiments.panel_replay import _select_panel_documents
-from fdre.research.hu5_filing_snapshot import load_hu5_filing_snapshot, load_hu5_risk_changes
+from fdre.research.hu5_filing_snapshot import (
+    FrozenHU5Filing,
+    load_hu5_filing_snapshot,
+    load_hu5_risk_changes,
+)
 from fdre.research.hu5_multiclass import HU5AmendedResolvedEvents, resolve_hu5_events_multiclass
 from fdre.research.hu5_universe import (
     HU5UniverseGate,
@@ -23,7 +27,7 @@ from fdre.research.hu5_universe import (
     load_hu5_universe_records,
 )
 from fdre.research.panel import (
-    FEATURE_VERSION,
+    LEGACY_PANEL_VERSION,
     PanelElement,
     ResearchPanel,
     ResearchPanelQuery,
@@ -75,13 +79,30 @@ class FrozenHU5Panel:
     query: ResearchPanelQuery
     documents: list[Document]
     priors: dict[int, Document | None]
+    panel_version: str
 
     @classmethod
     def load(cls, gate: HU5UniverseGate) -> FrozenHU5Panel:
+        return cls.from_filings(
+            load_hu5_filing_snapshot(),
+            start=date.fromisoformat(gate.window_start),
+            end=date.fromisoformat(gate.window_end),
+            panel_version=LEGACY_PANEL_VERSION,
+        )
+
+    @classmethod
+    def from_filings(
+        cls,
+        filings: tuple[FrozenHU5Filing, ...],
+        *,
+        start: date,
+        end: date,
+        panel_version: str,
+    ) -> FrozenHU5Panel:
         # These objects belong only to this replay and never enter a database session.
         companies: dict[int, Company] = {}
         documents = []
-        for item in load_hu5_filing_snapshot():
+        for item in filings:
             if item.company_id not in companies:
                 companies[item.company_id] = Company(
                     id=item.company_id, cik=item.cik, ticker=item.ticker, sector=item.sector
@@ -102,13 +123,15 @@ class FrozenHU5Panel:
             )
         query = ResearchPanelQuery(
             ciks=sorted(company.cik for company in companies.values()),
-            period_end_from=date.fromisoformat(gate.window_start),
-            period_end_to=date.fromisoformat(gate.window_end),
+            period_end_from=start,
+            period_end_to=end,
             features=["risk_changes"],
             limit=10_000,
         )
-        selected, priors = _select_panel_documents(documents, query, latest_with_priors_only=False)
-        return cls(query, selected, priors)
+        selected, priors = _select_panel_documents(
+            documents, query, latest_with_priors_only=False, panel_version=panel_version
+        )
+        return cls(query, selected, priors, panel_version)
 
     def resolve_mapping(
         self, records: HU5UniverseRecords, gate: HU5UniverseGate
@@ -144,6 +167,11 @@ class FrozenHU5Panel:
             )
         return resolved
 
+    def _source_documents(self) -> dict[int, Document]:
+        sources = {doc.id: doc for doc in self.documents}
+        sources.update((doc.id, doc) for doc in self.priors.values() if doc is not None)
+        return sources
+
     def build_feature_panel(
         self,
         session: Session,
@@ -156,27 +184,34 @@ class FrozenHU5Panel:
         row_ids = {doc.id for doc in self.documents if doc.accession_number in accessions}
         row_ids.update(p.id for doc_id in tuple(row_ids) if (p := self.priors[doc_id]) is not None)
         row_documents = [doc for doc in self.documents if doc.id in row_ids]
-        all_sources = {doc.id: doc for doc in self.documents}
-        all_sources.update((doc.id, doc) for doc in self.priors.values() if doc is not None)
+        all_sources = self._source_documents()
         needed_ids = row_ids | {p.id for i in row_ids if (p := self.priors[i]) is not None}
         needed = {all_sources[i].accession_number: all_sources[i] for i in needed_ids}
-        risk_changes: dict[int, RiskChangeMetrics] = {}
-        elements: dict[int, list[PanelElement]] = {}
-        if source_dir is None:
-            counts = load_hu5_risk_changes()
-            expected_pairs = {
-                doc.id: prior.id
-                for doc in row_documents
+        panel = self.materialize(
+            row_documents,
+            counts=load_hu5_risk_changes() if source_dir is None else None,
+            elements=(
+                _load_checked_elements(session, needed, source_dir)
+                if source_dir is not None else {}
+            ),
+        )
+        return panel, {acc: doc.company.sector or "Unknown" for acc, doc in needed.items()}
+
+    def materialize(
+        self,
+        row_documents: list[Document],
+        *,
+        counts: dict[int, tuple[int, RiskChangeMetrics]] | None,
+        elements: dict[int, list[PanelElement]],
+    ) -> ResearchPanel:
+        if counts is not None:
+            selected = {
+                doc.id: prior.id for doc in row_documents
                 if (prior := self.priors[doc.id]) is not None
             }
-            if {doc_id: prior for doc_id, (prior, _) in counts.items()} != expected_pairs:
-                raise ValueError(
-                    "Frozen HU-5 risk change filing pairs differ from the original panel."
-                )
-            risk_changes = {doc_id: metrics for doc_id, (_, metrics) in counts.items()}
-        else:
-            elements = _load_checked_elements(session, needed, source_dir)
-
+            if {doc_id: prior for doc_id, (prior, _) in counts.items()} != selected:
+                raise ValueError("Frozen HU-5 risk change filing pairs differ from the panel.")
+        all_sources = self._source_documents()
         snapshot_id = _corpus_snapshot_id(list(all_sources.values()))
         rows = [
             _build_row(
@@ -186,18 +221,20 @@ class FrozenHU5Panel:
                 prior=self.priors[doc.id],
                 elements_by_document=elements,
                 facts_by_document={},
-                risk_change_metrics=risk_changes.get(doc.id),
+                risk_change_metrics=(
+                    counts[doc.id][1] if counts is not None and doc.id in counts else None
+                ),
+                panel_version=self.panel_version,
             )
             for doc in row_documents
         ]
         validate_point_in_time_rows(rows)
-        panel = ResearchPanel(
+        return ResearchPanel(
             query=self.query,
-            feature_version=FEATURE_VERSION,
+            feature_version=self.panel_version,
             corpus_snapshot_id=snapshot_id,
             rows=rows,
         )
-        return panel, {acc: doc.company.sector or "Unknown" for acc, doc in needed.items()}
 
 
 def _load_checked_elements(

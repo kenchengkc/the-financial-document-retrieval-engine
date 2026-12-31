@@ -148,7 +148,7 @@ def test_research_panel_builds_reproducible_point_in_time_features(
         if row.accession_number == current.accession_number
     )
     assert len(panel.rows) == 2
-    assert panel.feature_version == FEATURE_VERSION == "fdre-panel-v3"
+    assert panel.feature_version == FEATURE_VERSION == "fdre-panel-v4"
     assert row.revenue_growth == pytest.approx(0.2)
     assert row.operating_margin == pytest.approx(0.25)
     assert row.section_novelty["Risk Factors"] == pytest.approx(0.5)

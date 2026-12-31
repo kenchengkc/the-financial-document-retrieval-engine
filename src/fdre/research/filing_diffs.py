@@ -4,7 +4,7 @@ import hashlib
 import re
 from collections import defaultdict
 from collections.abc import Sequence
-from datetime import datetime, timedelta
+from datetime import UTC, date, datetime
 from difflib import SequenceMatcher
 from typing import Literal
 
@@ -15,6 +15,19 @@ from sqlalchemy.orm import Session
 from apps.api.app.models import Document, DocumentElement
 
 ChangeType = Literal["added", "removed", "materially_changed"]
+
+# Allow fiscal calendars with a 53rd week.
+QUARTERLY_TOLERANCE_DAYS = 7
+
+
+def quarterly_offset_days(newer: date, older: date) -> int:
+    """Signed distance of the earlier period end from the year-ago target."""
+    return 365 - (newer - older).days
+
+
+def _utc(value: datetime) -> datetime:
+    # SQLite stores UTC timestamps without a timezone.
+    return value if value.tzinfo is not None else value.replace(tzinfo=UTC)
 
 
 class PassageChange(BaseModel):
@@ -52,7 +65,7 @@ def compare_filing_to_prior(
     if current is None:
         raise ValueError(f"Filing {accession_number} does not exist")
     if as_of is not None and (
-        current.available_at is None or current.available_at > as_of
+        current.available_at is None or _utc(current.available_at) > _utc(as_of)
     ):
         raise ValueError(f"Filing {accession_number} was not public as of {as_of.isoformat()}")
     previous, basis = select_comparable_document(session, current, as_of=as_of)
@@ -84,7 +97,10 @@ def select_comparable_document_from_candidates(
     documents: Sequence[Document],
     *,
     as_of: datetime | None = None,
+    legacy_quarterly: bool = False,
 ) -> tuple[Document | None, str]:
+    if as_of is not None:
+        as_of = _utc(as_of)
     if current.is_amendment and current.amends_accession_number:
         original = next(
             (
@@ -96,11 +112,18 @@ def select_comparable_document_from_candidates(
         )
         if original is not None and (
             as_of is None
-            or (original.available_at is not None and original.available_at <= as_of)
+            or (original.available_at is not None and _utc(original.available_at) <= as_of)
         ):
             return original, "amendment_to_original"
 
     base_form = current.form_type.upper().removesuffix("/A")
+    if base_form == "10-Q" and not legacy_quarterly:
+        if current.available_at is None:
+            return None, "none"
+        published = _utc(current.available_at)
+        if as_of is not None and published > as_of:
+            return None, "none"
+        as_of = published
     candidates = [
         document
         for document in documents
@@ -113,27 +136,24 @@ def select_comparable_document_from_candidates(
         and document.form_type.upper().removesuffix("/A") == base_form
         and (
             as_of is None
-            or (document.available_at is not None and document.available_at <= as_of)
+            or (document.available_at is not None and _utc(document.available_at) <= as_of)
         )
     ]
     if not candidates:
         return None, "none"
 
     if base_form == "10-Q" and current.period_end_date is not None:
-        target = current.period_end_date - timedelta(days=365)
-        return (
-            min(
-                candidates,
-                key=lambda document: (
-                    abs((document.period_end_date - target).days)
-                    if document.period_end_date
-                    else 100_000,
-                    -(document.period_end_date.toordinal() if document.period_end_date else 0),
-                    document.id,
-                ),
-            ),
-            "same_quarter_prior_year",
-        )
+        end = current.period_end_date
+
+        def rank(doc: Document) -> tuple[int, int, int]:
+            period = doc.period_end_date
+            assert period is not None
+            return abs(quarterly_offset_days(end, period)), -period.toordinal(), doc.id
+
+        prior = min(candidates, key=rank)
+        if not legacy_quarterly and rank(prior)[0] > QUARTERLY_TOLERANCE_DAYS:
+            return None, "none"
+        return prior, "same_quarter_prior_year"
     return (
         max(
             candidates,
