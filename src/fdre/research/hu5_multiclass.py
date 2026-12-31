@@ -374,6 +374,23 @@ class HU5MultiClassWindowEndpoints:
     benchmark: tuple[MarketBar, MarketBar]
     components: tuple[tuple[MarketBar, MarketBar], ...]
 
+    def to_return(self) -> EventReturn:
+        issuer_return = mean(
+            end.adjusted_close / start.adjusted_close - 1.0
+            for start, end in self.components
+        )
+        start, end = self.benchmark
+        benchmark_return = end.adjusted_close / start.adjusted_close - 1.0
+        return EventReturn(
+            ticker=self.event.ticker.upper(),
+            accession_number=self.event.accession_number,
+            event_session=self.event_session,
+            window=self.window,
+            asset_return=issuer_return,
+            benchmark_return=benchmark_return,
+            abnormal_return=issuer_return - benchmark_return,
+        )
+
 
 def resolve_hu5_multiclass_endpoints(
     events: list[FilingEvent],
@@ -385,8 +402,18 @@ def resolve_hu5_multiclass_endpoints(
     multiclass_events = [
         event for event in events if mapping_by_accession[event.accession_number].is_multiclass
     ]
+    return resolve_hu5_endpoints(multiclass_events, bars, config, mapping_by_accession)
+
+
+def resolve_hu5_endpoints(
+    events: list[FilingEvent],
+    bars: list[MarketBar],
+    config: EventStudyConfig,
+    mapping_by_accession: dict[str, HU5EventOutcomeMapping],
+) -> list[HU5MultiClassWindowEndpoints]:
+    """Require every component on the exact same benchmark dates, even for one class."""
     symbols = {config.benchmark_ticker.upper()}
-    for event in multiclass_events:
+    for event in events:
         symbols.update(mapping_by_accession[event.accession_number].symbols)
     bars_by_ticker = _bars_by_ticker([bar for bar in bars if bar.ticker.upper() in symbols])
     benchmark = bars_by_ticker.get(config.benchmark_ticker.upper(), [])
@@ -411,7 +438,7 @@ def resolve_hu5_multiclass_endpoints(
     endpoints: list[HU5MultiClassWindowEndpoints] = []
     issues: list[HU5OutcomeAvailabilityIssue] = []
 
-    for event in multiclass_events:
+    for event in events:
         mapping = mapping_by_accession[event.accession_number]
         event_index = _event_session_index(event.available_at, benchmark, config)
         if event_index is None:
@@ -486,26 +513,8 @@ def _multi_class_event_returns(
     config: EventStudyConfig,
     mapping_by_accession: dict[str, HU5EventOutcomeMapping],
 ) -> list[EventReturn]:
-    outcomes: list[EventReturn] = []
-    for endpoints in resolve_hu5_multiclass_endpoints(events, bars, config, mapping_by_accession):
-        issuer_return = mean(
-            end.adjusted_close / start.adjusted_close - 1.0
-            for start, end in endpoints.components
-        )
-        start, end = endpoints.benchmark
-        benchmark_return = end.adjusted_close / start.adjusted_close - 1.0
-        outcomes.append(
-            EventReturn(
-                ticker=endpoints.event.ticker.upper(),
-                accession_number=endpoints.event.accession_number,
-                event_session=endpoints.event_session,
-                window=endpoints.window,
-                asset_return=issuer_return,
-                benchmark_return=benchmark_return,
-                abnormal_return=issuer_return - benchmark_return,
-            )
-        )
-    return outcomes
+    windows = resolve_hu5_multiclass_endpoints(events, bars, config, mapping_by_accession)
+    return [window.to_return() for window in windows]
 
 
 def _walk_forward_observations(
