@@ -4,6 +4,7 @@ import hashlib
 import json
 import random
 from collections import defaultdict
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from datetime import date
 from pathlib import Path
@@ -133,13 +134,10 @@ def _resolve_windows(
 
 
 @dataclass(frozen=True)
-class PairedReturn:
+class RankPair:
     accession: str
     cik: str
     available_at: str
-    prior: str
-    original_source: str
-    corrected_source: str
     start: str
     end: str
     original: float
@@ -152,18 +150,36 @@ class PairedReturn:
         return f"{day.year}Q{(day.month + 2) // 3}"
 
 
-def paired_returns(cache: Path) -> list[PairedReturn]:
-    pairs = paired_scores()
+@dataclass(frozen=True)
+class PairedReturn(RankPair):
+    prior: str
+    original_source: str
+    corrected_source: str
+
+
+def quarterly_windows(
+    cache: Path,
+    filings: list[tuple[FrozenHU5Filing, FilingEvent]],
+    bars: list[MarketBar],
+) -> list[HU5MultiClassWindowEndpoints]:
     mappings = _load_mapping(cache)
     events = []
-    for pair in pairs:
-        filing = pair.current
+    for filing, event in filings:
         mapping = mappings[filing.accession_number]
-        if mapping.cik != filing.cik or mapping.as_of != filing.available_at.date().isoformat():
+        if (
+            mapping.cik != filing.cik
+            or mapping.as_of != filing.available_at.date().isoformat()
+            or event.accession_number != filing.accession_number
+            or event.available_at != filing.available_at
+        ):
             raise ValueError(f"Incorrect issuer or mapping date for {filing.accession_number}")
-        events.append(pair.event.model_copy(update={"ticker": mapping.observation_ticker}))
+        events.append(event.model_copy(update={"ticker": mapping.observation_ticker}))
+    return _resolve_windows(events, bars, mappings)
 
-    windows = _resolve_windows(events, _load_prices(cache), mappings)
+
+def paired_returns(cache: Path) -> list[PairedReturn]:
+    pairs = paired_scores()
+    windows = quarterly_windows(cache, [(p.current, p.event) for p in pairs], _load_prices(cache))
     rows = []
     for pair, window in zip(pairs, windows, strict=True):
         if window.event.accession_number != pair.current.accession_number:
@@ -198,23 +214,27 @@ class Comparison:
     delta: float | None
 
 
-def _compare(rows: list[PairedReturn]) -> Comparison:
+def rank_correlations(
+    rows: Sequence[RankPair],
+) -> tuple[float | None, float | None, float | None]:
     returns = [r.excess_return for r in rows]
     old = _spearman([r.original for r in rows], returns)
     new = _spearman([r.corrected for r in rows], returns)
+    return old, new, None if old is None or new is None else new - old
+
+
+def _compare(rows: list[PairedReturn]) -> Comparison:
     return Comparison(
         len(rows),
         len({r.cik for r in rows}),
         sum(r.original_source != r.corrected_source for r in rows),
         sum(r.original != r.corrected for r in rows),
-        old,
-        new,
-        None if old is None or new is None else new - old,
+        *rank_correlations(rows),
     )
 
 
-def _issuer_interval(rows: list[PairedReturn]) -> tuple[float, float]:
-    groups: dict[str, list[PairedReturn]] = defaultdict(list)
+def _issuer_interval(rows: Sequence[RankPair]) -> tuple[float, float]:
+    groups: dict[str, list[RankPair]] = defaultdict(list)
     for row in rows:
         groups[row.cik].append(row)
     issuers = sorted(groups)
@@ -222,7 +242,7 @@ def _issuer_interval(rows: list[PairedReturn]) -> tuple[float, float]:
     changes = []
     for _ in range(_BOOTSTRAPS):
         sample = rng.choices(issuers, k=len(issuers))
-        delta = _compare([row for cik in sample for row in groups[cik]]).delta
+        _, _, delta = rank_correlations([row for cik in sample for row in groups[cik]])
         if delta is None:
             raise ValueError("Undefined rank correlation in issuer sample")
         changes.append(delta)

@@ -1,0 +1,558 @@
+{
+  "hypothesis": "The company has already suffered harm to its business or financial results.",
+  "missing_section": 63,
+  "model": "cross-encoder/nli-deberta-v3-small",
+  "no_new_sentences": 151,
+  "revision": "fa2804872c3b4bd748f38c0185cc85775361e735",
+  "scores": [
+    {
+      "accession": "0000002488-26-000076",
+      "churn": 0.2929936305732484,
+      "content": -0.010432704914164788,
+      "prior": "0000002488-25-000047",
+      "sentences": 200,
+      "sentences_sha256": "5d57eb9234f71a2bec163a78588483b7617bd6cb48b0ec84a6fcd0b5ab264bac",
+      "words": 6169
+    },
+    {
+      "accession": "0000002488-26-000123",
+      "churn": 0.27055067837190744,
+      "content": -0.010747969903567703,
+      "prior": "0000002488-25-000108",
+      "sentences": 196,
+      "sentences_sha256": "07d5d7ee8eb2ee160dc6341a5a9084294cf9123ab5f63c788bf85f97cd19be48",
+      "words": 6153
+    },
+    {
+      "accession": "0000006281-26-000073",
+      "churn": 1.0,
+      "content": -0.030857509449281048,
+      "prior": "0000006281-25-000144",
+      "sentences": 26,
+      "sentences_sha256": "ca4e9f8f2f063cb6f2d40e25d6a9685ce833d09879b6f40593a8a77fa69c8ba8",
+      "words": 927
+    },
+    {
+      "accession": "0000008818-26-000109",
+      "churn": 0.9512195121951219,
+      "content": -0.06761484013004519,
+      "prior": "0000008818-25-000012",
+      "sentences": 20,
+      "sentences_sha256": "84c18a2d1fcb43b2f34e9d18fef0e99965d54adc8a9c203c33dd40536342ec02",
+      "words": 748
+    },
+    {
+      "accession": "0000008818-26-000131",
+      "churn": 0.9523809523809523,
+      "content": -0.061551289802578554,
+      "prior": "0000008818-25-000040",
+      "sentences": 22,
+      "sentences_sha256": "26e8ac90dabbf4e833b75321f990581a1dcabfa8244b8242d399bce8e2500595",
+      "words": 818
+    },
+    {
+      "accession": "0000093556-26-000015",
+      "churn": 1.0,
+      "content": -0.002770689895896794,
+      "prior": "0000093556-25-000107",
+      "sentences": 32,
+      "sentences_sha256": "af42697353cab6b6f93766e9b21085e8222a4853be8c384230bd61fbc323b1ea",
+      "words": 1388
+    },
+    {
+      "accession": "0000093556-26-000031",
+      "churn": 0.84375,
+      "content": -0.0009452750805807723,
+      "prior": "0000093556-25-000143",
+      "sentences": 22,
+      "sentences_sha256": "13d951f1b3414a3da55c4faf048548f01740d18539a061492673da3732c35688",
+      "words": 919
+    },
+    {
+      "accession": "0000096021-26-000022",
+      "churn": 1.0,
+      "content": -0.0005021598135499517,
+      "prior": "0000096021-25-000037",
+      "sentences": 12,
+      "sentences_sha256": "1a59ea00726919e3adf9971fa3aff9306511f7f59acd45f9da4fb6bd8fafc0db",
+      "words": 357
+    },
+    {
+      "accession": "0000310764-26-000031",
+      "churn": 1.0,
+      "content": -0.03639604861294202,
+      "prior": "0000310764-25-000075",
+      "sentences": 33,
+      "sentences_sha256": "bbd1b64d7ec6f5a0892cc1772100ae58fa8f2586d3b92d8043aa526e56f27b9d",
+      "words": 1406
+    },
+    {
+      "accession": "0000318154-26-000057",
+      "churn": 0.48056537102473496,
+      "content": -0.026254351935971795,
+      "prior": "0000318154-25-000020",
+      "sentences": 148,
+      "sentences_sha256": "e96a5e54f8ee5184d1218c3bb20ccfa38c70bd956f2491f186a101d344c0b3dd",
+      "words": 5558
+    },
+    {
+      "accession": "0000318154-26-000126",
+      "churn": 0.7381818181818182,
+      "content": -0.017728192444321524,
+      "prior": "0000318154-25-000056",
+      "sentences": 224,
+      "sentences_sha256": "6ff418a1e4699834be3b12fe78cc58f15964e9cd496831c31c755cf9404a65e9",
+      "words": 8367
+    },
+    {
+      "accession": "0000320193-26-000013",
+      "churn": 0.9846153846153847,
+      "content": -0.0006010330283768579,
+      "prior": "0000320193-25-000057",
+      "sentences": 90,
+      "sentences_sha256": "a91f094079471864a366a1fcbe1b9e765a4245327ec4d722cf43d0e697ae3ec5",
+      "words": 2831
+    },
+    {
+      "accession": "0000320193-26-000020",
+      "churn": 1.0,
+      "content": -0.004943182211718522,
+      "prior": "0000320193-25-000073",
+      "sentences": 78,
+      "sentences_sha256": "fa5070b88859b89084265e668ae23a53c6cc083bcaca7d89660871e5fd08977f",
+      "words": 2618
+    },
+    {
+      "accession": "0000732717-26-000297",
+      "churn": 1.0,
+      "content": -0.0005553968658205122,
+      "prior": "0000732717-25-000080",
+      "sentences": 2,
+      "sentences_sha256": "a3e6fd8a6ae628f815b35c2c5cca34f8978422feba1bc887ca56625874f67e70",
+      "words": 23
+    },
+    {
+      "accession": "0000769397-26-000044",
+      "churn": 0.19863013698630136,
+      "content": -0.0010168642409068222,
+      "prior": "0000769397-25-000071",
+      "sentences": 75,
+      "sentences_sha256": "f615db608b4e05b194bc83afc40218897079472db958e607f41e172a3dfa002c",
+      "words": 3093
+    },
+    {
+      "accession": "0000769397-26-000061",
+      "churn": 0.20319634703196346,
+      "content": -0.0009140990690579393,
+      "prior": "0000769397-25-000117",
+      "sentences": 76,
+      "sentences_sha256": "5a42a0cf81ea3ce22a78bc5866b5ce7be020818a33a3d01996e79a03a194a917",
+      "words": 3148
+    },
+    {
+      "accession": "0000773840-26-000057",
+      "churn": 1.0,
+      "content": -0.0008816825778922066,
+      "prior": "0000773840-25-000037",
+      "sentences": 15,
+      "sentences_sha256": "2ddbea8ae395859dcb85d6449e5aa9bfb4089fd436666e37b53ccdc8e32ccfdd",
+      "words": 638
+    },
+    {
+      "accession": "0000773840-26-000124",
+      "churn": 1.0,
+      "content": -0.0011432283455542348,
+      "prior": "0000773840-25-000064",
+      "sentences": 200,
+      "sentences_sha256": "9a99805f97c94d74a4730b2081f4a750d538100faaee03f02ca98e0ffaa4031c",
+      "words": 7830
+    },
+    {
+      "accession": "0000796343-26-000112",
+      "churn": 0.47547169811320755,
+      "content": -0.0012236051434229012,
+      "prior": "0000796343-25-000073",
+      "sentences": 132,
+      "sentences_sha256": "b0d55d0b50e05140bdb212763dc142e6647b6da87cf3cfab2cae9fb258789910",
+      "words": 5192
+    },
+    {
+      "accession": "0000813672-26-000047",
+      "churn": 1.0,
+      "content": -0.0006720464877616906,
+      "prior": "0000813672-25-000051",
+      "sentences": 40,
+      "sentences_sha256": "87ccd44e36f2a772a6e4835c15c1a8417b1588ff4ab5ef5e53313247b15debcb",
+      "words": 1725
+    },
+    {
+      "accession": "0000813672-26-000092",
+      "churn": 1.0,
+      "content": -0.0005836670287140012,
+      "prior": "0000813672-25-000113",
+      "sentences": 39,
+      "sentences_sha256": "6fd4f076ff3a4fed83a1929f043e0c7b6553b425558b305265a230b4f56a4cef",
+      "words": 1692
+    },
+    {
+      "accession": "0000827054-26-000038",
+      "churn": 0.3170359052711994,
+      "content": -0.01557623011993366,
+      "prior": "0000827054-25-000133",
+      "sentences": 220,
+      "sentences_sha256": "1e722bc784ab48628ad1585c02aa8058a31f94fa3d7c9c54354616f55c606427",
+      "words": 7544
+    },
+    {
+      "accession": "0000831259-26-000025",
+      "churn": 1.0,
+      "content": -0.0003332810229039751,
+      "prior": "0000831259-25-000018",
+      "sentences": 9,
+      "sentences_sha256": "78bb2ff604a9b8cd749a269cd3f95797bbb6e054b03d538ef30df99f45e6ff1b",
+      "words": 197
+    },
+    {
+      "accession": "0000831259-26-000036",
+      "churn": 1.0,
+      "content": -0.0003333512641903427,
+      "prior": "0000831259-25-000031",
+      "sentences": 9,
+      "sentences_sha256": "310255da1aa4dfb90215c2459e88e86e727e9e4367561a9d9f00985d35061093",
+      "words": 197
+    },
+    {
+      "accession": "0000858877-26-000078",
+      "churn": 0.23874488403819918,
+      "content": -0.005028256962340003,
+      "prior": "0000858877-25-000033",
+      "sentences": 91,
+      "sentences_sha256": "64e0f2236c7b598efae4823c1dec2a32a3078a193f811620c591ce696f0a948d",
+      "words": 3929
+    },
+    {
+      "accession": "0000874761-26-000120",
+      "churn": 1.0,
+      "content": -0.005903600997540211,
+      "prior": "0000874761-25-000035",
+      "sentences": 22,
+      "sentences_sha256": "f14fe33a10b3b6516550377b9717c12dd98a9251618bc6a8eb54ca38941644e2",
+      "words": 635
+    },
+    {
+      "accession": "0000874761-26-000144",
+      "churn": 1.0,
+      "content": -0.00555191384868838,
+      "prior": "0000874761-25-000075",
+      "sentences": 23,
+      "sentences_sha256": "82aebb9152779f71fd2eaa6d07a3b83e3ac03cfd12a08a99ec4b88a18ee1fec8",
+      "words": 657
+    },
+    {
+      "accession": "0000875045-26-000045",
+      "churn": 0.2770700636942675,
+      "content": -0.003416807376688053,
+      "prior": "0000875045-25-000018",
+      "sentences": 89,
+      "sentences_sha256": "9d9d6888ff6a519ecf4e5c9b5c51a8d7b3a02adfc34472907e0ec243fb6a0c1f",
+      "words": 3262
+    },
+    {
+      "accession": "0000875045-26-000075",
+      "churn": 0.2555205047318612,
+      "content": -0.0033828881460505663,
+      "prior": "0000875045-25-000033",
+      "sentences": 83,
+      "sentences_sha256": "92e2bb0b7f8e5dbd480db2282a9fc0fb808991d2aa108024264899c0cb5450d2",
+      "words": 2912
+    },
+    {
+      "accession": "0000883241-26-000018",
+      "churn": 0.3354943273905997,
+      "content": -0.026754685522395117,
+      "prior": "0000883241-25-000017",
+      "sentences": 88,
+      "sentences_sha256": "ec32f338525842f8242e6e225bd4761dd888364fdf5c2444e5f23060bcfe62e7",
+      "words": 2646
+    },
+    {
+      "accession": "0000883241-26-000025",
+      "churn": 0.2512479201331115,
+      "content": -0.03456132489014608,
+      "prior": "0000883241-25-000024",
+      "sentences": 67,
+      "sentences_sha256": "4395e67a5bed63be3e892f5c8d23ce9ea27bb1a5b73522dbf2b10e922f3d2e68",
+      "words": 2046
+    },
+    {
+      "accession": "0000915912-26-000020",
+      "churn": 0.9833333333333333,
+      "content": -0.008709607243810936,
+      "prior": "0000915912-25-000019",
+      "sentences": 118,
+      "sentences_sha256": "a74172cee96d85205660f6be5d14ef3ff27a20d226240616c926240c9bc406bd",
+      "words": 4407
+    },
+    {
+      "accession": "0001018724-26-000014",
+      "churn": 0.05764411027568922,
+      "content": -0.07176785623708454,
+      "prior": "0001018724-25-000036",
+      "sentences": 13,
+      "sentences_sha256": "5b821fcd3be7ef063d69028e501d25bb9501a4125e49c3db8a93f1889e2de8a9",
+      "words": 585
+    },
+    {
+      "accession": "0001018724-26-000026",
+      "churn": 0.06766917293233082,
+      "content": -0.06224582161327514,
+      "prior": "0001018724-25-000086",
+      "sentences": 15,
+      "sentences_sha256": "8a472e48ec7e7a02ffd3ae953d8c290ccca1a30c2595d28b0e07c1ee2f137b5b",
+      "words": 646
+    },
+    {
+      "accession": "0001043277-26-000031",
+      "churn": 0.9130434782608695,
+      "content": -0.0007093014203183841,
+      "prior": "0001043277-25-000037",
+      "sentences": 21,
+      "sentences_sha256": "c2e56d927a66cf2beb4c7681b7fc893861cbc4f2e754f3b1231e65b9375039cd",
+      "words": 578
+    },
+    {
+      "accession": "0001045810-26-000052",
+      "churn": 0.38461538461538464,
+      "content": -0.017406306254728138,
+      "prior": "0001045810-25-000116",
+      "sentences": 81,
+      "sentences_sha256": "eb99005c02d2d4a0aea1448a1b606d27f80ec1320caa810f841bfd17710c7126",
+      "words": 2954
+    },
+    {
+      "accession": "0001045810-26-000075",
+      "churn": 0.5018315018315018,
+      "content": -0.016118819073935378,
+      "prior": "0001045810-25-000209",
+      "sentences": 84,
+      "sentences_sha256": "6a5ff56f8184c8ab75931f106d20fcfbf11bf3f584b0376c220a9e55793df206",
+      "words": 2844
+    },
+    {
+      "accession": "0001048695-26-000067",
+      "churn": 1.0,
+      "content": -0.00032877179089551553,
+      "prior": "0001048695-25-000129",
+      "sentences": 39,
+      "sentences_sha256": "ea2cd02bdefb7eceabcdcc8c083ce30c56d986dbeb03a3d4d0f0fabf0a4ff63e",
+      "words": 1328
+    },
+    {
+      "accession": "0001051470-26-000059",
+      "churn": 1.0,
+      "content": -0.000397387717384845,
+      "prior": "0001051470-25-000141",
+      "sentences": 1,
+      "sentences_sha256": "8775148c651cbaaf39c5845c660a259cc4b8a81dd269627b0492552f37f5003c",
+      "words": 12
+    },
+    {
+      "accession": "0001051470-26-000074",
+      "churn": 1.0,
+      "content": -0.0011602136655710638,
+      "prior": "0001051470-25-000168",
+      "sentences": 3,
+      "sentences_sha256": "a939f33ffe8d4fdf83ce56824c7c14912938f255696858afb3d80fd60e3d1db7",
+      "words": 83
+    },
+    {
+      "accession": "0001075531-26-000025",
+      "churn": 0.7142857142857143,
+      "content": -0.005040336458478123,
+      "prior": "0001075531-25-000024",
+      "sentences": 5,
+      "sentences_sha256": "ee65af46e2cbd29370045bb1f7586c2af3b91b4a3c211c907ea0e370029aeefa",
+      "words": 154
+    },
+    {
+      "accession": "0001086222-26-000058",
+      "churn": 0.39014647137150466,
+      "content": -0.005580629013563322,
+      "prior": "0001086222-25-000149",
+      "sentences": 159,
+      "sentences_sha256": "d4533d2bb753c6d170a91710dee646cd9e2e6c57f61aa75f79cc5c63d7037574",
+      "words": 6533
+    },
+    {
+      "accession": "0001086222-26-000086",
+      "churn": 0.39267015706806285,
+      "content": -0.005308964689318622,
+      "prior": "0001086222-25-000218",
+      "sentences": 162,
+      "sentences_sha256": "e12a1256f91dc0718a792aee0078ce41d47cfe257c06e55605985c467c0ea914",
+      "words": 6663
+    },
+    {
+      "accession": "0001090872-26-000055",
+      "churn": 0.13495934959349593,
+      "content": -0.000703893649551901,
+      "prior": "0001090872-25-000021",
+      "sentences": 40,
+      "sentences_sha256": "a27bbc3bedca2ffdaec293b54066178c6fb6d5b09a4add6045294a4cf075ca92",
+      "words": 1513
+    },
+    {
+      "accession": "0001090872-26-000064",
+      "churn": 0.14100486223662884,
+      "content": -0.0007331326107704649,
+      "prior": "0001090872-25-000036",
+      "sentences": 41,
+      "sentences_sha256": "c9f3e4ac216afd77ff8179d23c13373685d2d14926ea23a4b917fe4ea558aecb",
+      "words": 1518
+    },
+    {
+      "accession": "0001097149-26-000040",
+      "churn": 0.5384615384615384,
+      "content": -0.0005638597548353614,
+      "prior": "0001097149-25-000034",
+      "sentences": 178,
+      "sentences_sha256": "d9916b27dbfb8a68c38ff38af26682c04021ce67a9c3db7d13791abef429c736",
+      "words": 7190
+    },
+    {
+      "accession": "0001097149-26-000060",
+      "churn": 0.5304798962386511,
+      "content": -0.000617772371426015,
+      "prior": "0001097149-25-000064",
+      "sentences": 181,
+      "sentences_sha256": "64d8b8ea6aa846328a5159343e2448c3dcedf05b6cf6e1f2c12498702cd6d163",
+      "words": 7307
+    },
+    {
+      "accession": "0001108524-26-000127",
+      "churn": 0.49733759318423854,
+      "content": -0.004667886292377205,
+      "prior": "0001108524-25-000030",
+      "sentences": 243,
+      "sentences_sha256": "a40f82ea450280f3da10cf133c9bf0783617ec9b72215ed5828ef88f30d182ce",
+      "words": 8404
+    },
+    {
+      "accession": "0001108524-26-000190",
+      "churn": 0.5057833859095688,
+      "content": -0.004557980622105048,
+      "prior": "0001108524-25-000088",
+      "sentences": 247,
+      "sentences_sha256": "cc14e7dc8a3a001f9ddda14b25db60e5693f9f0105dc64fae473b46f617aa682",
+      "words": 8602
+    },
+    {
+      "accession": "0001137789-26-000088",
+      "churn": 0.1319358816276202,
+      "content": -0.001511329780190321,
+      "prior": "0001137789-25-000075",
+      "sentences": 47,
+      "sentences_sha256": "d8c8c56c9d469a9758c97b7378c21aca3d80fa4e4602ecf026a3ad31945af75d",
+      "words": 1801
+    },
+    {
+      "accession": "0001375365-26-000014",
+      "churn": 1.0,
+      "content": -0.0012148217648455801,
+      "prior": "0001375365-25-000014",
+      "sentences": 65,
+      "sentences_sha256": "b0bb2bf8f900c3fd0b5aca6bf5becf1b15e793218264de1c5fd1fd3d4acff305",
+      "words": 2318
+    },
+    {
+      "accession": "0001596532-26-000078",
+      "churn": 0.36447368421052634,
+      "content": -0.002456206314104486,
+      "prior": "0001596532-25-000106",
+      "sentences": 261,
+      "sentences_sha256": "1ccde5a52d92a409e64a910caea42c9620839984c189d26e37453f68b50eb92e",
+      "words": 9436
+    },
+    {
+      "accession": "0001596532-26-000175",
+      "churn": 0.3609467455621302,
+      "content": -0.0025062406289233716,
+      "prior": "0001596532-25-000216",
+      "sentences": 255,
+      "sentences_sha256": "13def7c98358f8b128a483be539644c7276d8a34458d855bce73ac72d217900f",
+      "words": 9205
+    },
+    {
+      "accession": "0001628280-26-028526",
+      "churn": 0.19701492537313434,
+      "content": -0.030275253440678312,
+      "prior": "0001326801-25-000054",
+      "sentences": 147,
+      "sentences_sha256": "bbe13a54ed1096f70ef135cb86d24bfbb73b168f3f9cd2769bd829a271d1f989",
+      "words": 6199
+    },
+    {
+      "accession": "0001628280-26-028675",
+      "churn": 0.875,
+      "content": -0.002041254507535736,
+      "prior": "0001628280-25-021409",
+      "sentences": 14,
+      "sentences_sha256": "46017776bdafa53bfc9cf1b0e70fe793a4c62720e754cf1c61980beb17e79dec",
+      "words": 374
+    },
+    {
+      "accession": "0001628280-26-037227",
+      "churn": 0.55,
+      "content": -0.004625559830648538,
+      "prior": "0000006951-25-000024",
+      "sentences": 127,
+      "sentences_sha256": "939895cd42bcb85e87d1ace7f78be11a75d0e72bdf5c9fd9b57d4633ea9eec65",
+      "words": 4588
+    },
+    {
+      "accession": "0001628280-26-049360",
+      "churn": 1.0,
+      "content": -0.00041052028973354027,
+      "prior": "0001166691-25-000036",
+      "sentences": 8,
+      "sentences_sha256": "89c062478ab2629e1703333c4b156fc0d70dfecfd4c232afe94eb7b13b7b15a9",
+      "words": 367
+    },
+    {
+      "accession": "0001628280-26-050705",
+      "churn": 0.1831610044313146,
+      "content": -0.025975012709684057,
+      "prior": "0001628280-25-036791",
+      "sentences": 137,
+      "sentences_sha256": "95ae21fc27d9d618bbebb263aa5281cc7abe792bc017b80a59026f1de79ffb15",
+      "words": 5925
+    },
+    {
+      "accession": "0001628280-26-058235",
+      "churn": 0.5614754098360656,
+      "content": -0.0010271038540500181,
+      "prior": "0000006951-25-000037",
+      "sentences": 130,
+      "sentences_sha256": "8fd7b19b13a72252fcdd6bdea60ecacf07c077d0fbbd3f044efdad4e29c1a004",
+      "words": 4594
+    },
+    {
+      "accession": "0001652044-26-000048",
+      "churn": 1.0,
+      "content": -0.0009947000275133179,
+      "prior": "0001652044-25-000043",
+      "sentences": 25,
+      "sentences_sha256": "332503e8c587d0e9877715c5e8a1c988be8cf11cefd1447a4ae7dea0421aa098",
+      "words": 809
+    },
+    {
+      "accession": "0001652044-26-000071",
+      "churn": 1.0,
+      "content": -0.0007768104568624995,
+      "prior": "0001652044-25-000062",
+      "sentences": 59,
+      "sentences_sha256": "2ec13fef9315dac4f8db12084fe89a9b1f671ee2378b3d304a8806f5aee6eb87",
+      "words": 2267
+    }
+  ]
+}

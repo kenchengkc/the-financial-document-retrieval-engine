@@ -95,3 +95,12 @@ not change the sample, dates, scoring or decision rule.
 SHA-256 of the 41 private Tiingo files, sorted by filename, each filename
 followed by a null byte and the file bytes, is
 `e3bca23bc2ac855438fc75204a152bb8b831bcc669dc982bb10c1d04c1949d9c`.
+
+## What counts as new wording
+
+The exclusion list catches common phrases such as “no material changes.”
+It cannot recognize every paraphrase. For example, one filing refers to
+“no such material developments,” which passes the filter. A sentence can
+also describe the resolution of a risk. Keep the original 61 cases. The test
+compares wording that passed the same rules in both years. It cannot tell
+whether a company has taken on a genuinely new risk.
