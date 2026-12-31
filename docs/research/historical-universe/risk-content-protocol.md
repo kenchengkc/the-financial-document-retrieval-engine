@@ -68,3 +68,30 @@ The equivalent digest for SPY trading dates from April 1 to December 4 is
 `c7841e889dac1aa7754648d58e4431d998c27e7b8460f4a966ea53f9a94c3383`.
 Preserve the first results and keep market data and individual outcomes
 private. The [original study](flagship-amended-rerun-2026-09-06.md) is unchanged.
+
+## Price coverage check before scoring
+
+One of the 61 windows crosses a merger. The original AVB price series ends
+on August 17, before the October 29 exit for `0000915912-26-000020`.
+[AvalonBay's closing filing](https://www.sec.gov/Archives/edgar/data/915912/000110465926097833/tm2623381d1_8k.htm)
+specifies 2.793 Vivmark shares per AVB share. The
+[closing announcement](https://www.sec.gov/Archives/edgar/data/915912/000110465926097833/tm2623381d1_ex99-1.htm)
+identifies VMRK as the combined company's symbol from August 18.
+
+Keep AVB as the filing-date security. Follow the exchange ratio, assuming
+fractional share exposure and no fees, and reinvest dividends. The equivalent
+October 29 close on the adjusted AVB scale is
+
+```
+(AVB adjusted / raw close on August 17)
+× 2.793 × VMRK raw close on August 18
+× (VMRK adjusted close on October 29 / adjusted close on August 18)
+```
+
+Use the same endpoint for every score. No pre-merger VMRK prices enter
+the return. This clarification precedes any return calculation and does
+not change the sample, dates, scoring or decision rule.
+
+SHA-256 of the 41 private Tiingo files, sorted by filename, each filename
+followed by a null byte and the file bytes, is
+`e3bca23bc2ac855438fc75204a152bb8b831bcc669dc982bb10c1d04c1949d9c`.
