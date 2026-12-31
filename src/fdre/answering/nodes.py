@@ -319,7 +319,10 @@ def evaluate_retrieval_gate_node(
         if len(candidates) < context.settings.min_evidence_chunks:
             reason = "Insufficient retrieved evidence."
         elif maximum < context.settings.min_retrieval_score:
-            reason = "Retrieved evidence is below the confidence threshold."
+            reason = (
+                "No passage matched your question closely enough. "
+                "Try adding a company name and reporting period."
+            )
     evidence_candidates = candidates
     if reason is None and context.settings.neighbor_expansion_window > 0:
         # Enrich the passing hits with adjacent passages for generation; the gate

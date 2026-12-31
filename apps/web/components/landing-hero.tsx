@@ -102,8 +102,7 @@ export function LandingHero({
           <div className={styles.answer} aria-live="polite">
             <div data-hidden={!isPublic || undefined}>
               <p className={styles.note}>
-                Recorded example, saved {utcDate(recorded.saved_on, "long")}. Press Ask to run a
-                live search.
+                Recorded example, saved {utcDate(recorded.saved_on, "long")}.
               </p>
               <blockquote className={styles.quote} cite={filing.url}>
                 <span ref={quote}>
@@ -113,10 +112,11 @@ export function LandingHero({
                 </span>
               </blockquote>
               <p className={styles.note}>
-                Word for word from{" "}
                 <a href={filing.url} target="_blank" rel="noreferrer">
                   Meta’s {filing.form_type}, {filing.note}
                 </a>
+                . The {recorded.quote_amount} includes several types of commitments. This passage
+                doesn’t give a separate total for data centers.
               </p>
             </div>
             <div data-hidden={isPublic || undefined}>
@@ -132,8 +132,13 @@ export function LandingHero({
           </div>
 
           <div className={styles.asOf}>
-            <span id="as-of-label">Answer as of</span>
-            <div className={styles.dates} role="group" aria-labelledby="as-of-label">
+            <span id="as-of-label">Example date</span>
+            <div
+              className={styles.dates}
+              role="group"
+              aria-labelledby="as-of-label"
+              aria-describedby="example-date-help"
+            >
               {AS_OF_CHOICES.map((choice) => (
                 <button
                   key={choice}
@@ -147,6 +152,9 @@ export function LandingHero({
             </div>
           </div>
           <p className={styles.note}>
+            <span id="example-date-help">
+              This date changes the saved example only. Ask runs a live search without this cutoff.
+            </span>{" "}
             Each date starts at 00:00 UTC. The SEC accepted this filing at{" "}
             {utcTime(filing.accepted_at)} UTC on {dayAndMonth(filing.accepted_at)} and dated it{" "}
             {dayAndMonth(filing.filing_date)}.{" "}

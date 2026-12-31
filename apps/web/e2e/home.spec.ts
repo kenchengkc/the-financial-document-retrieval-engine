@@ -26,7 +26,7 @@ async function mockData(page: Page) {
 
 const hero = (page: Page) => page.locator("#top");
 const dateButton = (page: Page, date: string) =>
-  page.getByRole("group", { name: "Answer as of" }).getByRole("button", { name: date });
+  page.getByRole("group", { name: "Example date" }).getByRole("button", { name: date });
 
 test("hides the filing and its answer on the date before the SEC accepted it", async ({ page }) => {
   const accepted = Date.parse(recorded.filing.accepted_at);
@@ -100,6 +100,8 @@ test("moves the sun without animation when the reader prefers less motion", asyn
 test("asks the hero question in the Ask workspace", async ({ page }) => {
   await mockData(page);
   const asked: string[] = [];
+  const reason =
+    "No passage matched your question closely enough. Try adding a company name and reporting period.";
   await page.route("**/answer", (route) => {
     asked.push(route.request().postDataJSON().question);
     return route.fulfill({
@@ -111,7 +113,7 @@ test("asks the hero question in the Ask workspace", async ({ page }) => {
         answer: null,
         confidence: null,
         abstained: true,
-        abstention_reason: "Retrieved evidence is below the confidence threshold.",
+        abstention_reason: reason,
         evidence: [],
         citations: [],
         financial_facts: [],
@@ -133,7 +135,7 @@ test("asks the hero question in the Ask workspace", async ({ page }) => {
   await expect(page.getByRole("textbox", { name: "Ask a financial filing question" })).toHaveValue(
     "What did Apple say about tariffs?",
   );
-  await expect(page.getByText("Retrieved evidence is below the confidence threshold.")).toBeVisible();
+  await expect(page.getByText(reason)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Research console" })).toBeInViewport();
   expect(asked).toEqual(["What did Apple say about tariffs?"]);
 

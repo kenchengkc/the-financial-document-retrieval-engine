@@ -84,8 +84,8 @@ export function ScreenPanel({ onRun }: { onRun?: (run: SessionRun) => void }) {
         <p className="eyebrow">Topic search across companies</p>
         <h2>Screen</h2>
         <p className="panel-lede">
-          Search the selected companies for a topic and rank them by the strength of the filing
-          evidence.
+          Enter a topic and choose how many companies to show. We rank them by how closely their
+          filings match.
         </p>
       </div>
 

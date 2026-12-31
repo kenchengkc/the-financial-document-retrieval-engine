@@ -197,6 +197,7 @@ export function RetrievePanel({
                 </span>
                 <input
                   type="date"
+                  aria-describedby="search-date-help"
                   value={asOf}
                   onChange={(event) => setAsOf(event.target.value)}
                 />
@@ -217,6 +218,10 @@ export function RetrievePanel({
                 </div>
               </div>
             </div>
+            <small id="search-date-help" className="muted">
+              The cutoff is midnight UTC at the start of the selected date. To include filings
+              accepted later that day, choose the next date.
+            </small>
           </form>
 
           {error && (
@@ -274,9 +279,7 @@ export function RetrievePanel({
             <div className="empty-state compact">
               <CalendarClock size={26} />
               <h3>Search filings as of a date</h3>
-              <p>
-                Use an as-of date to exclude filings that were not available at that time.
-              </p>
+              <p>Leave the date blank to search without a cutoff.</p>
             </div>
           )}
         </>
