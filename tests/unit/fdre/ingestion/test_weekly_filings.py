@@ -8,6 +8,7 @@ from unittest.mock import ANY, Mock
 
 import httpx
 import pytest
+import respx
 import scripts.ingestion.weekly_filings as cli
 from sqlalchemy import Engine, create_engine, func, select
 from sqlalchemy.orm import Session
@@ -179,7 +180,9 @@ def test_first_check_in_january_uses_the_last_published_quarter() -> None:
     assert weekly.previous_weekday(date(2027, 1, 5)) == date(2027, 1, 4)
 
 
-@pytest.mark.parametrize("snapshot", ["", "private invalid snapshot", "stale", "over", "within"])
+@pytest.mark.parametrize(
+    "snapshot", ["missing", "malformed", "unauthorized", "timeout", "stale", "over", "within"]
+)
 def test_saturday_budget_before_any_database_access(
     snapshot: str,
     engine: Engine,
@@ -196,6 +199,8 @@ def test_saturday_budget_before_any_database_access(
     monkeypatch.setattr(cli, "previous_weekday", lambda _: DAY)
     monkeypatch.setenv("KEYWORD_IMPORT_MONTH", "2027-01")
     monkeypatch.setenv("DATABASE_URL", "sqlite+pysqlite:///:memory:")
+    monkeypatch.setenv("NEON_ORG_ID", "org-example")
+    monkeypatch.setenv("NEON_BILLING_API_KEY", "" if snapshot == "missing" else "private-token")
     if snapshot in {"over", "within", "stale"}:
         snapshot_json = json.dumps(
             {
@@ -207,13 +212,22 @@ def test_saturday_budget_before_any_database_access(
             }
         )
     else:
-        snapshot_json = snapshot
-    monkeypatch.setenv("NEON_BILLING_SNAPSHOT", snapshot_json)
+        snapshot_json = "private error message"
     schema_check = Mock()
     create_engine = Mock(return_value=engine)
     monkeypatch.setattr("alembic.command.current", schema_check)
     monkeypatch.setattr(cli, "create_db_engine", create_engine)
-    cli.main()
+    with respx.mock(assert_all_called=False) as router:
+        billing = router.get(
+            "https://console.neon.tech/api/v2/organizations/org-example/billing/spending_limit",
+            headers={"Authorization": "Bearer private-token"},
+        )
+        if snapshot == "timeout":
+            billing.mock(side_effect=httpx.ReadTimeout("private timeout"))
+        else:
+            billing.respond(403 if snapshot == "unauthorized" else 200, text=snapshot_json)
+        cli.main()
+        assert billing.call_count == (0 if snapshot == "missing" else 1)
 
     output = capsys.readouterr().out
     assert "private" not in output
@@ -226,3 +240,46 @@ def test_saturday_budget_before_any_database_access(
         assert "reports found: 2" in output
         schema_check.assert_not_called()
         create_engine.assert_not_called()
+
+
+def test_manual_budget_check_only_reads_billing(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(sys, "argv", ["weekly_filings", "--check-budget"])
+    monkeypatch.setattr(SECClient, "from_settings", lambda: pytest.fail("unexpected SEC access"))
+    monkeypatch.setattr(cli, "create_db_engine", lambda: pytest.fail("unexpected database access"))
+    monkeypatch.setenv("NEON_ORG_ID", "org-example")
+    monkeypatch.setenv("NEON_BILLING_API_KEY", "private-token")
+    clock = Mock()
+    before_request = datetime(2027, 1, 15, 15, tzinfo=UTC)
+    clock.now.side_effect = [before_request, before_request + timedelta(seconds=2)]
+    monkeypatch.setattr(cli, "datetime", clock)
+    with respx.mock() as router:
+        router.get(
+            "https://console.neon.tech/api/v2/organizations/org-example/billing/spending_limit"
+        ).respond(
+            200,
+            json={
+                "current_usage_cents": 300,
+                "usage_observed_at": "2027-01-15T15:00:01Z",
+                "period_ends_at": "2027-02-01T00:00:00Z",
+                "status": "off",
+            },
+        )
+        cli.main()
+    assert "Neon billing verified" in capsys.readouterr().out
+
+
+def test_manual_billing_verification_fails_when_access_is_denied(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(sys, "argv", ["weekly_filings", "--check-budget"])
+    monkeypatch.setenv("NEON_ORG_ID", "org-example")
+    monkeypatch.setenv("NEON_BILLING_API_KEY", "private-token")
+    with respx.mock() as router:
+        router.get(
+            "https://console.neon.tech/api/v2/organizations/org-example/billing/spending_limit"
+        ).respond(403, text="private response")
+        with pytest.raises(SystemExit, match="Neon billing returned HTTP 403") as failure:
+            cli.main()
+    assert "private" not in str(failure.value)

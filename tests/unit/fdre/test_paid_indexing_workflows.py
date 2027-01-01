@@ -133,8 +133,16 @@ def test_weekly_keyword_import_checks_budget_before_database_work() -> None:
     assert len(database_steps) == 1
     step = database_steps[0]
     assert step["if"] == "steps.mode.outputs.publish == 'true'"
-    assert step["env"]["NEON_BILLING_SNAPSHOT"] == "${{ secrets.NEON_BILLING_SNAPSHOT }}"
+    assert step["env"]["NEON_ORG_ID"] == "${{ vars.NEON_ORG_ID }}"
+    assert step["env"]["NEON_BILLING_API_KEY"] == "${{ secrets.NEON_BILLING_API_KEY }}"
     assert step["run"].strip() == "python -m scripts.ingestion.weekly_filings --publish"
+    daily = next(
+        s for s in job["steps"] if s.get("run") == "python -m scripts.ingestion.weekly_filings"
+    )
+    assert set(daily["env"]) == {"SEC_USER_AGENT"}
+    assert "!inputs.check_budget" in daily["if"]
+    verify = next(s for s in job["steps"] if "--check-budget" in s.get("run", ""))
+    assert set(verify["env"]) == {"NEON_ORG_ID", "NEON_BILLING_API_KEY"}
 
 
 def test_chained_batch_does_not_inherit_paid_approval(tmp_path: Path) -> None:

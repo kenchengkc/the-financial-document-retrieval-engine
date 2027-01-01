@@ -36,7 +36,7 @@ provider tokenization, query usage, retries, and taxes can differ from those est
 ## Weekly filing imports
 
 [SEC filing checks](../../.github/workflows/weekly-filings.yml) runs daily at
-09:27 UTC. Manual runs only check the SEC index. The check lists reports from
+09:27 UTC. Manual runs default to checking the SEC index. The check lists reports from
 the past week and uses no database or model credentials. Run it locally with
 `SEC_USER_AGENT` set and `python -m scripts.ingestion.weekly_filings`.
 
@@ -53,17 +53,19 @@ so the estimate can run high. If it exceeds $10, the job checks the SEC index
 only and tries again the next approved Saturday. Search and Screen keep using
 the existing filings. Other usage can still push the bill above $10.
 
-The scheduled task **Refresh the Neon budget for weekly filing imports** runs
-on the operator's Mac at 08:15 UTC on Saturdays. It reads the organization's
-[current invoice](https://neon.com/docs/introduction/spending-limits) through
-the connected Neon account. It copies only `current_usage_cents`,
-`usage_observed_at` and `period_ends_at` as JSON into the GitHub Actions secret
-`NEON_BILLING_SNAPSHOT`. GitHub needs no Neon account key.
+GitHub Actions reads the organization's [current invoice](https://neon.com/docs/introduction/spending-limits)
+directly from Neon. Set the repository variable `NEON_ORG_ID` and store a
+[Neon API key](https://neon.com/docs/manage/api-keys) with organization billing
+read access in the Actions secret `NEON_BILLING_API_KEY`. Use the least access
+available. The importer only reads billing data. Leave account-wide suspension
+off to keep search and Screen available.
 
-If the Mac misses the refresh, the job skips the import. It also skips missing,
-invalid or wrong-month data and observations more than six hours old. Check
-the workflow warning, the Mac's schedule and the secret's update time. Restore
-the Neon or GitHub sign-in if needed. Never reuse a previous week's timestamp.
+To verify access, open **SEC filing checks**, choose **Run workflow** and select
+**Verify Neon billing access and forecast without importing**. This reads only
+billing data. If access fails, check the key and organization ID. Scheduled jobs
+skip the import when the invoice is unavailable, belongs to a different month
+or is more than six hours old. The workflow logs the reason without publishing
+the invoice or key.
 
 Each approved run compares SEC filing IDs with existing records. It processes
 newer reports first, up to 64 filings, 50,000 passages or 128 MiB of source

@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "27 9 * * *"
   workflow_dispatch:
+    inputs:
+      check_budget:
+        description: "Verify Neon billing access and forecast without importing"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -17,7 +22,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
-      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
       PAID_EMBEDDING_INDEXING_ENABLED: "false"
     steps:
       - uses: actions/checkout@v6
@@ -32,8 +36,17 @@ jobs:
             echo "publish=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Verify Neon billing without importing
+        if: github.event_name == 'workflow_dispatch' && inputs.check_budget
+        env:
+          NEON_ORG_ID: ${{ vars.NEON_ORG_ID }}
+          NEON_BILLING_API_KEY: ${{ secrets.NEON_BILLING_API_KEY }}
+        run: python -m scripts.ingestion.weekly_filings --check-budget
+
       - name: Check the SEC index without a database
-        if: steps.mode.outputs.publish != 'true'
+        if: steps.mode.outputs.publish != 'true' && !inputs.check_budget
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python -m scripts.ingestion.weekly_filings
 
       - name: Check the Neon budget before importing new filings
@@ -41,5 +54,7 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT }}
           KEYWORD_IMPORT_MONTH: ${{ vars.KEYWORD_IMPORT_MONTH }}
-          NEON_BILLING_SNAPSHOT: ${{ secrets.NEON_BILLING_SNAPSHOT }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          NEON_ORG_ID: ${{ vars.NEON_ORG_ID }}
+          NEON_BILLING_API_KEY: ${{ secrets.NEON_BILLING_API_KEY }}
         run: python -m scripts.ingestion.weekly_filings --publish

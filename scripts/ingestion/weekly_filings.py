@@ -7,23 +7,37 @@ import json
 import os
 from datetime import UTC, datetime, timedelta
 
+import httpx
 from alembic import command
 from alembic.config import Config
 
 from apps.api.app.db import create_db_engine
 from fdre.ingestion.filing_discovery import discover_filings
-from fdre.ingestion.import_budget import MONTHLY_LIMIT_CENTS, projected_spend_cents
+from fdre.ingestion.import_budget import MONTHLY_LIMIT_CENTS, fetch_invoice, projected_spend_cents
 from fdre.ingestion.sec_client import SECClient
 from fdre.ingestion.weekly_filings import previous_weekday, weekly_import
 from scripts.ingestion.ingestion_lock import serialized_ingestion
 
 
-def _within_budget(now: datetime) -> bool:
+def _within_budget(*, verify_only: bool) -> bool:
+    org_id = os.getenv("NEON_ORG_ID", "")
+    api_key = os.getenv("NEON_BILLING_API_KEY", "")
     try:
-        forecast = projected_spend_cents(os.getenv("NEON_BILLING_SNAPSHOT", ""), now=now)
-    except ValueError:
-        print("::warning::Import paused. A current Neon billing snapshot is required.")
+        invoice = fetch_invoice(org_id=org_id, api_key=api_key)
+        forecast = projected_spend_cents(invoice, now=datetime.now(UTC))
+    except (httpx.HTTPError, ValueError) as error:
+        # Keep the billing response and credentials out of public workflow logs.
+        if not org_id or not api_key:
+            reason = "Set NEON_ORG_ID and NEON_BILLING_API_KEY."
+        elif isinstance(error, httpx.HTTPStatusError):
+            reason = f"Neon billing returned HTTP {error.response.status_code}."
+        else:
+            reason = "Current Neon billing data could not be verified."
+        if verify_only:
+            raise SystemExit(reason) from None
+        print(f"::warning::Import paused. {reason}")
         return False
+
     if forecast > MONTHLY_LIMIT_CENTS:
         print("::warning::Import paused. Projected monthly Neon spending exceeds $10.")
         return False
@@ -32,9 +46,15 @@ def _within_budget(now: datetime) -> bool:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--publish", action="store_true", help="Process one weekly batch")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--publish", action="store_true", help="Process one weekly batch")
+    mode.add_argument("--check-budget", action="store_true", help="Check Neon without importing")
     args = parser.parse_args()
     now = datetime.now(UTC)
+    if args.check_budget:
+        if _within_budget(verify_only=True):
+            print("Neon billing verified. Forecast within budget.")
+        return
     through = previous_weekday(now.date())
     if args.publish:
         if os.getenv("KEYWORD_IMPORT_MONTH") != now.strftime("%Y-%m"):
@@ -42,7 +62,7 @@ def main() -> None:
         if now.weekday() != 5:
             parser.error("Weekly imports run on Saturdays in UTC")
     with SECClient.from_settings() as client:
-        if not args.publish or not _within_budget(now):
+        if not args.publish or not _within_budget(verify_only=False):
             start = through - timedelta(days=6)
             filings = discover_filings(client, filed_from=start, filed_to=through)
             print(f"SEC index {start} through {through} (reports found: {len(filings)})")
