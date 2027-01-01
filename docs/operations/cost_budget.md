@@ -90,7 +90,15 @@ verification. Open the run summary in **SEC filing checks** for the results.
 A paused or empty import has no batch to verify.
 
 GitHub can [delay or drop scheduled runs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
-For a Saturday that needs a backup, set the `filing-import-standby` environment
+For a Saturday that needs a backup, first confirm that Railway deployed the
+latest commit on `main`. [Railway waits for GitHub Actions](https://docs.railway.com/deployments/github-autodeploys#wait-for-ci)
+and skips the deployment after two hours. Starting a long timer on the same
+commit before deployment finishes can cause that timeout. Both the backup
+and verification timers check the API deployment first. If GitHub cannot
+confirm it, the run summary explains why the timer was skipped. The scheduled
+import still follows its usual budget checks.
+
+Set the `filing-import-standby` environment
 wait timer to the minutes remaining until 10:27 UTC that Saturday. Then run
 **SEC filing checks** on `main` with `backup_date` set to the verification date.
 Leave the billing-only option off. Check that the run is waiting on GitHub.

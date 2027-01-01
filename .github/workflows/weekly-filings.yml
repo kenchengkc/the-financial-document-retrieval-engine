@@ -20,10 +20,36 @@ permissions:
   contents: read
 
 jobs:
-  standby:
+  backup_ready:
     if: >-
       github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
       !inputs.check_budget && inputs.backup_date != '' && inputs.backup_date == vars.KEYWORD_VERIFY_DATE
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      statuses: read
+    outputs:
+      deployed: ${{ steps.railway.outputs.deployed }}
+    steps:
+      # Railway waits for workflows on this commit. A long timer would block deployment.
+      - name: Check the API deployment before starting the backup timer
+        id: railway
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: &check_deployment |
+          if gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status" |
+            jq -e 'any(.statuses[]; .context == "thefdre - thefdre-api" and .state == "success")' >/dev/null; then
+            echo "deployed=true" >> "$GITHUB_OUTPUT"
+          else
+            message="Railway has not confirmed deployment of this commit. Skipping the timer to avoid blocking deployment."
+            echo "::warning::$message"
+            echo "**$message**" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  standby:
+    needs: backup_ready
+    if: needs.backup_ready.outputs.deployed == 'true'
     environment: filing-import-standby
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -48,12 +74,14 @@ jobs:
     permissions:
       contents: read
       actions: read
+      statuses: read
     runs-on: ubuntu-latest
     timeout-minutes: 12
     outputs:
       run_key: ${{ steps.publish.outputs.run_key }}
       started_at: ${{ steps.publish.outputs.started_at }}
       completed_at: ${{ steps.publish.outputs.completed_at }}
+      deployed: ${{ steps.railway.outputs.deployed }}
     env:
       PAID_EMBEDDING_INDEXING_ENABLED: "false"
     steps:
@@ -134,13 +162,22 @@ jobs:
         if: steps.publish.outcome == 'success' && steps.publish.outputs.budget_checked == 'true'
         run: echo "The Saturday check is complete. No backup attempt is needed."
 
+      - name: Check the API deployment before starting the verification timer
+        id: railway
+        if: >-
+          steps.publish.outputs.run_key != '' && vars.KEYWORD_VERIFY_DATE != '' &&
+          startsWith(steps.publish.outputs.started_at, format('{0}T', vars.KEYWORD_VERIFY_DATE))
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: *check_deployment
+
   verify:
     name: Verify the selected import
     needs: filings
     if: >-
       !cancelled() && needs.filings.result == 'success' && needs.filings.outputs.run_key != '' &&
-      vars.KEYWORD_VERIFY_DATE != '' &&
-      startsWith(needs.filings.outputs.started_at, format('{0}T', vars.KEYWORD_VERIFY_DATE))
+      needs.filings.outputs.deployed == 'true'
     # The environment waits 255 minutes for Neon to publish the following hour.
     environment: filing-import-verification
     runs-on: ubuntu-latest

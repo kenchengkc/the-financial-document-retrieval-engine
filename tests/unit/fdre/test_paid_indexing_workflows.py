@@ -152,11 +152,17 @@ def test_verification_only_reads_one_selected_import() -> None:
     assert job["environment"] == "filing-import-verification"
     assert "needs.filings.result == 'success'" in job["if"]
     assert "needs.filings.outputs.run_key != ''" in job["if"]
+    assert "needs.filings.outputs.deployed == 'true'" in job["if"]
+    filings = workflow["jobs"]["filings"]
+    assert filings["outputs"]["deployed"] == "${{ steps.railway.outputs.deployed }}"
+    check = next(s for s in filings["steps"] if s.get("id") == "railway")
+    assert "steps.publish.outputs.run_key != ''" in check["if"]
     date_gate = (
-        "startsWith(needs.filings.outputs.started_at, "
+        "startsWith(steps.publish.outputs.started_at, "
         "format('{0}T', vars.KEYWORD_VERIFY_DATE))"
     )
-    assert date_gate in job["if"]
+    assert date_gate in check["if"]
+    assert check["run"] == workflow["jobs"]["backup_ready"]["steps"][0]["run"]
     assert job["env"] == {"PAID_EMBEDDING_INDEXING_ENABLED": "false"}
     assert "VOYAGE_API_KEY" not in str(workflow)
     assert "--publish" not in str(job)
@@ -168,6 +174,47 @@ def test_verification_only_reads_one_selected_import() -> None:
         "DATABASE_URL": "${{ secrets.DATABASE_URL_DIRECT }}",
         "IMPORT_RUN_KEY": "${{ needs.filings.outputs.run_key }}",
     }
+
+
+@pytest.mark.parametrize("state", ["pending", "failure", "unavailable", "success"])
+def test_backup_waits_only_after_railway_deploys(tmp_path: Path, state: str) -> None:
+    jobs = _workflow("weekly-filings.yml")["jobs"]
+    ready = jobs["backup_ready"]
+    assert ready["permissions"] == {"statuses": "read"}
+    assert "inputs.backup_date == vars.KEYWORD_VERIFY_DATE" in ready["if"]
+    assert "!inputs.check_budget" in ready["if"]
+    assert "github.ref == 'refs/heads/main'" in ready["if"]
+    assert jobs["standby"]["needs"] == "backup_ready"
+    assert jobs["standby"]["if"] == "needs.backup_ready.outputs.deployed == 'true'"
+
+    output = tmp_path / "output"
+    summary = tmp_path / "summary"
+    stub = """
+gh() {
+  [[ "$2" == "repos/owner/fdre/commits/selected/status" ]] || return 1
+  [[ "$STATE" != unavailable ]] || return 1
+  printf '{"statuses":[{"context":"Vercel","state":"success"},
+    {"context":"thefdre - thefdre-api","state":"%s"}]}' "$STATE"
+}
+"""
+    subprocess.run(
+        ["bash", "-eo", "pipefail", "-c", stub + ready["steps"][0]["run"]],
+        env={
+            "PATH": os.environ["PATH"],
+            "GITHUB_REPOSITORY": "owner/fdre",
+            "GITHUB_SHA": "selected",
+            "GITHUB_OUTPUT": str(output),
+            "GITHUB_STEP_SUMMARY": str(summary),
+            "STATE": state,
+        },
+        check=True,
+    )
+    if state == "success":
+        assert output.read_text().strip() == "deployed=true"
+        assert not summary.exists()
+    else:
+        assert not output.exists()
+        assert "Skipping the timer" in summary.read_text()
 
 
 @pytest.mark.parametrize(
@@ -190,9 +237,6 @@ def test_backup_timer_only_releases_on_requested_saturday(
     assert filings["concurrency"]["cancel-in-progress"] == "false"
     assert "needs.standby.result == 'success'" in filings["if"]
     assert standby["environment"] == "filing-import-standby"
-    assert "inputs.backup_date == vars.KEYWORD_VERIFY_DATE" in standby["if"]
-    assert "!inputs.check_budget" in standby["if"]
-    assert "github.ref == 'refs/heads/main'" in standby["if"]
     assert "secrets." not in str(standby)
     date = f"""
 date() {{ case "$2" in +%F) echo {day};; +%u) echo {weekday};; *) echo {time};; esac; }}
