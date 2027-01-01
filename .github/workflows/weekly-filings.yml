@@ -36,12 +36,10 @@ jobs:
         if: steps.mode.outputs.publish != 'true'
         run: python -m scripts.ingestion.weekly_filings
 
-      - name: Import new filings for keyword search
+      - name: Check the Neon budget before importing new filings
         if: steps.mode.outputs.publish == 'true'
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT }}
           KEYWORD_IMPORT_MONTH: ${{ vars.KEYWORD_IMPORT_MONTH }}
-        run: |
-          test -n "$DATABASE_URL"
-          alembic current --check-heads
-          python -m scripts.ingestion.weekly_filings --publish
+          NEON_BILLING_SNAPSHOT: ${{ secrets.NEON_BILLING_SNAPSHOT }}
+        run: python -m scripts.ingestion.weekly_filings --publish

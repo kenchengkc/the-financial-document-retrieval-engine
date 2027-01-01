@@ -124,6 +124,19 @@ def test_paid_manual_input_defaults_off_and_price_reaches_ingest_job(
     assert priced_env.get("EMBEDDING_COST_PER_MILLION_TOKENS") == "0.12"
 
 
+def test_weekly_keyword_import_checks_budget_before_database_work() -> None:
+    job = _workflow("weekly-filings.yml")["jobs"]["filings"]
+    assert job["env"]["PAID_EMBEDDING_INDEXING_ENABLED"] == "false"
+    assert "VOYAGE_API_KEY" not in str(job)
+    assert "DATABASE_URL" not in job["env"]
+    database_steps = [step for step in job["steps"] if "DATABASE_URL" in step.get("env", {})]
+    assert len(database_steps) == 1
+    step = database_steps[0]
+    assert step["if"] == "steps.mode.outputs.publish == 'true'"
+    assert step["env"]["NEON_BILLING_SNAPSHOT"] == "${{ secrets.NEON_BILLING_SNAPSHOT }}"
+    assert step["run"].strip() == "python -m scripts.ingestion.weekly_filings --publish"
+
+
 def test_chained_batch_does_not_inherit_paid_approval(tmp_path: Path) -> None:
     workflow = _workflow("sp500-ingest.yml")
     step = next(

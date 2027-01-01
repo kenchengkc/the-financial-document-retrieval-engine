@@ -40,18 +40,30 @@ provider tokenization, query usage, retries, and taxes can differ from those est
 the past week and uses no database or model credentials. Run it locally with
 `SEC_USER_AGENT` set and `python -m scripts.ingestion.weekly_filings`.
 
-Saturday imports default to off. After reviewing the [pilot](../evaluations/weekly_filings.md)
-and the current month's costs, set the GitHub Actions repository variable
-`KEYWORD_IMPORT_MONTH` to the current UTC month in `YYYY-MM` format only if
-projected total spending including these imports stays below $10. Clear it to
-pause imports. Approval expires at month end. The importer checks the month
-again before opening a database connection. It never receives Voyage credentials.
-Keep the older paid ingestion workflows disabled.
+Saturday imports default to off. Set the GitHub Actions repository variable
+`KEYWORD_IMPORT_MONTH` to the approved UTC month in `YYYY-MM` format. Clear it
+to pause imports. Approval expires at month end. Keep the older paid ingestion
+workflows disabled. The weekly job receives no Voyage key.
 
-Allow for up to five 12-minute jobs in a month, database idle time, storage
-growth and other users of the project. The month check does not read the
-Neon invoice or cap unrelated spending. If the forecast is uncertain, leave
-the variable unset. A daily index check alone does not change search results.
+Before opening PostgreSQL, the importer estimates the full month's Neon bill
+from spending so far. It allows for two hours of billing delay and adds
+[29 cents per remaining Saturday](../evaluations/weekly_filings.md#planning-a-five-saturday-month),
+including today's run. Earlier imports already count toward the observed rate,
+so the estimate can run high. If it exceeds $10, the job checks the SEC index
+only and tries again the next approved Saturday. Search and Screen keep using
+the existing filings. Other usage can still push the bill above $10.
+
+The scheduled task **Refresh the Neon budget for weekly filing imports** runs
+on the operator's Mac at 08:15 UTC on Saturdays. It reads the organization's
+[current invoice](https://neon.com/docs/introduction/spending-limits) through
+the connected Neon account. It copies only `current_usage_cents`,
+`usage_observed_at` and `period_ends_at` as JSON into the GitHub Actions secret
+`NEON_BILLING_SNAPSHOT`. GitHub needs no Neon account key.
+
+If the Mac misses the refresh, the job skips the import. It also skips missing,
+invalid or wrong-month data and observations more than six hours old. Check
+the workflow warning, the Mac's schedule and the secret's update time. Restore
+the Neon or GitHub sign-in if needed. Never reuse a previous week's timestamp.
 
 Each approved run compares SEC filing IDs with existing records. It processes
 newer reports first, up to 64 filings, 50,000 passages or 128 MiB of source

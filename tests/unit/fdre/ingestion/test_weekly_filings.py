@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import json
 import sys
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from unittest.mock import ANY, Mock
 
 import httpx
 import pytest
@@ -175,3 +177,52 @@ def test_first_check_in_january_uses_the_last_published_quarter() -> None:
     assert weekly.previous_weekday(date(2027, 1, 2)) == date(2026, 12, 31)
     assert weekly.previous_weekday(date(2027, 1, 4)) == date(2026, 12, 31)
     assert weekly.previous_weekday(date(2027, 1, 5)) == date(2027, 1, 4)
+
+
+@pytest.mark.parametrize("snapshot", ["", "private invalid snapshot", "stale", "over", "within"])
+def test_saturday_budget_before_any_database_access(
+    snapshot: str,
+    engine: Engine,
+    client: SECClient,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    now = datetime(2027, 1, 16, 15, tzinfo=UTC)
+    clock = Mock()
+    clock.now.return_value = now
+    monkeypatch.setattr(cli, "datetime", clock)
+    monkeypatch.setattr(sys, "argv", ["weekly_filings", "--publish"])
+    monkeypatch.setattr(SECClient, "from_settings", lambda: client)
+    monkeypatch.setattr(cli, "previous_weekday", lambda _: DAY)
+    monkeypatch.setenv("KEYWORD_IMPORT_MONTH", "2027-01")
+    monkeypatch.setenv("DATABASE_URL", "sqlite+pysqlite:///:memory:")
+    if snapshot in {"over", "within", "stale"}:
+        snapshot_json = json.dumps(
+            {
+                "current_usage_cents": 457 if snapshot == "over" else 456,
+                "usage_observed_at": "2027-01-09T14:00:00Z"
+                if snapshot == "stale"
+                else "2027-01-16T14:00:00Z",
+                "period_ends_at": "2027-02-01T00:00:00Z",
+            }
+        )
+    else:
+        snapshot_json = snapshot
+    monkeypatch.setenv("NEON_BILLING_SNAPSHOT", snapshot_json)
+    schema_check = Mock()
+    create_engine = Mock(return_value=engine)
+    monkeypatch.setattr("alembic.command.current", schema_check)
+    monkeypatch.setattr(cli, "create_db_engine", create_engine)
+    cli.main()
+
+    output = capsys.readouterr().out
+    assert "private" not in output
+    if snapshot == "within":
+        schema_check.assert_called_once_with(ANY, check_heads=True)
+        create_engine.assert_called_once()
+        assert '"added": 2' in output
+    else:
+        assert "Import paused" in output
+        assert "reports found: 2" in output
+        schema_check.assert_not_called()
+        create_engine.assert_not_called()

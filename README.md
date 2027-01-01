@@ -34,9 +34,11 @@ These counts come from the live [coverage](https://api.thefdre.com/coverage) and
 passages, so text search does not reach them.
 
 FDRE checks the SEC daily for new 10-Ks and 10-Qs. The [weekly import](docs/operations/cost_budget.md#weekly-filing-imports)
-runs only in months with an approved budget. New reports can match keywords
-in search and Screen before a manual update adds them to semantic search.
-[Three-filing pilot](docs/evaluations/weekly_filings.md) · [Earlier snapshots](docs/evaluations/eval_results.md#current-production-snapshot)
+runs only in approved months. It pauses if the projected Neon bill exceeds $10
+or current billing data is unavailable. Search and Screen still work with
+existing filings. New reports can match keywords before a manual update adds
+them to semantic search.
+[Import benchmarks](docs/evaluations/weekly_filings.md) · [Earlier snapshots](docs/evaluations/eval_results.md#current-production-snapshot)
 
 ## Architecture
 
