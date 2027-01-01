@@ -145,6 +145,31 @@ def test_weekly_keyword_import_checks_budget_before_database_work() -> None:
     assert set(verify["env"]) == {"NEON_ORG_ID", "NEON_BILLING_API_KEY"}
 
 
+def test_verification_only_reads_one_scheduled_import() -> None:
+    workflow = _workflow("weekly-filings.yml")
+    job = workflow["jobs"]["verify"]
+    assert job["needs"] == "filings"
+    assert job["environment"] == "filing-import-verification"
+    assert "github.event_name == 'schedule'" in job["if"]
+    assert "needs.filings.outputs.run_key != ''" in job["if"]
+    date_gate = (
+        "startsWith(needs.filings.outputs.started_at, "
+        "format('{0}T', vars.KEYWORD_VERIFY_DATE))"
+    )
+    assert date_gate in job["if"]
+    assert job["env"] == {"PAID_EMBEDDING_INDEXING_ENABLED": "false"}
+    assert "VOYAGE_API_KEY" not in str(workflow)
+    assert "--publish" not in str(job)
+    usage, search = [step for step in job["steps"] if "run" in step]
+    assert usage["run"].endswith("verify_weekly_filings usage")
+    assert "DATABASE_URL" not in usage["env"]
+    assert search["run"].endswith("verify_weekly_filings search")
+    assert search["env"] == {
+        "DATABASE_URL": "${{ secrets.DATABASE_URL_DIRECT }}",
+        "IMPORT_RUN_KEY": "${{ needs.filings.outputs.run_key }}",
+    }
+
+
 def test_chained_batch_does_not_inherit_paid_approval(tmp_path: Path) -> None:
     workflow = _workflow("sp500-ingest.yml")
     step = next(

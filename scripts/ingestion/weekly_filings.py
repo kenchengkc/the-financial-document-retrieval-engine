@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 
 import httpx
 from alembic import command
@@ -63,6 +64,8 @@ def main() -> None:
             parser.error("Weekly imports run on Saturdays in UTC")
     with SECClient.from_settings() as client:
         if not args.publish or not _within_budget(verify_only=False):
+            if args.publish and (summary := os.getenv("GITHUB_STEP_SUMMARY")):
+                Path(summary).write_text("Import paused by the Neon budget check. No new batch.\n")
             start = through - timedelta(days=6)
             filings = discover_filings(client, filed_from=start, filed_to=through)
             print(f"SEC index {start} through {through} (reports found: {len(filings)})")
@@ -78,6 +81,18 @@ def main() -> None:
                 raise SystemExit("Another import holds the ingestion lock")
             result = weekly_import(engine, client, through=through)
         print(json.dumps(result))
+        if summary := os.getenv("GITHUB_STEP_SUMMARY"):
+            message = (
+                "Already checked this period. No new batch."
+                if result.get("status") == "already_checked"
+                else f"Imported {result['added']} filings. Deferred {result['deferred']}."
+            )
+            Path(summary).write_text(message + "\n")
+        if result.get("run_key") and (output := os.getenv("GITHUB_OUTPUT")):
+            with Path(output).open("a") as stream:
+                print(f"run_key={result['run_key']}", file=stream)
+                print(f"started_at={now.isoformat()}", file=stream)
+                print(f"completed_at={datetime.now(UTC).isoformat()}", file=stream)
 
 
 if __name__ == "__main__":

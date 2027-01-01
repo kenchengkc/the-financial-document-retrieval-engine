@@ -21,6 +21,10 @@ jobs:
   filings:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    outputs:
+      run_key: ${{ steps.publish.outputs.run_key }}
+      started_at: ${{ steps.publish.outputs.started_at }}
+      completed_at: ${{ steps.publish.outputs.completed_at }}
     env:
       PAID_EMBEDDING_INDEXING_ENABLED: "false"
     steps:
@@ -50,6 +54,7 @@ jobs:
         run: python -m scripts.ingestion.weekly_filings
 
       - name: Check the Neon budget before importing new filings
+        id: publish
         if: steps.mode.outputs.publish == 'true'
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT }}
@@ -58,3 +63,36 @@ jobs:
           NEON_ORG_ID: ${{ vars.NEON_ORG_ID }}
           NEON_BILLING_API_KEY: ${{ secrets.NEON_BILLING_API_KEY }}
         run: python -m scripts.ingestion.weekly_filings --publish
+
+  verify:
+    name: Verify the selected import
+    needs: filings
+    if: >-
+      github.event_name == 'schedule' && needs.filings.outputs.run_key != '' &&
+      vars.KEYWORD_VERIFY_DATE != '' &&
+      startsWith(needs.filings.outputs.started_at, format('{0}T', vars.KEYWORD_VERIFY_DATE))
+    # The environment waits 255 minutes for Neon to publish the following hour.
+    environment: filing-import-verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PAID_EMBEDDING_INDEXING_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-python
+
+      - name: Measure Neon usage before checking search
+        env:
+          NEON_ORG_ID: ${{ vars.NEON_ORG_ID }}
+          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
+          NEON_BILLING_API_KEY: ${{ secrets.NEON_BILLING_API_KEY }}
+          IMPORT_STARTED_AT: ${{ needs.filings.outputs.started_at }}
+          IMPORT_COMPLETED_AT: ${{ needs.filings.outputs.completed_at }}
+        run: python -m scripts.ingestion.verify_weekly_filings usage
+
+      - name: Check the batch, Search, Screen and indexing
+        if: ${{ !cancelled() }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT }}
+          IMPORT_RUN_KEY: ${{ needs.filings.outputs.run_key }}
+        run: python -m scripts.ingestion.verify_weekly_filings search

@@ -81,6 +81,28 @@ job after resolving the failure. Replaying a completed check skips the batch.
 The text importer leaves Company Facts on its own schedule. Financial filters
 still require reported figures for the latest period.
 
+### Verify one import on GitHub
+
+Set the Actions variables `KEYWORD_VERIFY_DATE` to a Saturday in UTC
+(`YYYY-MM-DD`) and `NEON_PROJECT_ID` to the project that holds the filings.
+The date expires on its own. Only a scheduled run that adds filings on that
+date starts verification. Open the run summary in **SEC filing checks** for
+the results. A paused or empty import has no batch to verify.
+
+The `filing-import-verification` environment uses a 255-minute
+[wait timer](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#wait-timer).
+GitHub waits without holding a runner. The job reads
+[hourly usage](https://neon.com/docs/guides/consumption-metrics) before it opens
+PostgreSQL. Those hours include other project traffic. The estimate uses
+[Launch rates](https://neon.com/docs/introduction/plans) for compute and 31 days
+of added storage. The monthly forecast includes the full Saturday reserve.
+
+The job checks every new filing against the import record in a read-only
+transaction, even if billing data is late. It tests one new 10-K and one
+10-Q when available, with up to four requests to Search and Screen. These
+requests can incur normal query costs. The job has no Voyage key and cannot
+index filings. A missing match or incomplete usage report fails verification.
+
 ## Budget guardrails
 
 | Level | Monthly recurring spend | Action |

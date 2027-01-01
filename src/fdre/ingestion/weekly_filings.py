@@ -81,7 +81,7 @@ def prepare_batch(
 
 
 def publish_batch(
-    session: Session, batch: Sequence[PreparedKeywordFiling], *, started_at: datetime
+    session: Session, batch: Sequence[PreparedKeywordFiling], *, started_at: datetime, run_key: str
 ) -> int:
     """Commit the run receipt, coverage and passages together in the caller's transaction."""
     additions: dict[str, list[int]] = defaultdict(list)
@@ -99,7 +99,7 @@ def publish_batch(
     passages = sum(sum(counts) for counts in additions.values())
     session.add(
         IngestionRun(
-            run_key=uuid4().hex,
+            run_key=run_key,
             pipeline="keyword_filings",
             status="completed",
             config_json={"accessions": accessions},
@@ -142,11 +142,12 @@ def weekly_import(engine: Engine, client: SECClient, *, through: date) -> dict[s
     batch = prepare_batch(missing, client)
     deferred = missing[len(batch) :]
     resume = min(end, deferred[-1].filing_date) if deferred else end
+    run_key = uuid4().hex
     before_write = perf_counter()
     with Session(engine) as session, session.begin():
         if engine.dialect.name == "postgresql":
             session.execute(text("SET LOCAL statement_timeout = '30s'"))
-        added = publish_batch(session, batch, started_at=started)
+        added = publish_batch(session, batch, started_at=started, run_key=run_key)
         write_metric_snapshot(
             session,
             metric_key=CHECKPOINT,
@@ -161,6 +162,7 @@ def weekly_import(engine: Engine, client: SECClient, *, through: date) -> dict[s
         "resume": resume.isoformat(),
         "found": len(filings),
         "added": added,
+        "run_key": run_key if added else "",
         "deferred": len(deferred),
         "write_ms": round((perf_counter() - before_write) * 1000),
     }

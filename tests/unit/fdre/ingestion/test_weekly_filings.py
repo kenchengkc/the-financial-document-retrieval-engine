@@ -89,7 +89,8 @@ def test_weekly_import_resumes_same_day_backlog_without_duplicate_writes(
     monkeypatch.setattr(weekly, "MAX_FILINGS", 1)
     first = weekly.weekly_import(engine, client, through=DAY)
     assert first["added"] == first["deferred"] == 1
-    assert weekly.weekly_import(engine, client, through=DAY)["added"] == 0
+    replay = weekly.weekly_import(engine, client, through=DAY)
+    assert replay["added"] == 0 and not replay.get("run_key")
     assert weekly.weekly_import(engine, client, through=DAY + timedelta(days=7))["added"] == 1
     assert weekly.weekly_import(engine, client, through=DAY + timedelta(days=14))["added"] == 0
     with Session(engine) as session:
@@ -185,6 +186,7 @@ def test_first_check_in_january_uses_the_last_published_quarter() -> None:
 )
 def test_saturday_budget_before_any_database_access(
     snapshot: str,
+    tmp_path: Path,
     engine: Engine,
     client: SECClient,
     monkeypatch: pytest.MonkeyPatch,
@@ -198,6 +200,10 @@ def test_saturday_budget_before_any_database_access(
     monkeypatch.setattr(SECClient, "from_settings", lambda: client)
     monkeypatch.setattr(cli, "previous_weekday", lambda _: DAY)
     monkeypatch.setenv("KEYWORD_IMPORT_MONTH", "2027-01")
+    receipt = tmp_path / "outputs"
+    summary = tmp_path / "summary"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(receipt))
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
     monkeypatch.setenv("DATABASE_URL", "sqlite+pysqlite:///:memory:")
     monkeypatch.setenv("NEON_ORG_ID", "org-example")
     monkeypatch.setenv("NEON_BILLING_API_KEY", "" if snapshot == "missing" else "private-token")
@@ -235,8 +241,18 @@ def test_saturday_budget_before_any_database_access(
         schema_check.assert_called_once_with(ANY, check_heads=True)
         create_engine.assert_called_once()
         assert '"added": 2' in output
+        with Session(engine) as session:
+            run_key = session.scalars(select(IngestionRun.run_key)).one()
+        assert receipt.read_text().splitlines() == [
+            f"run_key={run_key}",
+            f"started_at={now.isoformat()}",
+            f"completed_at={now.isoformat()}",
+        ]
+        assert "Imported 2" in summary.read_text()
     else:
         assert "Import paused" in output
+        assert "Import paused" in summary.read_text()
+        assert not receipt.exists()
         assert "reports found: 2" in output
         schema_check.assert_not_called()
         create_engine.assert_not_called()
