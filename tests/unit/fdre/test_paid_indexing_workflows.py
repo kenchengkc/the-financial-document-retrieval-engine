@@ -145,12 +145,12 @@ def test_weekly_keyword_import_checks_budget_before_database_work() -> None:
     assert set(verify["env"]) == {"NEON_ORG_ID", "NEON_BILLING_API_KEY"}
 
 
-def test_verification_only_reads_one_scheduled_import() -> None:
+def test_verification_only_reads_one_selected_import() -> None:
     workflow = _workflow("weekly-filings.yml")
     job = workflow["jobs"]["verify"]
     assert job["needs"] == "filings"
     assert job["environment"] == "filing-import-verification"
-    assert "github.event_name == 'schedule'" in job["if"]
+    assert "needs.filings.result == 'success'" in job["if"]
     assert "needs.filings.outputs.run_key != ''" in job["if"]
     date_gate = (
         "startsWith(needs.filings.outputs.started_at, "
@@ -168,6 +168,122 @@ def test_verification_only_reads_one_scheduled_import() -> None:
         "DATABASE_URL": "${{ secrets.DATABASE_URL_DIRECT }}",
         "IMPORT_RUN_KEY": "${{ needs.filings.outputs.run_key }}",
     }
+
+
+@pytest.mark.parametrize(
+    ("day", "time", "weekday", "accepted"),
+    [
+        ("2027-01-02", "0926", "6", False),
+        ("2027-01-02", "0927", "6", True),
+        ("2027-01-02", "1027", "6", True),
+        ("2027-01-03", "1027", "7", False),
+        ("2027-01-09", "1027", "6", False),
+    ],
+)
+def test_backup_timer_only_releases_on_requested_saturday(
+    day: str, time: str, weekday: str, accepted: bool
+) -> None:
+    workflow = _workflow("weekly-filings.yml")
+    standby = workflow["jobs"]["standby"]
+    assert "concurrency" not in workflow
+    filings = workflow["jobs"]["filings"]
+    assert filings["concurrency"]["cancel-in-progress"] == "false"
+    assert "needs.standby.result == 'success'" in filings["if"]
+    assert standby["environment"] == "filing-import-standby"
+    assert "inputs.backup_date == vars.KEYWORD_VERIFY_DATE" in standby["if"]
+    assert "!inputs.check_budget" in standby["if"]
+    assert "github.ref == 'refs/heads/main'" in standby["if"]
+    assert "secrets." not in str(standby)
+    date = f"""
+date() {{ case "$2" in +%F) echo {day};; +%u) echo {weekday};; *) echo {time};; esac; }}
+"""
+    result = subprocess.run(
+        ["bash", "-e", "-c", date + "\n" + standby["steps"][0]["run"]],
+        env={"BACKUP_DATE": "2027-01-02"},
+        capture_output=True,
+    )
+    assert (result.returncode == 0) == accepted
+
+
+@pytest.mark.parametrize(
+    ("trigger", "prior", "expected"),
+    [
+        ("manual", "none", ""),
+        ("daily", "none", ""),
+        ("saturday", "none", "publish=true"),
+        ("backup", "none", "publish=true"),
+        ("backup", "failed", "publish=true"),
+        ("backup", "skipped", "publish=true"),
+        ("backup", "success", "duplicate=true"),
+        ("saturday", "success", "duplicate=true"),
+        ("backup", "unavailable", ""),
+        ("backup", "retry", "duplicate=true"),
+        ("backup", "expired", ""),
+    ],
+)
+def test_only_one_import_attempt_after_a_successful_check(
+    tmp_path: Path, trigger: str, prior: str, expected: str
+) -> None:
+    workflow = _workflow("weekly-filings.yml")
+    mode = next(s for s in workflow["jobs"]["filings"]["steps"] if s.get("id") == "mode")
+    saturday = workflow["on"]["schedule"][1]["cron"]
+    assert mode["env"]["SATURDAY"] == "${{ github.event.schedule == '" + saturday + "' }}"
+    assert saturday == "27 9 * * 6"
+    marker = next(
+        step
+        for step in workflow["jobs"]["filings"]["steps"]
+        if step.get("name") == "Finish Saturday check"
+    )
+    assert "steps.publish.outputs.budget_checked == 'true'" in marker["if"]
+    assert "steps.publish.outcome == 'success'" in marker["if"]
+    output = tmp_path / "output"
+    output.touch()
+    summary = tmp_path / "summary"
+    # A completed billing-only run must never count as the Saturday import.
+    stubs = r"""
+date() { if [[ $2 == +%F ]]; then echo 2027-01-02; else echo 6; fi; }
+sleep() { touch "$GITHUB_OUTPUT.retry"; }
+gh() {
+  [[ $PRIOR != unavailable ]] || return 1
+  if [[ $PRIOR == retry ]]; then
+    [[ -f "$GITHUB_OUTPUT.retry" ]] || return 1
+    PRIOR=success
+  fi
+  case "$2" in
+    */workflows/*)
+      echo '{"workflow_runs":[
+        {"id":1,"event":"workflow_dispatch","display_title":"SEC filing checks"},
+        {"id":2,"event":"schedule","created_at":"2027-01-02T09:27:00Z"},
+        {"id":3,"event":"workflow_dispatch","display_title":"Filing backup for 2027-01-02"}
+      ]}' ;;
+    */runs/1/jobs|*/runs/"$GITHUB_RUN_ID"/jobs) return 1 ;;
+    */jobs)
+      if [[ $PRIOR == none ]]; then echo '{"jobs":[]}'; return; fi
+      echo '{"jobs":[{"steps":[{"name":"Finish Saturday check",
+      "conclusion":"'"$PRIOR"'"}]}]}' ;;
+    *) return 1 ;;
+  esac
+}
+"""
+    result = subprocess.run(
+        ["bash", "-eo", "pipefail", "-c", stubs + mode["run"]],
+        env={
+            "PATH": os.environ["PATH"],
+            "APPROVED_MONTH": "2026-12" if prior == "expired" else "2027-01",
+            "VERIFY_DATE": "2027-01-02",
+            "BACKUP_DATE": "2027-01-02" if trigger == "backup" else "",
+            "SATURDAY": str(trigger == "saturday").lower(),
+            "GITHUB_REF": "refs/heads/main",
+            "GITHUB_RUN_ID": "3" if trigger == "backup" else "2",
+            "GITHUB_OUTPUT": str(output),
+            "GITHUB_STEP_SUMMARY": str(summary),
+            "PRIOR": prior,
+        },
+        capture_output=True,
+        text=True,
+    )
+    assert (result.returncode != 0) == (prior == "unavailable"), result.stderr
+    assert output.read_text().strip() == expected
 
 
 def test_chained_batch_does_not_inherit_paid_approval(tmp_path: Path) -> None:

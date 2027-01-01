@@ -39,6 +39,10 @@ def _within_budget(*, verify_only: bool) -> bool:
         print(f"::warning::Import paused. {reason}")
         return False
 
+    # A temporary billing failure leaves the backup free to check again.
+    if not verify_only and (output := os.getenv("GITHUB_OUTPUT")):
+        with Path(output).open("a") as stream:
+            print("budget_checked=true", file=stream)
     if forecast > MONTHLY_LIMIT_CENTS:
         print("::warning::Import paused. Projected monthly Neon spending exceeds $10.")
         return False

@@ -1,10 +1,16 @@
 name: SEC filing checks
+run-name: ${{ inputs.backup_date && format('Filing backup for {0}', inputs.backup_date) || 'SEC filing checks' }}
 
 on:
   schedule:
-    - cron: "27 9 * * *"
+    - cron: "27 9 * * 0-5"
+    - cron: "27 9 * * 6"
   workflow_dispatch:
     inputs:
+      backup_date:
+        description: "Optional Saturday backup after the GitHub timer (YYYY-MM-DD UTC)"
+        type: string
+        default: ""
       check_budget:
         description: "Verify Neon billing access and forecast without importing"
         type: boolean
@@ -13,12 +19,35 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: fdre-keyword-filings
-  cancel-in-progress: false
-
 jobs:
+  standby:
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      !inputs.check_budget && inputs.backup_date != '' && inputs.backup_date == vars.KEYWORD_VERIFY_DATE
+    environment: filing-import-standby
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Confirm the backup date after the wait
+        env:
+          BACKUP_DATE: ${{ inputs.backup_date }}
+        run: |
+          if [[ "$BACKUP_DATE" != "$(date -u +%F)" || "$(date -u +%u)" != 6 ]] || (( 10#$(date -u +%H%M) < 927 )); then
+            echo "::error::The timer expired outside the requested Saturday import window."
+            exit 1
+          fi
+
   filings:
+    needs: standby
+    if: ${{ !cancelled() && (!inputs.backup_date || needs.standby.result == 'success') }}
+    # Neither environment timer should hold the lock while another run is due.
+    concurrency:
+      group: fdre-keyword-filings
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 12
     outputs:
@@ -28,17 +57,53 @@ jobs:
     env:
       PAID_EMBEDDING_INDEXING_ENABLED: "false"
     steps:
-      - uses: actions/checkout@v6
-      - uses: ./.github/actions/setup-python
-
       - name: Choose the Saturday import only for a budgeted month
         id: mode
         env:
           APPROVED_MONTH: ${{ vars.KEYWORD_IMPORT_MONTH }}
+          VERIFY_DATE: ${{ vars.KEYWORD_VERIFY_DATE }}
+          BACKUP_DATE: ${{ inputs.backup_date }}
+          SATURDAY: ${{ github.event.schedule == '27 9 * * 6' }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: |
-          if [[ "$GITHUB_EVENT_NAME" == schedule && "$(date -u +%u)" == 6 && "$APPROVED_MONTH" == "$(date -u +%Y-%m)" ]]; then
-            echo "publish=true" >> "$GITHUB_OUTPUT"
+          today=$(date -u +%F)
+          if [[ "$GITHUB_REF" != refs/heads/main || "$(date -u +%u)" != 6 || "$APPROVED_MONTH" != "${today%-*}" ]]; then
+            exit 0
           fi
+          if [[ "$SATURDAY" != true && ( "$BACKUP_DATE" != "$today" || "$VERIFY_DATE" != "$today" ) ]]; then
+            exit 0
+          fi
+
+          # The scheduled run and the backup can arrive in either order.
+          if [[ "$VERIFY_DATE" == "$today" ]]; then
+            read_actions() {
+              local url="repos/$GITHUB_REPOSITORY/actions/$1"
+              local data
+              data=$(gh api "$url") || { sleep 5; data=$(gh api "$url") || return 1; }
+              printf '%s\n' "$data"
+            }
+            runs=$(read_actions "workflows/weekly-filings.yml/runs?branch=main&per_page=100" |
+              jq -r --arg day "$today" '.workflow_runs[] |
+                select((.event == "schedule" and (.created_at | startswith($day))) or
+                       .display_title == ("Filing backup for " + $day)) | .id')
+            for run in $runs; do
+              [[ "$run" != "$GITHUB_RUN_ID" ]] || continue
+              checked=$(read_actions "runs/$run/jobs" | jq -r '
+                any(.jobs[].steps[]?; .name == "Finish Saturday check" and .conclusion == "success")')
+              if [[ "$checked" == true ]]; then
+                echo "The filing check already finished in [run $run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$run)." >> "$GITHUB_STEP_SUMMARY"
+                echo "duplicate=true" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+            done
+          fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v6
+        if: steps.mode.outputs.duplicate != 'true'
+      - uses: ./.github/actions/setup-python
+        if: steps.mode.outputs.duplicate != 'true'
 
       - name: Verify Neon billing without importing
         if: github.event_name == 'workflow_dispatch' && inputs.check_budget
@@ -48,7 +113,7 @@ jobs:
         run: python -m scripts.ingestion.weekly_filings --check-budget
 
       - name: Check the SEC index without a database
-        if: steps.mode.outputs.publish != 'true' && !inputs.check_budget
+        if: steps.mode.outputs.duplicate != 'true' && steps.mode.outputs.publish != 'true' && !inputs.check_budget
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python -m scripts.ingestion.weekly_filings
@@ -64,11 +129,16 @@ jobs:
           NEON_BILLING_API_KEY: ${{ secrets.NEON_BILLING_API_KEY }}
         run: python -m scripts.ingestion.weekly_filings --publish
 
+      # The other run reads this step's conclusion, including a confirmed budget pause.
+      - name: Finish Saturday check
+        if: steps.publish.outcome == 'success' && steps.publish.outputs.budget_checked == 'true'
+        run: echo "The Saturday check is complete. No backup attempt is needed."
+
   verify:
     name: Verify the selected import
     needs: filings
     if: >-
-      github.event_name == 'schedule' && needs.filings.outputs.run_key != '' &&
+      !cancelled() && needs.filings.result == 'success' && needs.filings.outputs.run_key != '' &&
       vars.KEYWORD_VERIFY_DATE != '' &&
       startsWith(needs.filings.outputs.started_at, format('{0}T', vars.KEYWORD_VERIFY_DATE))
     # The environment waits 255 minutes for Neon to publish the following hour.

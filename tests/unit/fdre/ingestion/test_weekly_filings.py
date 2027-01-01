@@ -244,6 +244,7 @@ def test_saturday_budget_before_any_database_access(
         with Session(engine) as session:
             run_key = session.scalars(select(IngestionRun.run_key)).one()
         assert receipt.read_text().splitlines() == [
+            "budget_checked=true",
             f"run_key={run_key}",
             f"started_at={now.isoformat()}",
             f"completed_at={now.isoformat()}",
@@ -252,7 +253,10 @@ def test_saturday_budget_before_any_database_access(
     else:
         assert "Import paused" in output
         assert "Import paused" in summary.read_text()
-        assert not receipt.exists()
+        if snapshot == "over":
+            assert receipt.read_text().splitlines() == ["budget_checked=true"]
+        else:
+            assert not receipt.exists()
         assert "reports found: 2" in output
         schema_check.assert_not_called()
         create_engine.assert_not_called()

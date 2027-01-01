@@ -85,9 +85,23 @@ still require reported figures for the latest period.
 
 Set the Actions variables `KEYWORD_VERIFY_DATE` to a Saturday in UTC
 (`YYYY-MM-DD`) and `NEON_PROJECT_ID` to the project that holds the filings.
-The date expires on its own. Only a scheduled run that adds filings on that
-date starts verification. Open the run summary in **SEC filing checks** for
-the results. A paused or empty import has no batch to verify.
+The date expires on its own. Only a run that adds filings on that date starts
+verification. Open the run summary in **SEC filing checks** for the results.
+A paused or empty import has no batch to verify.
+
+GitHub can [delay or drop scheduled runs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+For a Saturday that needs a backup, set the `filing-import-standby` environment
+wait timer to the minutes remaining until 10:27 UTC that Saturday. Then run
+**SEC filing checks** on `main` with `backup_date` set to the verification date.
+Leave the billing-only option off. Check that the run is waiting on GitHub.
+Cancel that run to withdraw the backup.
+
+The timer releases the backup independently of the 09:27 schedule. Only one
+job at a time can check the import budget and write filings. A completed
+check or a confirmed budget pause makes the second job skip Neon. If billing
+was unavailable, the backup checks it again. The same Saturday, month and
+spending rules apply. The database checkpoint prevents a second batch for
+the same week.
 
 The `filing-import-verification` environment uses a 255-minute
 [wait timer](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#wait-timer).
