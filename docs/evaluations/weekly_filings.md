@@ -113,6 +113,42 @@ with twelve matching passages from one new filing went from two companies to
 six. These development checks do not measure production Voyage rankings or
 prove that each additional excerpt is relevant.
 
+## Exact phrases in ticker searches
+
+After the January 2 import, Search missed Nike's 10-Q and Agilent's 10-K in
+the first eight results. The keyword search found both passages first. Older
+reports with vectors could fill all 50 places before the final ranking step.
+
+For a single ticker, Search now keeps one place for a text-only passage if
+it contains the whole query and no such passage made the shortlist. The
+query must have at least three distinct search terms after common words are
+removed. Only the last place can change. The final ranker still decides
+which passages to show. The change adds no database queries or model calls.
+
+We compared against `290d407` on local PostgreSQL 16 with 64-dimensional
+hash vectors. For 26 of the 54 new reports we had an older filing from the
+same issuer in the local cache. We used one passage per new report and
+28,526 passages from 29 earlier reports. We chose six-word phrases with
+the weekly verification rule before comparing ranks. Each search used the
+ticker and the new filing's availability time.
+
+| Target in the first 50 passages before reranking | Previous | Revised |
+| --- | ---: | ---: |
+| New filing, at availability | 12/26 | 17/26 |
+| New filing, one second earlier | 0/26 | 0/26 |
+| Older filing, at the new filing's availability | 18/29 | 18/29 |
+
+The nine remaining new phrases included “financial statements”. Search
+inferred a section filter that excluded the source passage before ranking.
+All older targets kept their ranks. This test measures which passages reach
+the ranker. It cannot predict their final order in production.
+
+We also ran the 80 development questions against the reviewed excerpts
+alone and again with 10,480 text-only passages from 13 other filings. With
+reranking off, both versions returned identical top-ten results and scores
+for each collection. The expected excerpt appeared in 65 of 75 answerable
+searches, with a mean reciprocal rank of 0.860.
+
 ## Planning a five-Saturday month
 
 At the [Launch rate](https://neon.com/docs/introduction/plans), five minutes of

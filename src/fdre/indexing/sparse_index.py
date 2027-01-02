@@ -128,7 +128,7 @@ class PostgresFullTextIndexer:
         statement = select(Chunk).order_by(Chunk.id)
         if scope == "keyword":
             statement = apply_filing_filters(statement, filters).where(_KEYWORD_ONLY)
-            tokens = _sparse_tokens(query)
+            tokens = sparse_query_terms(query)
             query_tokens = set(tokens if filters.tickers else tokens[:MAX_SPARSE_TOKENS])
         else:
             if scope == "standard":
@@ -151,7 +151,7 @@ class PostgresFullTextIndexer:
         return sorted(hits, key=lambda hit: (-hit.score, hit.chunk.id))[:limit]
 
 
-def _sparse_tokens(query: str) -> list[str]:
+def sparse_query_terms(query: str) -> list[str]:
     return [
         token
         for token in dict.fromkeys(TOKEN_PATTERN.findall(query.casefold()))
@@ -163,4 +163,4 @@ def build_sparse_tsquery(
     query: str, *, max_tokens: int | None = None, match_all: bool = False
 ) -> str:
     """Require all terms for broad keyword matches, allow partial matches within an issuer."""
-    return (" & " if match_all else " | ").join(_sparse_tokens(query)[:max_tokens])
+    return (" & " if match_all else " | ").join(sparse_query_terms(query)[:max_tokens])

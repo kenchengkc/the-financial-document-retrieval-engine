@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from collections import defaultdict
 from collections.abc import Sequence
 from time import perf_counter
@@ -7,6 +8,7 @@ from typing import Literal
 
 from sqlalchemy.orm import Session
 
+from fdre.indexing.sparse_index import sparse_query_terms
 from fdre.retrieval.dense import DenseRetriever
 from fdre.retrieval.query import RetrievalCandidate, SearchFilters
 from fdre.retrieval.sparse import SparseRetriever
@@ -163,6 +165,20 @@ class HybridRetriever:
                     continue
                 headings.add(heading)
             ranked.append(candidate)
+
+        # Dense and lexical scores can crowd every unembedded passage out of
+        # a ticker search. Give the reranker one exact match within its budget.
+        if (
+            self.fusion == "weighted"
+            and len(filters.tickers) == 1
+            and not collapse_headings
+            and keyword_hits
+            and 1 < limit < len(ordered)
+        ):
+            exact = _exact_keyword_ids(query, keyword_hits)
+            if exact and not any(hit.chunk_id in exact for hit in ranked):
+                ranked[-1] = store[exact[0]]
+
         for rank, candidate in enumerate(ranked, start=1):
             candidate.rank = rank
         fusion_ms = round((perf_counter() - fusion_started) * 1000)
@@ -197,6 +213,14 @@ class HybridRetriever:
             candidate.hybrid_score = self.dense_weight * dense_normalized.get(
                 chunk_id, 0.0
             ) + self.sparse_weight * sparse_normalized.get(chunk_id, 0.0)
+
+
+def _exact_keyword_ids(query: str, hits: list[RetrievalCandidate]) -> list[int]:
+    if len(sparse_query_terms(query)) < 3:
+        return []
+    phrase = re.escape(" ".join(query.casefold().split()))
+    pattern = re.compile(rf"(?<!\w){phrase}(?!\w)")
+    return [hit.chunk_id for hit in hits if pattern.search(" ".join(hit.text.casefold().split()))]
 
 
 def _merge_into_store(store: dict[int, RetrievalCandidate], candidate: RetrievalCandidate) -> None:

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -15,6 +16,7 @@ from sqlalchemy.orm import Session
 from apps.api.app.config import Settings
 from apps.api.app.db import Base
 from apps.api.app.models import Chunk, Company, Document, DocumentElement, Embedding
+from apps.api.app.services.retrieval_service import search_documents
 from fdre.indexing.embeddings import (
     LocalHashEmbeddingProvider,
     VoyageEmbeddingProvider,
@@ -313,6 +315,80 @@ def test_new_keyword_matches_do_not_rescale_an_issuers_existing_evidence() -> No
         tied = retriever.search(session, query, filters=filters, limit=10)
         assert tied[0].chunk_id == original[0].chunk_id
         assert max(hit.hybrid_score or 0 for hit in tied if hit.dense_score is None) < 0.5
+
+
+@respx.mock
+def test_ticker_shortlist_keeps_one_exact_keyword_match_only_when_available() -> None:
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    provider = LocalHashEmbeddingProvider()
+    retriever = HybridRetriever(DenseRetriever(provider), SparseRetriever())
+    cutoff = datetime(2026, 5, 10, tzinfo=UTC)
+    query = "copper production and sales"
+    with Session(engine) as session:
+        company = Company(ticker="TEST", cik="0000012345", name="Test Company")
+
+        def add_filing(accession: str, available: datetime, text: str, count: int) -> None:
+            document = Document(
+                company=company,
+                source_type="sec",
+                form_type="10-Q",
+                accession_number=accession,
+                available_at=available,
+                metadata_json={"keyword_only": accession == "new"},
+            )
+            for _ in range(count):
+                document.chunks.append(
+                    Chunk(
+                        element=DocumentElement(document=document, element_type="text"),
+                        chunk_text=text,
+                        chunk_type="text",
+                        metadata_json={"ticker": "TEST", "available_at": available.isoformat()},
+                    )
+                )
+            session.add(document)
+            session.commit()
+
+        add_filing("old", cutoff - timedelta(days=90), (query + ". ") * 4, 55)
+        rebuild_embeddings(session, provider)
+        add_filing("new", cutoff, "Our COPPER production\nand sales rose.", 2)
+
+        def shortlist(phrase: str, as_of: datetime) -> list[RetrievalCandidate]:
+            return retriever.search(
+                session, phrase, filters=SearchFilters(tickers=["TEST"], as_of=as_of), limit=50
+            )
+
+        earlier = cutoff - timedelta(seconds=1)
+        before = shortlist(query, earlier)
+        assert len(before) == 50 and all(hit.dense_score is not None for hit in before)
+        at = shortlist(query, cutoff)
+        assert at[:-1] == before[:-1]
+        assert at[-1].rank == 50 and at[-1].dense_score is None and at[-1].sparse_score
+        for weak in (
+            "copper production",
+            "copper production and sale",
+            "copper sales and production",
+        ):
+            assert shortlist(weak, cutoff) == shortlist(weak, earlier)
+
+        rerank = respx.post("https://api.voyageai.com/v1/rerank").respond(
+            json={"data": [{"index": 49, "relevance_score": 0.95}]}
+        )
+        settings = Settings(
+            EMBEDDING_PROVIDER="local_hash",
+            EMBEDDING_MODEL="local-hash-v1",
+            VOYAGE_API_KEY="test-key",
+            RERANKER_PROVIDER="voyage",
+            RERANK_TOP_N=50,
+        )
+        result = search_documents(
+            session, settings, query=query, filters=SearchFilters(tickers=["TEST"]), top_k=8
+        )
+        assert rerank.call_count == 1
+        request = json.loads(rerank.calls.last.request.content)
+        assert request["top_k"] == 8 and len(request["documents"]) == 50
+        assert request["documents"][-1] == at[-1].text
+        assert result.candidates[0].chunk_id == at[-1].chunk_id
 
 
 def test_keyword_search_uses_filing_eligibility_and_latest_ignores_the_archive() -> None:
