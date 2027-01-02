@@ -118,11 +118,22 @@ def preprocess_query(
     company_index = _company_reference_index(company_tuple)
     ticker_detection_text = _SUPPORTED_FORM_TOKEN_PATTERN.sub(" ", cleaned)
     ticker_detection_text = re.sub(r"(?:\b[A-Z]\.\s*){2,}", " ", ticker_detection_text)
-    detected_tickers = {
-        token
-        for token in re.findall(r"\b[A-Z]{1,5}\b(?!-\d)", ticker_detection_text)
-        if token in company_index.known_tickers
-    }
+    # Treat a share class as part of the symbol. The A in BRK-A is not Agilent.
+    detected_tickers = set()
+    known = company_index.known_tickers
+    for token in re.findall(r"\b[A-Z]{1,5}(?:[.-][A-Z])?\b(?!-\d)", ticker_detection_text):
+        if token in known:
+            detected_tickers.add(token)
+        elif token.replace(".", "-") in known:
+            detected_tickers.add(token.replace(".", "-"))
+        elif token.replace("-", ".") in known:
+            detected_tickers.add(token.replace("-", "."))
+        elif "-" in token:
+            left, right = token.split("-")
+            if left in known:  # A comparison such as GM-F.
+                detected_tickers.add(left)
+                if right in known:
+                    detected_tickers.add(right)
     normalized_query = _normalize_company_text(cleaned)
     # "Morgan Stanley" should not also match the one-word alias of Stanley
     # Black & Decker. Keep separate, non-overlapping mentions of either issuer.
@@ -209,22 +220,45 @@ def preprocess_query(
 
 
 _DISCLOSURE_TIME = re.compile(
-    r"\b(?:filings?|filed|published|available|as[- ](?:of|at)|before|after|through|"
-    r"public(?:ly)?|known|know|knew|disclos\w*|reported|announced|released|"
+    r"\b(?:filings?|files?|filed|submit(?:ted)?|publish(?:ed)?|available|"
+    r"as[- ](?:of|at)|before|after|through|public(?:ly)?|known|know|knew|disclos\w*|"
+    r"reported|announce[ds]?|release[ds]?|reveal(?:ed)?|"
     r"by(?! how)|prior|since|until|latest|last|most recent)\b",
     re.I,
 )
+_MONTH = (
+    r"(?:January|February|March|April|May|June|July|August|September|October|November|December)"
+)
 _REPORTING_PERIOD = re.compile(
     r"\b(?:fiscal|year ended|(?:19|20)\d\d annual report|(?:for|between|during) (?:19|20)\d\d|"
-    r"in (?:January|February|March|April|May|June|July|August|September|October|"
-    r"November|December) (?:19|20)\d\d)\b",
+    rf"in {_MONTH} (?:19|20)\d\d)\b",
     re.I,
 )
+_OBSERVATION_DATE = re.compile(
+    r"\b(?:"
+    r"(?:year[- ]end|end of|quarter of) (?:19|20)\d\d|"
+    rf"(?:on|at) {_MONTH} \d{{1,2}},? (?:19|20)\d\d)\b",
+    re.I,
+)
+_COMMUNICATION = re.compile(r"\b(?:issue[ds]?|says?|said|state[ds]?|report|told|tell)\b", re.I)
 _ACTIVITY = re.compile(
     r"\b(?:income|sales|revenues?|expenses?|costs?|earnings|profits?|loss(?:es)?|"
-    r"cash flow|tax(?:es)?|impairment)\b",
+    r"cash flow|tax(?:es)?|impairment|spend|spent|ship(?:ped)?|dividends?|"
+    r"capital expenditures?|employees?|operat(?:e|ed)|acquir(?:e|ed))\b",
     re.I,
 )
+
+
+def _is_reporting_period(query: str) -> bool:
+    if _DISCLOSURE_TIME.search(query):
+        return False
+    if _OBSERVATION_DATE.search(query):
+        # A dated statement can be a publication constraint even without the word "filed".
+        return not _COMMUNICATION.search(query)
+    return bool(
+        _REPORTING_PERIOD.search(query)
+        or (_ACTIVITY.search(query) and re.search(r"\b(?:in|the) (?:19|20)\d\d\b", query, re.I))
+    )
 
 
 def preprocess_answer_query(session: Session, query: str) -> PreprocessedQuery:
@@ -245,11 +279,7 @@ def preprocess_answer_query(session: Session, query: str) -> PreprocessedQuery:
         or not end
         or inferred.accession_numbers
         or inferred.as_of
-        or _DISCLOSURE_TIME.search(query)
-        or not (
-            _REPORTING_PERIOD.search(query)
-            or (_ACTIVITY.search(query) and re.search(r"\b(?:in|the) (?:19|20)\d\d\b", query, re.I))
-        )
+        or not _is_reporting_period(query)
     ):
         return result
     accessions = session.scalars(

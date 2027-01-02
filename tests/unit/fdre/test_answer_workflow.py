@@ -397,6 +397,16 @@ def test_answer_uses_reporting_year_but_respects_filing_windows() -> None:
             "What was Apple's infrastructure investment for 2024?",
             "How much did Apple's operating cash flow change in 2024?",
             "How did Apple address supply constraints in December 2024?",
+            "How many stores did Apple operate at year-end 2024?",
+            "What was Apple's workforce at the end of 2024?",
+            "How much debt did Apple have on December 31, 2024?",
+            "What was Apple's operating margin at June 30, 2024?",
+            "How much did Apple spend on advertising in 2024?",
+            "How many units did Apple ship in 2024?",
+            "What did Apple report in its 2024 annual report?",
+            "What was the stated value of Apple's debt for fiscal 2024?",
+            "What did Apple say about hiring in its 2024 annual report?",
+            "What net loss did Apple report in 2024 from remeasuring notes?",
         ):
             result = run_answer_workflow(context, prompt)
             assert result["citations"][0]["chunk_id"] in {c.id for c in doc.chunks}
@@ -409,6 +419,18 @@ def test_answer_uses_reporting_year_but_respects_filing_windows() -> None:
             "What did Apple disclose about investment in 2024?",
             "What was known about Apple sales as at December 2024?",
             "What did Apple report publicly about sales in 2024?",
+            "How many stores had Apple disclosed at year-end 2024?",
+            "What did Apple say about its workforce at the end of 2024?",
+            "What was Apple's debt in documents submitted on December 31, 2024?",
+            "What did Apple file on December 31, 2024?",
+            "What did Apple announce on December 31, 2024?",
+            "What did Apple publish at year-end 2024?",
+            "Which data did Apple release on December 31, 2024?",
+            "What did Apple reveal at the end of 2024?",
+            "What did Apple submit on December 31, 2024?",
+            "What did Apple's 10-K issued on December 31, 2024 contain?",
+            "What did Apple report to investors on December 31, 2024?",
+            "How much did Apple spend based on information available by year-end 2024?",
         ):
             result = run_answer_workflow(context, prompt)
             assert result["should_abstain"]

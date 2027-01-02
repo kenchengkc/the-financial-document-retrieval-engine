@@ -49,6 +49,30 @@ def test_preprocess_expands_ticker_to_company_name() -> None:
     assert any("Apple Inc." in variant for variant in result.rewritten_queries)
 
 
+def test_share_class_is_part_of_the_ticker() -> None:
+    companies = [
+        *COMPANIES,
+        CompanyReference("A", "Agilent Technologies"),
+        CompanyReference("BRK-A", "Berkshire Hathaway"),
+        CompanyReference("BF-A", "Brown-Forman"),
+        CompanyReference("BRK.B", "Berkshire Hathaway"),
+        CompanyReference("GM", "General Motors"),
+        CompanyReference("F", "Ford Motor Company"),
+    ]
+    for question, expected in (
+        ("What did Berkshire Hathaway (BRK-A) earn?", ["BRK-A"]),
+        ("Read the 10-K for BRK.A.", ["BRK-A"]),
+        ("Read the 10-K for BRK-B.", ["BRK.B"]),
+        ("Compare BF-A and MSFT", ["BF-A", "MSFT"]),
+        ("Compare BRK-A and A", ["A", "BRK-A"]),
+        ("AAPL-MSFT comparison", ["AAPL", "MSFT"]),
+        ("GM-F comparison", ["F", "GM"]),
+        ("ZZA-A earnings", []),
+        ("Does U.S. demand affect A?", ["A"]),
+    ):
+        assert preprocess_query(question, companies=companies).filters.tickers == expected
+
+
 def test_preprocess_resolves_company_section_and_form() -> None:
     result = preprocess_query(
         "What changed in Apple's risk factors in the annual report?",
