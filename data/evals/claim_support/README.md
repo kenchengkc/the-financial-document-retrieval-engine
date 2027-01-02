@@ -63,3 +63,22 @@ decline. Never change a generated claim or give the reader a label.
 * Use Revision Index to compare each checked run with its own direct
   baseline. Report all losses even when total support increases. A lost
   reviewed citation or newly unverified answer blocks promotion.
+
+## Recorded outcomes
+
+The [study](../../../docs/evaluations/claim_support.md) explains the
+[first captures](outcomes.csv) and [run summaries](results.json).
+`small` and `large` identify the 0.5B and 7B readers. A blank rank means no
+reference match. `clause_hit` requires the labeled excerpt in a claim tied
+to the right source. The two votes for each task are combined under the
+rules above. Blank votes indicate an abstention. `supported_correct` is 1
+only for an answerable question that passed both reviews.
+
+The [reporting-period challenge](period-challenge.jsonl) is a separate
+follow-up with 16 pairs and canonical digest
+`fe975660812b2ea4ddfe34f13ac1e94e6e0554c7558e8572879d107137b8f8c9`.
+It uses the same review rules. [Outcomes](period-outcomes.csv) and
+[results](period-results.json) compare the extractive reader before and
+after changing query filters. Both datasets are now public regression sets.
+The [consistency tests](../../../tests/unit/fdre/test_claim_results.py)
+recompute counts directly from the votes and ranks.

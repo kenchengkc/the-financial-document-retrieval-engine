@@ -66,6 +66,7 @@ client can retrieve a passage, its filing and its source without a live SEC requ
 
 | Question | Result |
 | --- | --- |
+| [Does the evidence support the answer?](docs/evaluations/claim_support.md) | All 33 checked 7B claims had support in the automated review. Four still missed the question. Fixing reporting dates raised supported, correct answers from 2 to 8 on 16 separate extractive questions. [Review examples](https://kenchengkc.github.io/temporal-correctness/claims.html). |
 | [Can a filing support the calculation?](docs/evaluations/filing_ratios.md) | In 17 new Q3 filings the calculation passed 25/27 supported questions and declined all seven unsupported ones. Both misses involved utility revenue. |
 | [Did the answer cite the right passage?](docs/evaluations/answer_replay.md) | With MiniLM on 724 filings, matching citations rose from 34 to **154 of 229** answerable development questions. Share counts accounted for 96 of the 120 gains. [Replay four cases offline](https://github.com/kenchengkc/temporal-correctness/blob/main/docs/answers.md#replay-four-filing-questions). |
 | [How much relevant evidence appears in the first ten results?](docs/evaluations/eval_results.md#retrieval-benchmark) | On 40 published questions, hybrid Recall@10 was **37.5%**, versus 35% for vectors and 25% for keywords. The target is 85%. |

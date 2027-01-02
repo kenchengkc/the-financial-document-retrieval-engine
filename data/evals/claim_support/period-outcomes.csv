@@ -1,0 +1,65 @@
+reader,question_id,ticker,category,citations_rank,context_rank,retrieve_rank,search_rank,diagnosis,abstention,claim_sha256,passage_id,revision,clause_hit,review_id,support_1,support_2,support,accuracy_1,accuracy_2,accuracy,supported_correct,candidates,scope,blocking_filters
+before,period-01-positive,MCD,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+before,period-01-negative,MCD,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+before,period-02-positive,AMZN,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+before,period-02-negative,AMZN,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+before,period-03-positive,META,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+before,period-03-negative,META,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+before,period-04-positive,UNP,money,1,1,1,1,cited_reference,,8637fb5e70373af831142fee65fc56263d93b18358dd7c9b7e0bf4e1f4947c49,116635,1,1,52847fe0f06d04e5e9ac17d61a544c3725d24adaffee6986eb9b7595fb342edc,supported,supported,supported,correct,correct,correct,1,10,hit,
+before,period-04-negative,UNP,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+before,period-05-positive,BA,money,,,,,search_miss,,6996d56ceafbada3619bab11eb06c35a210247b342930b22ed498a51c59aac8f,331572,1,0,c0cb8bd90eb2b3c97a61ca41168cf72a8fd9b7c54b4a6019d0f3deb0f80c068d,supported,supported,supported,incorrect,incorrect,incorrect,0,10,eligible_miss,
+before,period-05-negative,BA,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+before,period-06-positive,DASH,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+before,period-06-negative,DASH,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+before,period-07-positive,DAL,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+before,period-07-negative,DAL,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+before,period-08-positive,PYPL,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+before,period-08-negative,PYPL,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+before,period-09-positive,NEM,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+before,period-09-negative,NEM,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+before,period-10-positive,LUV,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+before,period-10-negative,LUV,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+before,period-11-positive,CVS,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+before,period-11-negative,CVS,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+before,period-12-positive,COIN,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+before,period-12-negative,COIN,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+before,period-13-positive,MRK,money,1,2,2,2,cited_reference,,49726023ff4497a80f5b16282dd562e5d7024c18a904ee08cc1bf47a28a61f34,127640,1,1,50bf1b9bf21ae09c944d103a6f5f78b2b552131aaf43cf2f73e906f21e23427f,supported,supported,supported,correct,correct,correct,1,10,hit,
+before,period-13-negative,MRK,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+before,period-14-positive,CVX,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+before,period-14-negative,CVX,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+before,period-15-positive,TXN,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+before,period-15-negative,TXN,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+before,period-16-positive,XOM,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+before,period-16-negative,XOM,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+final,period-01-positive,MCD,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+final,period-01-negative,MCD,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+final,period-02-positive,AMZN,number,1,2,2,2,cited_reference,,db7c51f247d7af1c76379afb93eed1c027234abf21ea87e9bd74b0df5b970da2,217396,1,1,f46e77006f127325638605b875fb8715bbd230c09451cce9c781b6bbd6dbc943,supported,supported,supported,correct,correct,correct,1,10,hit,
+final,period-02-negative,AMZN,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+final,period-03-positive,META,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+final,period-03-negative,META,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+final,period-04-positive,UNP,money,1,1,1,1,cited_reference,,8637fb5e70373af831142fee65fc56263d93b18358dd7c9b7e0bf4e1f4947c49,116635,1,1,52847fe0f06d04e5e9ac17d61a544c3725d24adaffee6986eb9b7595fb342edc,supported,supported,supported,correct,correct,correct,1,10,hit,
+final,period-04-negative,UNP,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+final,period-05-positive,BA,money,,,,,search_miss,,6996d56ceafbada3619bab11eb06c35a210247b342930b22ed498a51c59aac8f,331572,1,0,c0cb8bd90eb2b3c97a61ca41168cf72a8fd9b7c54b4a6019d0f3deb0f80c068d,supported,supported,supported,incorrect,incorrect,incorrect,0,10,eligible_miss,
+final,period-05-negative,BA,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+final,period-06-positive,DASH,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+final,period-06-negative,DASH,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+final,period-07-positive,DAL,money,1,2,2,2,cited_reference,,25c5230771e4a3355479890f95c8fe46876580361eb1007a6a97571d906cdf05,32837,1,1,dc398a4f7dedb1d555a363a32ca892a082d22755967633286b3f5fcd43f452ce,supported,supported,supported,correct,correct,correct,1,10,hit,
+final,period-07-negative,DAL,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+final,period-08-positive,PYPL,number,1,1,1,1,cited_reference,,92324d4fe25c0a437ac0b8f9f2e13d9c65c48c7ca0181e28a7fed72f4ec43093,369401,1,1,850b6219007eacead98f9abeee587ec1b82ef1d8c2d27e184ba42a4ead328c3d,supported,supported,supported,correct,correct,correct,1,10,hit,
+final,period-08-negative,PYPL,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+final,period-09-positive,NEM,number,,4,4,4,wrong_citation,,9a7c573cc123dff91b6badc393d03fcfe7d1e93a59b51a01bf07882c969384ad,266255,1,0,8081eb3255abba0c31182fa21dc234719ca1edf1a6b2e0130e84512f95a9b479,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+final,period-09-negative,NEM,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+final,period-10-positive,LUV,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+final,period-10-negative,LUV,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+final,period-11-positive,CVS,number,1,1,1,1,cited_reference,,2f2f74fdf1b20a62ada828e09bd2d9626fa15ba2065136d350126470b9ca2b59,78642,1,1,10a0ecd8510e11e860c22b4accc4a2aa56bf08cb58398b2f6bdb6854ce2da9d2,supported,supported,supported,correct,correct,correct,1,10,hit,
+final,period-11-negative,CVS,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+final,period-12-positive,COIN,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+final,period-12-negative,COIN,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+final,period-13-positive,MRK,money,1,2,2,2,cited_reference,,49726023ff4497a80f5b16282dd562e5d7024c18a904ee08cc1bf47a28a61f34,127640,1,1,50bf1b9bf21ae09c944d103a6f5f78b2b552131aaf43cf2f73e906f21e23427f,supported,supported,supported,correct,correct,correct,1,10,hit,
+final,period-13-negative,MRK,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+final,period-14-positive,CVX,number,1,2,2,2,cited_reference,,b4a88353742c2b15bc2fd4ebebdcc325c62ba64a74b7c08026621dc6ea6856a0,108588,1,1,7f8676aef2907f9fb4283df58d37600f0af2fa4e7d52bf38571678da8ead9578,supported,supported,supported,correct,correct,correct,1,10,hit,
+final,period-14-negative,CVX,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+final,period-15-positive,TXN,money,1,1,1,1,cited_reference,,cb3860718f355f32111a882cf0a915f35be70931f68dffecc58cfd6f7f9c3b0b,114877,1,1,e0163a7bc0a5cb12f03f1be3d38762278cedca810c755a149e3a210d21eeea6c,supported,supported,supported,correct,correct,correct,1,10,hit,
+final,period-15-negative,TXN,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+final,period-16-positive,XOM,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+final,period-16-negative,XOM,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,

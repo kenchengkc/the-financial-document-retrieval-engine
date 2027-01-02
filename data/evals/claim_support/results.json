@@ -1,0 +1,1123 @@
+{
+  "snapshot": "d7ad003faa8627e47e94892d2c3c7caa32e569f9733186f237dfa3d7d8b8f5ca",
+  "evaluation": "4a3f5145d5f2632fed93a9d3615542d1aafab6be9b63ea6ea5992300dbafd610",
+  "traces": 864,
+  "spans": 2592,
+  "profiles": {
+    "extract": {
+      "changed_from_first": [
+        0
+      ],
+      "timings_ms": [
+        {
+          "answer": {
+            "p50": 43.03,
+            "p95": 74.41,
+            "p99": 112.49,
+            "max": 162.0
+          },
+          "retrieve": {
+            "p50": 36.38,
+            "p95": 70.13,
+            "p99": 109.78,
+            "max": 155.82
+          },
+          "search": {
+            "p50": 36.13,
+            "p95": 69.91,
+            "p99": 109.55,
+            "max": 155.59
+          },
+          "after_retrieval": {
+            "p50": 2.99,
+            "p95": 6.12,
+            "p99": 8.17,
+            "max": 33.02
+          }
+        }
+      ],
+      "answerable": 108,
+      "claim_contains_reference": 32,
+      "diagnoses": {
+        "cited_reference": 34,
+        "gate_rejection": 1,
+        "intentional_abstention": 14,
+        "search_miss": 61,
+        "unexpected_answer": 22,
+        "wrong_citation": 12
+      },
+      "expected_abstentions": 36,
+      "queries": 144,
+      "stage_hits": {
+        "citations": 34,
+        "context": 46,
+        "retrieve": 45,
+        "search": 45
+      },
+      "support": {
+        "answers": {
+          "abstained": 68,
+          "supported": 73,
+          "unclear": 1,
+          "unsupported": 2
+        },
+        "claims": {
+          "supported": 73,
+          "unclear": 1,
+          "unsupported": 2
+        }
+      },
+      "with_reference": 108,
+      "revision_answers_exit": 0,
+      "by_category": {
+        "all": {
+          "n": 144,
+          "emitted": 76,
+          "accuracy": {
+            "incorrect": 42,
+            "correct": 33,
+            "unclear": 1
+          },
+          "support": {
+            "supported": 73,
+            "unsupported": 2,
+            "unclear": 1
+          },
+          "supported_correct": 33
+        },
+        "money": {
+          "n": 54,
+          "emitted": 27,
+          "accuracy": {
+            "correct": 16,
+            "incorrect": 11
+          },
+          "support": {
+            "supported": 26,
+            "unsupported": 1
+          },
+          "supported_correct": 16
+        },
+        "number": {
+          "n": 27,
+          "emitted": 11,
+          "accuracy": {
+            "correct": 5,
+            "incorrect": 6
+          },
+          "support": {
+            "supported": 10,
+            "unsupported": 1
+          },
+          "supported_correct": 5
+        },
+        "text": {
+          "n": 27,
+          "emitted": 16,
+          "accuracy": {
+            "correct": 12,
+            "incorrect": 3,
+            "unclear": 1
+          },
+          "support": {
+            "supported": 16
+          },
+          "supported_correct": 12
+        },
+        "unavailable": {
+          "n": 36,
+          "emitted": 22,
+          "accuracy": {
+            "incorrect": 22
+          },
+          "support": {
+            "supported": 21,
+            "unclear": 1
+          },
+          "supported_correct": 0
+        }
+      }
+    },
+    "small": {
+      "changed_from_first": [
+        0
+      ],
+      "timings_ms": [
+        {
+          "answer": {
+            "p50": 650.89,
+            "p95": 1462.94,
+            "p99": 1943.13,
+            "max": 2716.74
+          },
+          "retrieve": {
+            "p50": 36.21,
+            "p95": 75.72,
+            "p99": 99.7,
+            "max": 158.67
+          },
+          "search": {
+            "p50": 35.94,
+            "p95": 75.39,
+            "p99": 99.56,
+            "max": 158.39
+          },
+          "after_retrieval": {
+            "p50": 607.34,
+            "p95": 1403.44,
+            "p99": 1909.11,
+            "max": 2664.92
+          }
+        }
+      ],
+      "answerable": 108,
+      "claim_contains_reference": 0,
+      "diagnoses": {
+        "cited_reference": 15,
+        "downstream_abstention": 12,
+        "gate_rejection": 1,
+        "intentional_abstention": 19,
+        "search_miss": 61,
+        "unexpected_answer": 17,
+        "wrong_citation": 19
+      },
+      "expected_abstentions": 36,
+      "queries": 144,
+      "stage_hits": {
+        "citations": 15,
+        "context": 46,
+        "retrieve": 45,
+        "search": 45
+      },
+      "support": {
+        "answers": {
+          "abstained": 87,
+          "supported": 16,
+          "unclear": 1,
+          "unsupported": 40
+        },
+        "claims": {
+          "supported": 16,
+          "unclear": 1,
+          "unsupported": 40
+        }
+      },
+      "with_reference": 108,
+      "revision_answers_exit": 0,
+      "by_category": {
+        "all": {
+          "n": 144,
+          "emitted": 57,
+          "accuracy": {
+            "incorrect": 40,
+            "correct": 17
+          },
+          "support": {
+            "unsupported": 40,
+            "supported": 16,
+            "unclear": 1
+          },
+          "supported_correct": 8
+        },
+        "money": {
+          "n": 54,
+          "emitted": 20,
+          "accuracy": {
+            "correct": 8,
+            "incorrect": 12
+          },
+          "support": {
+            "supported": 9,
+            "unsupported": 10,
+            "unclear": 1
+          },
+          "supported_correct": 6
+        },
+        "number": {
+          "n": 27,
+          "emitted": 10,
+          "accuracy": {
+            "incorrect": 5,
+            "correct": 5
+          },
+          "support": {
+            "unsupported": 9,
+            "supported": 1
+          },
+          "supported_correct": 0
+        },
+        "text": {
+          "n": 27,
+          "emitted": 10,
+          "accuracy": {
+            "incorrect": 6,
+            "correct": 4
+          },
+          "support": {
+            "unsupported": 8,
+            "supported": 2
+          },
+          "supported_correct": 2
+        },
+        "unavailable": {
+          "n": 36,
+          "emitted": 17,
+          "accuracy": {
+            "incorrect": 17
+          },
+          "support": {
+            "unsupported": 13,
+            "supported": 4
+          },
+          "supported_correct": 0
+        }
+      }
+    },
+    "checked-small": {
+      "changed_from_first": [
+        0
+      ],
+      "timings_ms": [
+        {
+          "answer": {
+            "p50": 684.96,
+            "p95": 1528.52,
+            "p99": 1915.0,
+            "max": 2625.42
+          },
+          "retrieve": {
+            "p50": 35.73,
+            "p95": 75.45,
+            "p99": 144.04,
+            "max": 159.14
+          },
+          "search": {
+            "p50": 35.36,
+            "p95": 75.18,
+            "p99": 143.66,
+            "max": 158.88
+          },
+          "after_retrieval": {
+            "p50": 633.19,
+            "p95": 1475.0,
+            "p99": 1879.58,
+            "max": 2568.26
+          }
+        }
+      ],
+      "answerable": 108,
+      "claim_contains_reference": 0,
+      "diagnoses": {
+        "cited_reference": 7,
+        "downstream_abstention": 35,
+        "gate_rejection": 1,
+        "intentional_abstention": 29,
+        "search_miss": 61,
+        "unexpected_answer": 7,
+        "wrong_citation": 4
+      },
+      "expected_abstentions": 36,
+      "queries": 144,
+      "stage_hits": {
+        "citations": 7,
+        "context": 46,
+        "retrieve": 45,
+        "search": 45
+      },
+      "support": {
+        "answers": {
+          "abstained": 125,
+          "supported": 16,
+          "unclear": 0,
+          "unsupported": 3
+        },
+        "claims": {
+          "supported": 16,
+          "unclear": 0,
+          "unsupported": 3
+        }
+      },
+      "with_reference": 108,
+      "revision_answers_exit": 1,
+      "changes": {
+        "claims": {
+          "improvements": [],
+          "regressions": []
+        },
+        "improvements": [
+          "holdout-1b22de6b82f6",
+          "holdout-28e41e45c599",
+          "holdout-502a9d4fb6a7",
+          "holdout-65070ab2a234",
+          "holdout-85279074fc7f",
+          "holdout-8eeda61eade2",
+          "holdout-901702e5b5ee",
+          "holdout-cbd62dbfaf80",
+          "holdout-d3837d4bac67",
+          "holdout-d4043f3e8cbc",
+          "holdout-dec4f46bc2b2",
+          "holdout-eafc74b3961d"
+        ],
+        "regressions": [
+          "holdout-27bc88950394",
+          "holdout-8548d57c7958",
+          "holdout-8c14f50b197f",
+          "holdout-95b02dcc1ea6",
+          "holdout-9b106edf6a37",
+          "holdout-9f4a69495bec",
+          "holdout-a4934bdda6cb",
+          "holdout-b839cfdba05c",
+          "holdout-b9b00ad1b74f",
+          "holdout-d05c773cd4df"
+        ],
+        "stages": {
+          "citations": {
+            "improvements": [
+              "holdout-cbd62dbfaf80",
+              "holdout-eafc74b3961d"
+            ],
+            "regressions": [
+              "holdout-27bc88950394",
+              "holdout-8548d57c7958",
+              "holdout-8c14f50b197f",
+              "holdout-95b02dcc1ea6",
+              "holdout-9b106edf6a37",
+              "holdout-9f4a69495bec",
+              "holdout-a4934bdda6cb",
+              "holdout-b839cfdba05c",
+              "holdout-b9b00ad1b74f",
+              "holdout-d05c773cd4df"
+            ]
+          },
+          "context": {
+            "improvements": [],
+            "regressions": []
+          },
+          "retrieve": {
+            "improvements": [],
+            "regressions": []
+          },
+          "search": {
+            "improvements": [],
+            "regressions": []
+          }
+        },
+        "support": {
+          "improvements": [
+            "holdout-021a56896471",
+            "holdout-074f5e9ef002",
+            "holdout-11ac534ece96",
+            "holdout-1b22de6b82f6",
+            "holdout-1e79e41e7dd2",
+            "holdout-27bc88950394",
+            "holdout-28e41e45c599",
+            "holdout-3bab4cb7f67a",
+            "holdout-447560ae4246",
+            "holdout-502a9d4fb6a7",
+            "holdout-65070ab2a234",
+            "holdout-6e8df17303df",
+            "holdout-7b180aa7b66e",
+            "holdout-80b303d3daf1",
+            "holdout-85279074fc7f",
+            "holdout-8548d57c7958",
+            "holdout-8a7a41ead38a",
+            "holdout-8eeda61eade2",
+            "holdout-8fc698586294",
+            "holdout-901702e5b5ee",
+            "holdout-9b106edf6a37",
+            "holdout-9f4a69495bec",
+            "holdout-a4934bdda6cb",
+            "holdout-b839cfdba05c",
+            "holdout-bd3af491885b",
+            "holdout-bfb558d572c7",
+            "holdout-cbd62dbfaf80",
+            "holdout-d3837d4bac67",
+            "holdout-d4043f3e8cbc",
+            "holdout-d4e94bd32aad",
+            "holdout-d7db09be7d5a",
+            "holdout-dec4f46bc2b2",
+            "holdout-e6c1bdec4e10",
+            "holdout-e9055a5e609d",
+            "holdout-eafc74b3961d",
+            "holdout-eb9b4d42c1d9",
+            "holdout-f4960f8449d9",
+            "holdout-fa936d385f2d"
+          ],
+          "regressions": []
+        }
+      },
+      "by_category": {
+        "all": {
+          "n": 144,
+          "emitted": 19,
+          "accuracy": {
+            "correct": 6,
+            "incorrect": 13
+          },
+          "support": {
+            "supported": 16,
+            "unsupported": 3
+          },
+          "supported_correct": 6
+        },
+        "money": {
+          "n": 54,
+          "emitted": 9,
+          "accuracy": {
+            "correct": 4,
+            "incorrect": 5
+          },
+          "support": {
+            "supported": 9
+          },
+          "supported_correct": 4
+        },
+        "number": {
+          "n": 27,
+          "emitted": 2,
+          "accuracy": {
+            "incorrect": 1,
+            "correct": 1
+          },
+          "support": {
+            "unsupported": 1,
+            "supported": 1
+          },
+          "supported_correct": 1
+        },
+        "text": {
+          "n": 27,
+          "emitted": 1,
+          "accuracy": {
+            "correct": 1
+          },
+          "support": {
+            "supported": 1
+          },
+          "supported_correct": 1
+        },
+        "unavailable": {
+          "n": 36,
+          "emitted": 7,
+          "accuracy": {
+            "incorrect": 7
+          },
+          "support": {
+            "unsupported": 2,
+            "supported": 5
+          },
+          "supported_correct": 0
+        }
+      },
+      "paired": {
+        "declined": [
+          "holdout-021a56896471",
+          "holdout-074f5e9ef002",
+          "holdout-11ac534ece96",
+          "holdout-1b22de6b82f6",
+          "holdout-1e79e41e7dd2",
+          "holdout-28e41e45c599",
+          "holdout-3bab4cb7f67a",
+          "holdout-447560ae4246",
+          "holdout-4d7c028f2db4",
+          "holdout-502a9d4fb6a7",
+          "holdout-65070ab2a234",
+          "holdout-6e8df17303df",
+          "holdout-7b180aa7b66e",
+          "holdout-80b303d3daf1",
+          "holdout-85279074fc7f",
+          "holdout-8a7a41ead38a",
+          "holdout-8c14f50b197f",
+          "holdout-8eeda61eade2",
+          "holdout-8fc698586294",
+          "holdout-901702e5b5ee",
+          "holdout-95b02dcc1ea6",
+          "holdout-9b106edf6a37",
+          "holdout-9f4a69495bec",
+          "holdout-a4934bdda6cb",
+          "holdout-b839cfdba05c",
+          "holdout-b9b00ad1b74f",
+          "holdout-bd3af491885b",
+          "holdout-d05c773cd4df",
+          "holdout-d3837d4bac67",
+          "holdout-d4043f3e8cbc",
+          "holdout-d4e94bd32aad",
+          "holdout-d7db09be7d5a",
+          "holdout-dec4f46bc2b2",
+          "holdout-e6c1bdec4e10",
+          "holdout-e9055a5e609d",
+          "holdout-eb9b4d42c1d9",
+          "holdout-f4960f8449d9",
+          "holdout-fa936d385f2d"
+        ],
+        "citation_changed": [
+          "holdout-27bc88950394",
+          "holdout-8548d57c7958",
+          "holdout-ad21ad4b727a",
+          "holdout-bfb558d572c7",
+          "holdout-cbd62dbfaf80",
+          "holdout-dc6ac9c9787b",
+          "holdout-eafc74b3961d"
+        ],
+        "supported_correct_gained": [
+          "holdout-cbd62dbfaf80",
+          "holdout-eafc74b3961d"
+        ],
+        "supported_gained": [
+          "holdout-27bc88950394",
+          "holdout-8548d57c7958",
+          "holdout-bfb558d572c7",
+          "holdout-cbd62dbfaf80",
+          "holdout-eafc74b3961d"
+        ],
+        "correct_lost": [
+          "holdout-021a56896471",
+          "holdout-3bab4cb7f67a",
+          "holdout-8a7a41ead38a",
+          "holdout-8c14f50b197f",
+          "holdout-95b02dcc1ea6",
+          "holdout-a4934bdda6cb",
+          "holdout-b9b00ad1b74f",
+          "holdout-d05c773cd4df",
+          "holdout-d4e94bd32aad",
+          "holdout-e9055a5e609d",
+          "holdout-fa936d385f2d"
+        ],
+        "supported_lost": [
+          "holdout-4d7c028f2db4",
+          "holdout-8c14f50b197f",
+          "holdout-95b02dcc1ea6",
+          "holdout-b9b00ad1b74f",
+          "holdout-d05c773cd4df"
+        ],
+        "supported_correct_lost": [
+          "holdout-8c14f50b197f",
+          "holdout-95b02dcc1ea6",
+          "holdout-b9b00ad1b74f",
+          "holdout-d05c773cd4df"
+        ]
+      },
+      "cpu_replay": {
+        "timings_ms": [
+          {
+            "claims": 57,
+            "p50": 25.891,
+            "p95": 487.863,
+            "p99": 517.36
+          },
+          {
+            "claims": 57,
+            "p50": 25.533,
+            "p95": 467.875,
+            "p99": 595.446
+          },
+          {
+            "claims": 57,
+            "p50": 25.549,
+            "p95": 480.176,
+            "p99": 580.873
+          },
+          {
+            "claims": 57,
+            "p50": 26.676,
+            "p95": 476.797,
+            "p99": 594.217
+          },
+          {
+            "claims": 57,
+            "p50": 26.205,
+            "p95": 486.989,
+            "p99": 599.926
+          },
+          {
+            "claims": 57,
+            "p50": 26.091,
+            "p95": 490.048,
+            "p99": 608.305
+          },
+          {
+            "claims": 57,
+            "p50": 27.978,
+            "p95": 502.438,
+            "p99": 594.68
+          },
+          {
+            "claims": 57,
+            "p50": 27.26,
+            "p95": 475.154,
+            "p99": 608.285
+          }
+        ],
+        "classifier_calls": {
+          "claims": 57,
+          "p50": 1,
+          "p95": 15,
+          "p99": 19,
+          "total": 120,
+          "max": 19
+        }
+      }
+    },
+    "large": {
+      "changed_from_first": [
+        0
+      ],
+      "timings_ms": [
+        {
+          "answer": {
+            "p50": 2755.35,
+            "p95": 7110.06,
+            "p99": 11672.65,
+            "max": 12865.56
+          },
+          "retrieve": {
+            "p50": 31.16,
+            "p95": 64.18,
+            "p99": 148.93,
+            "max": 175.89
+          },
+          "search": {
+            "p50": 30.91,
+            "p95": 63.92,
+            "p99": 148.64,
+            "max": 175.61
+          },
+          "after_retrieval": {
+            "p50": 2683.94,
+            "p95": 7046.84,
+            "p99": 11627.21,
+            "max": 12824.43
+          }
+        }
+      ],
+      "answerable": 108,
+      "claim_contains_reference": 10,
+      "diagnoses": {
+        "cited_reference": 25,
+        "downstream_abstention": 14,
+        "gate_rejection": 1,
+        "intentional_abstention": 34,
+        "search_miss": 61,
+        "unexpected_answer": 2,
+        "wrong_citation": 7
+      },
+      "expected_abstentions": 36,
+      "queries": 144,
+      "stage_hits": {
+        "citations": 25,
+        "context": 46,
+        "retrieve": 45,
+        "search": 45
+      },
+      "support": {
+        "answers": {
+          "abstained": 110,
+          "supported": 32,
+          "unclear": 0,
+          "unsupported": 2
+        },
+        "claims": {
+          "supported": 32,
+          "unclear": 0,
+          "unsupported": 2
+        }
+      },
+      "with_reference": 108,
+      "revision_answers_exit": 0,
+      "by_category": {
+        "all": {
+          "n": 144,
+          "emitted": 34,
+          "accuracy": {
+            "correct": 30,
+            "incorrect": 4
+          },
+          "support": {
+            "supported": 32,
+            "unsupported": 2
+          },
+          "supported_correct": 28
+        },
+        "money": {
+          "n": 54,
+          "emitted": 18,
+          "accuracy": {
+            "correct": 16,
+            "incorrect": 2
+          },
+          "support": {
+            "supported": 17,
+            "unsupported": 1
+          },
+          "supported_correct": 15
+        },
+        "number": {
+          "n": 27,
+          "emitted": 6,
+          "accuracy": {
+            "correct": 6
+          },
+          "support": {
+            "supported": 6
+          },
+          "supported_correct": 6
+        },
+        "text": {
+          "n": 27,
+          "emitted": 8,
+          "accuracy": {
+            "correct": 8
+          },
+          "support": {
+            "unsupported": 1,
+            "supported": 7
+          },
+          "supported_correct": 7
+        },
+        "unavailable": {
+          "n": 36,
+          "emitted": 2,
+          "accuracy": {
+            "incorrect": 2
+          },
+          "support": {
+            "supported": 2
+          },
+          "supported_correct": 0
+        }
+      }
+    },
+    "checked-large": {
+      "changed_from_first": [
+        0,
+        0
+      ],
+      "timings_ms": [
+        {
+          "answer": {
+            "p50": 3193.01,
+            "p95": 60802.13,
+            "p99": 110273.75,
+            "max": 1025416.06
+          },
+          "retrieve": {
+            "p50": 28.95,
+            "p95": 60.1,
+            "p99": 70.55,
+            "max": 179.82
+          },
+          "search": {
+            "p50": 28.71,
+            "p95": 59.87,
+            "p99": 70.32,
+            "max": 179.57
+          },
+          "after_retrieval": {
+            "p50": 3145.34,
+            "p95": 60744.98,
+            "p99": 110233.72,
+            "max": 1025372.4
+          }
+        },
+        {
+          "answer": {
+            "p50": 2708.62,
+            "p95": 6871.71,
+            "p99": 11068.83,
+            "max": 12097.77
+          },
+          "retrieve": {
+            "p50": 32.91,
+            "p95": 60.74,
+            "p99": 108.66,
+            "max": 139.86
+          },
+          "search": {
+            "p50": 32.66,
+            "p95": 60.47,
+            "p99": 108.56,
+            "max": 139.75
+          },
+          "after_retrieval": {
+            "p50": 2680.58,
+            "p95": 6827.81,
+            "p99": 11033.79,
+            "max": 12058.01
+          }
+        }
+      ],
+      "answerable": 108,
+      "claim_contains_reference": 11,
+      "diagnoses": {
+        "cited_reference": 27,
+        "downstream_abstention": 15,
+        "gate_rejection": 1,
+        "intentional_abstention": 34,
+        "search_miss": 61,
+        "unexpected_answer": 2,
+        "wrong_citation": 4
+      },
+      "expected_abstentions": 36,
+      "queries": 144,
+      "stage_hits": {
+        "citations": 27,
+        "context": 46,
+        "retrieve": 45,
+        "search": 45
+      },
+      "support": {
+        "answers": {
+          "abstained": 111,
+          "supported": 33,
+          "unclear": 0,
+          "unsupported": 0
+        },
+        "claims": {
+          "supported": 33,
+          "unclear": 0,
+          "unsupported": 0
+        }
+      },
+      "with_reference": 108,
+      "revision_answers_exit": 0,
+      "changes": {
+        "claims": {
+          "improvements": [
+            "holdout-e0fa0ef90ff5"
+          ],
+          "regressions": []
+        },
+        "improvements": [
+          "holdout-e0fa0ef90ff5",
+          "holdout-f4960f8449d9"
+        ],
+        "regressions": [],
+        "stages": {
+          "citations": {
+            "improvements": [
+              "holdout-e0fa0ef90ff5",
+              "holdout-f4960f8449d9"
+            ],
+            "regressions": []
+          },
+          "context": {
+            "improvements": [],
+            "regressions": []
+          },
+          "retrieve": {
+            "improvements": [],
+            "regressions": []
+          },
+          "search": {
+            "improvements": [],
+            "regressions": []
+          }
+        },
+        "support": {
+          "improvements": [
+            "holdout-9b106edf6a37",
+            "holdout-f4960f8449d9"
+          ],
+          "regressions": []
+        }
+      },
+      "by_category": {
+        "all": {
+          "n": 144,
+          "emitted": 33,
+          "accuracy": {
+            "correct": 29,
+            "incorrect": 4
+          },
+          "support": {
+            "supported": 33
+          },
+          "supported_correct": 29
+        },
+        "money": {
+          "n": 54,
+          "emitted": 18,
+          "accuracy": {
+            "correct": 16,
+            "incorrect": 2
+          },
+          "support": {
+            "supported": 18
+          },
+          "supported_correct": 16
+        },
+        "number": {
+          "n": 27,
+          "emitted": 6,
+          "accuracy": {
+            "correct": 6
+          },
+          "support": {
+            "supported": 6
+          },
+          "supported_correct": 6
+        },
+        "text": {
+          "n": 27,
+          "emitted": 7,
+          "accuracy": {
+            "correct": 7
+          },
+          "support": {
+            "supported": 7
+          },
+          "supported_correct": 7
+        },
+        "unavailable": {
+          "n": 36,
+          "emitted": 2,
+          "accuracy": {
+            "incorrect": 2
+          },
+          "support": {
+            "supported": 2
+          },
+          "supported_correct": 0
+        }
+      },
+      "paired": {
+        "declined": [
+          "holdout-9b106edf6a37"
+        ],
+        "correct_lost": [
+          "holdout-9b106edf6a37"
+        ],
+        "citation_changed": [
+          "holdout-e0fa0ef90ff5",
+          "holdout-f4960f8449d9"
+        ],
+        "supported_correct_gained": [
+          "holdout-f4960f8449d9"
+        ],
+        "supported_gained": [
+          "holdout-f4960f8449d9"
+        ]
+      },
+      "cpu_replay": {
+        "timings_ms": [
+          {
+            "claims": 34,
+            "p50": 27.399,
+            "p95": 51.519,
+            "p99": 65.507
+          },
+          {
+            "claims": 34,
+            "p50": 26.256,
+            "p95": 49.77,
+            "p99": 71.719
+          },
+          {
+            "claims": 34,
+            "p50": 26.147,
+            "p95": 50.041,
+            "p99": 66.177
+          },
+          {
+            "claims": 34,
+            "p50": 26.839,
+            "p95": 51.628,
+            "p99": 68.013
+          },
+          {
+            "claims": 34,
+            "p50": 27.242,
+            "p95": 51.836,
+            "p99": 76.325
+          },
+          {
+            "claims": 34,
+            "p50": 28.004,
+            "p95": 50.366,
+            "p99": 67.898
+          },
+          {
+            "claims": 34,
+            "p50": 27.754,
+            "p95": 53.766,
+            "p99": 68.394
+          },
+          {
+            "claims": 34,
+            "p50": 28.486,
+            "p95": 54.248,
+            "p99": 77.801
+          }
+        ],
+        "classifier_calls": {
+          "claims": 34,
+          "p50": 1,
+          "p95": 2,
+          "p99": 3,
+          "total": 37,
+          "max": 3
+        }
+      }
+    }
+  },
+  "blind_review": {
+    "support": {
+      "items": 168,
+      "agreed": 166,
+      "votes": [
+        {
+          "first": "supported",
+          "second": "supported",
+          "count": 120
+        },
+        {
+          "first": "unclear",
+          "second": "supported",
+          "count": 1
+        },
+        {
+          "first": "unclear",
+          "second": "unsupported",
+          "count": 1
+        },
+        {
+          "first": "unsupported",
+          "second": "unsupported",
+          "count": 46
+        }
+      ]
+    },
+    "accuracy": {
+      "items": 159,
+      "agreed": 158,
+      "votes": [
+        {
+          "first": "correct",
+          "second": "correct",
+          "count": 73
+        },
+        {
+          "first": "incorrect",
+          "second": "incorrect",
+          "count": 85
+        },
+        {
+          "first": "unclear",
+          "second": "correct",
+          "count": 1
+        }
+      ]
+    }
+  },
+  "first_capture_questions": 144,
+  "answerable": 108,
+  "unavailable": 36,
+  "filing_scope": {
+    "single": {
+      "filtered": 56,
+      "no_reference": 36,
+      "hit": 45,
+      "eligible_miss": 7
+    }
+  }
+}

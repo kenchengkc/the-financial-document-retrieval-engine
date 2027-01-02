@@ -1,0 +1,329 @@
+{
+  "snapshot": "d7ad003faa8627e47e94892d2c3c7caa32e569f9733186f237dfa3d7d8b8f5ca",
+  "evaluation": "fe975660812b2ea4ddfe34f13ac1e94e6e0554c7558e8572879d107137b8f8c9",
+  "traces": 64,
+  "spans": 192,
+  "profiles": {
+    "before": {
+      "answerable": 16,
+      "claim_contains_reference": 2,
+      "diagnoses": {
+        "cited_reference": 2,
+        "intentional_abstention": 16,
+        "search_miss": 14
+      },
+      "expected_abstentions": 16,
+      "queries": 32,
+      "stage_hits": {
+        "citations": 2,
+        "context": 2,
+        "retrieve": 2,
+        "search": 2
+      },
+      "support": {
+        "answers": {
+          "abstained": 29,
+          "supported": 3,
+          "unclear": 0,
+          "unsupported": 0
+        },
+        "claims": {
+          "supported": 3,
+          "unclear": 0,
+          "unsupported": 0
+        }
+      },
+      "with_reference": 16,
+      "revision_answers_exit": 0,
+      "by_category": {
+        "all": {
+          "n": 32,
+          "emitted": 3,
+          "accuracy": {
+            "correct": 2,
+            "incorrect": 1
+          },
+          "support": {
+            "supported": 3
+          },
+          "supported_correct": 2
+        },
+        "money": {
+          "n": 8,
+          "emitted": 3,
+          "accuracy": {
+            "correct": 2,
+            "incorrect": 1
+          },
+          "support": {
+            "supported": 3
+          },
+          "supported_correct": 2
+        },
+        "number": {
+          "n": 8,
+          "emitted": 0,
+          "accuracy": {},
+          "support": {},
+          "supported_correct": 0
+        },
+        "text": {
+          "n": 0,
+          "emitted": 0,
+          "accuracy": {},
+          "support": {},
+          "supported_correct": 0
+        },
+        "unavailable": {
+          "n": 16,
+          "emitted": 0,
+          "accuracy": {},
+          "support": {},
+          "supported_correct": 0
+        }
+      }
+    },
+    "final": {
+      "answerable": 16,
+      "claim_contains_reference": 8,
+      "diagnoses": {
+        "cited_reference": 8,
+        "intentional_abstention": 16,
+        "search_miss": 7,
+        "wrong_citation": 1
+      },
+      "expected_abstentions": 16,
+      "queries": 32,
+      "stage_hits": {
+        "citations": 8,
+        "context": 9,
+        "retrieve": 9,
+        "search": 9
+      },
+      "support": {
+        "answers": {
+          "abstained": 22,
+          "supported": 10,
+          "unclear": 0,
+          "unsupported": 0
+        },
+        "claims": {
+          "supported": 10,
+          "unclear": 0,
+          "unsupported": 0
+        }
+      },
+      "with_reference": 16,
+      "revision_answers_exit": 0,
+      "changes": {
+        "claims": {
+          "improvements": [
+            "period-02-positive",
+            "period-07-positive",
+            "period-08-positive",
+            "period-11-positive",
+            "period-14-positive",
+            "period-15-positive"
+          ],
+          "regressions": []
+        },
+        "improvements": [
+          "period-02-positive",
+          "period-07-positive",
+          "period-08-positive",
+          "period-11-positive",
+          "period-14-positive",
+          "period-15-positive"
+        ],
+        "regressions": [],
+        "stages": {
+          "citations": {
+            "improvements": [
+              "period-02-positive",
+              "period-07-positive",
+              "period-08-positive",
+              "period-11-positive",
+              "period-14-positive",
+              "period-15-positive"
+            ],
+            "regressions": []
+          },
+          "context": {
+            "improvements": [
+              "period-02-positive",
+              "period-07-positive",
+              "period-08-positive",
+              "period-09-positive",
+              "period-11-positive",
+              "period-14-positive",
+              "period-15-positive"
+            ],
+            "regressions": []
+          },
+          "retrieve": {
+            "improvements": [
+              "period-02-positive",
+              "period-07-positive",
+              "period-08-positive",
+              "period-09-positive",
+              "period-11-positive",
+              "period-14-positive",
+              "period-15-positive"
+            ],
+            "regressions": []
+          },
+          "search": {
+            "improvements": [
+              "period-02-positive",
+              "period-07-positive",
+              "period-08-positive",
+              "period-09-positive",
+              "period-11-positive",
+              "period-14-positive",
+              "period-15-positive"
+            ],
+            "regressions": []
+          }
+        },
+        "support": {
+          "improvements": [],
+          "regressions": []
+        }
+      },
+      "by_category": {
+        "all": {
+          "n": 32,
+          "emitted": 10,
+          "accuracy": {
+            "correct": 8,
+            "incorrect": 2
+          },
+          "support": {
+            "supported": 10
+          },
+          "supported_correct": 8
+        },
+        "money": {
+          "n": 8,
+          "emitted": 5,
+          "accuracy": {
+            "correct": 4,
+            "incorrect": 1
+          },
+          "support": {
+            "supported": 5
+          },
+          "supported_correct": 4
+        },
+        "number": {
+          "n": 8,
+          "emitted": 5,
+          "accuracy": {
+            "correct": 4,
+            "incorrect": 1
+          },
+          "support": {
+            "supported": 5
+          },
+          "supported_correct": 4
+        },
+        "text": {
+          "n": 0,
+          "emitted": 0,
+          "accuracy": {},
+          "support": {},
+          "supported_correct": 0
+        },
+        "unavailable": {
+          "n": 16,
+          "emitted": 0,
+          "accuracy": {},
+          "support": {},
+          "supported_correct": 0
+        }
+      },
+      "paired": {
+        "new_answers": [
+          "period-02-positive",
+          "period-07-positive",
+          "period-08-positive",
+          "period-09-positive",
+          "period-11-positive",
+          "period-14-positive",
+          "period-15-positive"
+        ],
+        "correct_gained": [
+          "period-02-positive",
+          "period-07-positive",
+          "period-08-positive",
+          "period-11-positive",
+          "period-14-positive",
+          "period-15-positive"
+        ],
+        "supported_correct_gained": [
+          "period-02-positive",
+          "period-07-positive",
+          "period-08-positive",
+          "period-11-positive",
+          "period-14-positive",
+          "period-15-positive"
+        ],
+        "supported_gained": [
+          "period-02-positive",
+          "period-07-positive",
+          "period-08-positive",
+          "period-09-positive",
+          "period-11-positive",
+          "period-14-positive",
+          "period-15-positive"
+        ]
+      }
+    }
+  },
+  "blind_review": {
+    "support": {
+      "items": 10,
+      "agreed": 10,
+      "votes": [
+        {
+          "first": "supported",
+          "second": "supported",
+          "count": 10
+        }
+      ]
+    },
+    "accuracy": {
+      "items": 10,
+      "agreed": 10,
+      "votes": [
+        {
+          "first": "correct",
+          "second": "correct",
+          "count": 8
+        },
+        {
+          "first": "incorrect",
+          "second": "incorrect",
+          "count": 2
+        }
+      ]
+    }
+  },
+  "first_capture_questions": 32,
+  "answerable": 16,
+  "unavailable": 16,
+  "filing_scope": {
+    "before": {
+      "filtered": 13,
+      "no_reference": 16,
+      "hit": 2,
+      "eligible_miss": 1
+    },
+    "final": {
+      "filtered": 6,
+      "no_reference": 16,
+      "hit": 9,
+      "eligible_miss": 1
+    }
+  }
+}

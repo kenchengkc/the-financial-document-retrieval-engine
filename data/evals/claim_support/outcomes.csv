@@ -1,0 +1,721 @@
+reader,question_id,ticker,category,citations_rank,context_rank,retrieve_rank,search_rank,diagnosis,abstention,claim_sha256,passage_id,revision,clause_hit,review_id,support_1,support_2,support,accuracy_1,accuracy_2,accuracy,supported_correct,candidates,scope,blocking_filters
+extract,holdout-01d7288ea775,SWK,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-25487f69d3ab,MAR,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-d4043f3e8cbc,MGM,unavailable,,,,,unexpected_answer,,ab5e9f1ff67ea0324c4985222ccfa10f1c738056611878c610d173127026c4ce,170801,1,0,0c066d91720d3cb44bd909b62784bfbdc88ab29631c519b0406a9e0012025b54,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+extract,holdout-9f4a69495bec,FITB,number,1,1,1,1,cited_reference,,7f17de2b18f6ca5bc6b5fa91e91b6132ebb1b8a3be2ebfc32c44e84741986e4a,40766,1,1,d2b64df298193b8b4835aa8ab755876a94b34eaf51f199036ebc727d10a2d46c,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-728b6f967509,SLB,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-2823f1b511ef,TER,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+extract,holdout-9e4bd35d36c5,ADI,money,1,1,1,1,cited_reference,,2e586d281c8941072ed3dde5636f784073e7d9a9dd42b8844d6c5cd73aa27c82,10199,1,1,4dc261a2f349cb66d4006de0398856202e8461cf8dc4b5f0631613e9b73f7e42,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-9b106edf6a37,STX,text,1,1,1,1,cited_reference,,f6993a614b1c43e5db4d28cc6516b6c17766ad6d192e77b325cb7fbd81003404,262887,1,1,39a4c2ab4b20664f00b767ecede81efe858390b9f1601d2ad8d9c5cd0e1a3733,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-cb319536bf54,NSC,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-ce721d20f2ad,BX,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-5504dec1da46,USB,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-e3285cbbacbc,TFC,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-e6c1bdec4e10,V,money,1,2,2,2,cited_reference,,942e5977ca2dc59546c48e06d6b101ac38bab4014e9ac674736f027d614c1b96,300294,1,1,24eeb66a7f86ac0839ef9bbe80690bef2f1fc192ebbcde68f87d45809ecf0bbe,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-ee34324ff757,GD,money,1,6,6,6,cited_reference,,5c4944d408280b3ce7014df1f2528062b9913f34683d33c44efced0c8bece35b,47972,1,1,3241723a4be0dda0fa5072d5adf793be33c49fb32dc5287b1fd209db4a1df14e,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-cbd62dbfaf80,HSY,text,1,2,2,2,cited_reference,,a643db8a9422d7f2b6fb39efaf7164b337b8d70b9ce7cc23db032510c5611fcf,347881,1,1,9f05ab525abb4a54201f97a923c587e547734064f831ca9d3facfea76fc8d0b0,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-5fbea05c1e15,ARES,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-a4995c1af63d,USB,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+extract,holdout-7e4fd9b48380,STX,money,,,1,1,gate_rejection,Structured financial facts required by the question are unavailable.,,,,0,,,,,,,,0,10,hit,
+extract,holdout-45dbe13cff65,AJG,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+extract,holdout-ad21ad4b727a,AWK,unavailable,,,,,unexpected_answer,,78c4158cef6fa490d5492259f332ff84ddd92bf7ccc3ac3f540ffbdd4ed5ca9d,301501,1,0,6293d267be2ebaf7edbf17c272bde022bc7c35bce371c95e1b7a57cc05bc0a55,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+extract,holdout-1e79e41e7dd2,AJG,number,,,,,search_miss,,a876869f4e1ad1ba2193d2387db8fd7ea2375f7f50553e1a7824d4f8940efb25,350345,1,0,fc3692a88ff0495125c24ff1f72d834ac6bba3a74c925dea4812eea12b71eb39,supported,supported,supported,incorrect,incorrect,incorrect,0,10,filtered,element_types
+extract,holdout-8eeda61eade2,MMM,unavailable,,,,,unexpected_answer,,8252904b12866da403a7057994ea251a4b1fd6198a0ee58467c60fa2db2c0548,81139,1,0,70f77ea37e6ae52a763d2931fcf94a2007332a8e93da2b2b5d950f2c35c68dc8,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+extract,holdout-8548d57c7958,AXON,money,,1,1,1,wrong_citation,,c780259fa9a8d07a89657cf00959ac4e8e4399cb2f6798aab80973966a206328,357179,1,0,8ad0df36d1dde57ecac2da485e4598c22abd3687dce956abf97563c36ff458ea,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+extract,holdout-f9ad7d4ab61f,BR,unavailable,,,,,unexpected_answer,,1149a41565d72130e85aa6e3f7dc8f62bddf209b190c6cf74e8c0091e3f0856c,364240,1,0,ed91b1443081f7c17f863ff8707e8bdb3dcb741d2779b7d62e9ef2d80622f93e,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+extract,holdout-e8dbce643e89,F,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-250a601e7eca,BAC,money,1,1,1,1,cited_reference,,3ea8f22344d442e124f610e84ecaaf930a1dc193923e0137f2014868ce4b35da,82616,1,1,fca118fd412c60d51c826a01e349d5edb5471fc2cd20af94740c541572fb91a8,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-dc6ac9c9787b,BRK-A,number,,,,,search_miss,,d195c499a2e058b17350010427cd3e94670fefc0ce287327d1030e615a17c65c,243760,1,0,7e6ed7e152e5739edb66fa146495d2e5e453fe286365f0f659182f98f1b78754,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,filtered,filing_date_to
+extract,holdout-af04d2ee5602,TFC,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-685bcece4986,AMGN,unavailable,,,,,unexpected_answer,,56244f5af19f6a095cd3450591ce0f781f2fe0d238e7bc25a436df3c20a56f9c,136664,1,0,e6bb595c56b8c1c24348d7c4350e4338d3900258e48e46058506e1cc48958489,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+extract,holdout-f4960f8449d9,ACN,money,,2,2,2,wrong_citation,,133454ef54e8a81de042bc98328c8117427c3f6fbf356356bf0ac4cc505a9809,306094,1,0,4b0cf340cb191f994cb7a5c2772fd78ffc9ee5decb3787f05c69ebbeb7d5a9d3,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+extract,holdout-6e8df17303df,OMC,text,1,2,2,2,cited_reference,,cad522a304b9089e1e840b76a044008b578fbcb6e82305e3c50e2773cdc5b6bc,34767,1,1,40a02eb6f5a454192353c095a006d826c3fc34be5f34fc988bf021a7a2100d21,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-502a9d4fb6a7,MRSH,unavailable,,,,,unexpected_answer,,50f3a32704c7ddb4a62f3b82a7390033f1cd3549b973924b9f41d3f03e349382,72872,1,0,2cabc81e04af6d969afc0a76590e5b91e22e3f11f6d441b80a368172b58bcc83,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+extract,holdout-03362b97cd07,BR,text,1,1,1,1,cited_reference,,e5efaa62112f3411caa17aa832f1b492a9fb69f65e9107fa0dae241648d0020c,364015,1,1,45cd93e663657080609b8fcb330800048911bdf72cf83686127569db011adf35,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-7e5f7560508e,MCO,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-1b22de6b82f6,GL,unavailable,,,,,unexpected_answer,,f81a845fd3aadb4515f4b58b856dccdd043224d6a09725089e6c8b3d77d163a7,139726,1,0,9e63bed98f42084d6499db4d3b2831981d50823c32d9af2478390308be121cfd,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+extract,holdout-ff2e7e2c30bc,BF-A,text,1,3,3,3,cited_reference,,79e215fdcfe447d6839d06bfa8053643989070a18515a315dc20a93df165f4a6,18806,1,1,0c814d9bd3be8404f10857836ddde99bc7bb6f417b3c133606eaa75186be9ba2,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-074f5e9ef002,PPG,text,1,14,,,cited_reference,,db117b83602e7a7bf1a89c81bf1535c4a94ea2a1cc18c88710d122f6976d0071,96034,1,1,f24d930493c01318c60c42ee443422c805f5fcda36f0df9abaadaf98ce67f7eb,supported,supported,supported,correct,correct,correct,1,10,eligible_miss,
+extract,holdout-86f64b5a60f1,MAR,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-01487dcfed72,SLB,unavailable,,,,,unexpected_answer,,9e07291dd861a04e783e1e85b740e52198cf02a079d08cb08d76d25e1f9c21f6,268597,1,0,9d4dcb6a14885d477bf513c417d7a2a1d3f5e4f31d6fc22bbeee431dd1005a0c,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+extract,holdout-f36f8d2ebc36,BRO,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-1f0eb34e97b8,SHW,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+extract,holdout-5ec95bed2ca3,APTV,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-fa936d385f2d,PG,money,1,13,,,cited_reference,,ac3f8048ca26e3ca3671a865186fb3e34f06d462c728ff4cfe9919e459290896,96642,1,1,6f390f7a8882a4ab04b5e2b43d7c854ca78cacd9b44cd6f4e9d6f86ff3bcdd42,supported,supported,supported,correct,correct,correct,1,10,eligible_miss,
+extract,holdout-685964e455a2,NSC,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-4a62d5d33f7f,ALLE,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-eafc74b3961d,ADI,number,1,2,2,2,cited_reference,,84d86e32516fc0970b1b0fd50fa0b205956003e53bc288dd4a569697ea2e9c4b,9416,1,1,bbb848c85fbf7ad64d6cddd02618dfbcbd4b7d4113dbeab5b2f040763411fb7c,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-28e41e45c599,V,unavailable,,,,,unexpected_answer,,a406071e0328c26fbe3294028408227685e89c9634952e72a4029e3bed87f6c4,301038,1,0,3ac3442967b80ceef5a33c7c950afdbbc64194e6c26237a3f90a96c6e7b2a92a,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+extract,holdout-f7267d2d576b,DOV,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-447560ae4246,AMGN,text,1,1,1,1,cited_reference,,26ceabfc817f53d186e04393584086bf84ef4a72e1c3ac5dd436a88b9bf44dba,136139,1,1,41dc54f1df4d4229c71e56f644d513dddb9c53a14680f54d9464a29afd67b34b,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-fe9c2582207e,DOV,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-4d7c028f2db4,TER,number,,2,2,2,wrong_citation,,328989cd0835da3a9e3375d4604822662fcfc7621c2039e8fa9e1451245025c4,277707,1,0,f0f3e8cdc29922ede180317ee104db04b69f17f6a89462b16fb0959657b1091c,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+extract,holdout-d83653f8b29c,DHR,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+extract,holdout-901702e5b5ee,CCZ,unavailable,,,,,unexpected_answer,,9a27b51886421296b0cf70b39980ff88929a13d180d991ba9065c2930eb7c04c,331929,1,0,1774ec34880a8282e11a58c3a472261dad3c6b8eb414e708c403560200b5a7fb,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+extract,holdout-aae8c99d1397,PFE,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-bd3af491885b,XEL,money,,,,,search_miss,,9f4fe10f91882ec8749338d0d4aedd165f8dccf1557135b29ad9e466e47f7e9e,86809,1,0,a06084ddfe9bad65d09fcfb12e57dbce27bb56f64f12c1001bc94aaef4c0aaea,supported,supported,supported,incorrect,incorrect,incorrect,0,10,eligible_miss,
+extract,holdout-fa9817db36e7,SMCI,unavailable,,,,,unexpected_answer,,4a5b608ce72aeb2353d047c3adf987dd5c93446fd031c9ff86017480b0ddf5c1,298403,1,0,782124cd89bdef87fce02d33083e3fd07f8fe1390ee6a4eadc6fa30ec3d52b3d,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+extract,holdout-93fd3456c4d8,RTX,money,1,1,1,1,cited_reference,,ae18728f665ed29e6a47040bf03f76ef706236ad9504e8d6ac7d0a73c259dd0c,117342,1,1,473451782580456837736d27e514afa0c82ec8341d400112d437a731c8521b03,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-bf66bd8a2676,MLM,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-5a8c8485e4ac,CCZ,money,1,1,1,1,cited_reference,,8d9687bab37a8c8da30fe88ecffe2ee1068679b7c351ad2d832ec89af3d745cc,332643,1,1,1a8b8035b094ac2c97ab4060e4a57ad82c63d6875a8ef22fa28e76414f838442,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-e0fa0ef90ff5,FE,text,1,1,1,1,cited_reference,,c39c62460159075b82171c19db72c5f04501206e9d73cdae4fe5629ec5d0072e,218946,1,1,de0747c8c7640c9e89cf48ed6fcda47229b8c68dc22e76b1e7a9014650d38731,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-9fba4b88ad11,APD,money,,2,2,2,wrong_citation,,062d8cf4f034bdaf3063d7d873987a231578868f54303a7ee36de6988ec1cd24,2473,1,0,df22dcc021898a4516999773909d0b4a4179d36cfac60b2c56658295c8d69669,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+extract,holdout-11ac534ece96,MCO,text,,5,5,5,wrong_citation,,dd6357eba1ec605952e0e46d9cccf8f52a162537ec61f24166ec23f53a1f6207,350540,1,0,75671207821868eb873ef611db787ebf4d76a77dc9a3592209feb3f96c36c070,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+extract,holdout-d3837d4bac67,FDX,unavailable,,,,,unexpected_answer,,c7c00b85e78b78677d920183b1a7b25b2face1a5f7e7ad1b6230eb357f258d73,234274,1,0,dd39e34079795c8d63b68f11a24dab741a1d7dbd6b8d61ea85ade184aee04bd8,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+extract,holdout-ae5476246ab9,GL,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-d14815ef7899,VZ,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+extract,holdout-8a7a41ead38a,SMCI,number,1,2,2,2,cited_reference,,4a5b608ce72aeb2353d047c3adf987dd5c93446fd031c9ff86017480b0ddf5c1,298403,1,0,1243e4393e55555bd536064ed1709a4144ceb0148eb67067edd3b7fd3cb2118d,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+extract,holdout-0e69a1beeb0f,CDNS,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-e9055a5e609d,KR,number,,4,4,4,wrong_citation,,c36f5ea912dffcf33f47d3ae6569eb22bb25bc8c42470e782905ea247186eb63,257436,1,0,f52933f6482bb7200c5e3ad0b5642989bd4c5d4ae0a077aea756c204529f2454,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+extract,holdout-830f4fc72e9e,GE,money,1,2,2,2,cited_reference,,d17cecb302503aad11785fede335ec324b0c5bb78400f274df28837df13bd5eb,48964,1,0,f18da289e2864f188b69d7c6353d7dc5b3f176136d40de3f9cf48295706b0f53,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+extract,holdout-f49721542767,MDT,money,1,1,1,1,cited_reference,,a4cb98a36bd7247b3229ce6dc1452c382aea74388bc38d5b0ccdbecfc625a5f9,368300,1,1,a1cd58a038060e5fd8f70bb24e36fe2afbb39d77e00c426d13a841e76ce08c71,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-27f56c721604,TAP,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-d9945f14c3b6,APD,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+extract,holdout-756165f97e35,KEY,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-802895cd5619,VZ,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-bfb558d572c7,MLM,unavailable,,,,,unexpected_answer,,b91180614c631cee110852c6b6d6ad2687a5142e3d4f5f0a6a12b2e1665db985,277917,1,0,edc963b3ac8e3d2cf6a49e0c38225de400e6b769ad4641a5e758ee0b112e0a32,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+extract,holdout-db1b0812796b,KR,unavailable,,,,,unexpected_answer,,a5aab5a7f15f517505b05d455636e91ccf0d532a6d8701d69003223d3445031d,257133,1,0,07338f564292602c0e353e2ab2ba09a7529adc5606df6d7520e3a8e245f0560d,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+extract,holdout-810200b890ac,FE,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-066dad701a53,ACN,unavailable,,,,,unexpected_answer,,0e1baeadf7f85a8b81ff7b6e6d90aae726a66409d34e510e16849d23cdb2091d,306202,1,0,17bdab75aa9a5928b7ffbb4f26933941ab7b28ca3b8283ee8998eb8a684aec92,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+extract,holdout-c64945d7ff02,MGM,money,1,1,1,1,cited_reference,,a02241fdcc54e873c86e728607e8383657a8931129df0c63197c54aeea439fb1,170623,1,1,b67ba6572e36db0a291acab9f730870e896f87f75a6c1d909cb7879a5b87376e,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-1b63f5d39735,OMC,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-2d0119f6d9d3,AWK,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-23e0b47effdb,PG,unavailable,,,,,unexpected_answer,,ba20e620cb47a3698085da3aeec14a5389a9b5d85e00397552e00befd88bda66,96896,1,0,0e81f393db7203cbb39865927b2ab9f99539adde9fe28e5fec57589a8d308225,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+extract,holdout-599f0052001e,AXON,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+extract,holdout-92c3832d9734,UDR,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+extract,holdout-409af4997465,FDX,money,,,,,search_miss,,3596ab36b41990c61731a61d92ec52877a4a7f09e07484834ec7c1f60d8b8522,234364,1,0,c7c4e5bd289248d4fe001c4b99c16771fd33de44376c47b537a1a0bf7f799557,supported,supported,supported,incorrect,incorrect,incorrect,0,10,eligible_miss,
+extract,holdout-2cd427e47d81,PPG,money,1,3,3,3,cited_reference,,7a13bd1ae11082cb67e45dfee6496035499ede8fce2f4ba55c40ed1fe0175640,95744,1,1,9cb8ab2dbfa3ac5ba911a1884241c9f312ffd50a7fcbf3e10263199b50b63ae8,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-e0c7247ee58c,RTX,unavailable,,,,,unexpected_answer,,66289d5942e7a40e86eef28597c3f3ebc48cf17b087f1cca70b02a4cf7c6e6be,117791,1,0,e62220ae7d0189309e6f5446de9dcfb79d9b4c2f0ba4f4a9f93dead6a89daef0,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+extract,holdout-f8e8a3bb9ee6,MO,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-d4e94bd32aad,ITW,number,,3,3,3,wrong_citation,,5c2a9ada861940c22d9be2ba03108e9e6e36902ffbc7dbb0d1529a2436ecbaaa,57629,1,0,a6c0e32947d3be5b1c7f12b3a57cbccca00d2590dc65b9e0a4ab97683fe21476,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+extract,holdout-40b6d226a794,XEL,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-0a050be61584,AMP,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-6b622b338710,APH,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-62087d31f9e5,TAP,money,1,1,1,1,cited_reference,,1dcfcb2506db2a385451ecfdcf9ff01ab7dacc0173ab7b5349696858697c3441,27170,1,1,c14d3200ec4b50adb2058144baccc133b69f16e86a6dfd7a2d826fce50f8d022,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-9392d586e72b,INTC,money,,4,4,4,wrong_citation,,19930ddc77b71b016a12218a93187b9179008d8a0be5ba116e9fe766e4680c35,58647,1,0,714201d834f90884b350b8d52f8d9fba89481174703745676992fc752caec8ea,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+extract,holdout-021a56896471,UHS,number,1,3,3,3,cited_reference,,3b188c20f04ada08975bb8482823fd4630bce0ab55bdf590df28cc7e02887d04,285297,1,1,8d166bff8b5de4e16d1f372f5cf29501c5eb3c020acb989aef174bd4a8cea424,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-65070ab2a234,F,unavailable,,,,,unexpected_answer,,0e0c770af9f31a1be492203fdf6c751bfa451a03a8f0834eba137b06d554f952,45655,1,0,b0cd65305fd57321524a26bad800f06f8489c28ee7afbcdb981873cbb4ca6cf7,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+extract,holdout-81b4f45a7d4f,NUE,unavailable,,,,,unexpected_answer,,ff4a512a4b2f7829e087031efa6c6e3589faae9547a2f04c828f28febf021e9d,284573,1,0,a1e794b401a8281af97789d08a554977660d5fa0b0ab29cc8b210bdd18f98cf5,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+extract,holdout-b839cfdba05c,SWKS,number,1,1,1,1,cited_reference,,2a0e2525c69e86447e25abefca1977ef79207b3418cec785b3bec87d6a9115b3,3314,1,1,4dd2b706ca9330d371b816967d5351061cf0bfb985624699f4611f85dc6fbe44,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-3e92b1c135ec,INTC,text,,4,4,4,wrong_citation,,e774da0979ae3dd43cd9941eb8f6a7abe180e0d273de7875ed0a40e648df813e,59558,1,0,2943f8b6862b265547aceece63f2557df4525a52d6342a11b02055e30551d819,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-5eb948f54946,BRO,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-904dec2580c0,HWM,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-95b02dcc1ea6,AMP,text,1,1,1,1,cited_reference,,d3c0192faa8429551a060953e52d5eef69292ccf3b30a75bb08ac8ab2ad7a2f3,176020,1,1,1b47b6abe97d5574a1647e487efe5316b71d3ee23e8a5202a86ea5fa07da4da8,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-8fc698586294,BF-A,money,,,,,search_miss,,a2c59f2557ec1f52cd40f4b962a1334532acf3d846011d919f6557bf72293976,19227,1,0,6a2fdb8e9f2b139aa11e42fa4bb2059a670628999c1f0dcba03ab3540a0747ea,supported,supported,supported,incorrect,incorrect,incorrect,0,10,eligible_miss,
+extract,holdout-dec4f46bc2b2,SWKS,unavailable,,,,,unexpected_answer,,5098311501ac2504fc343fe88f06d4e4fc7827141897faf9f6483b0de60bee97,2785,1,0,d4417f5ee882281e9f16e16833bb26bc5a4b46ce0c102f88014dbf5533183988,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+extract,holdout-27bc88950394,FITB,money,1,1,1,1,cited_reference,,f4208c812d7d670aa6c72e3f5d61c9fc6d1d58a4b84d69ff70b9519c46b782cb,41478,1,1,710027665d7ae334a19c073dc68f8ec3b654d11e7ba39c88aaf27d6236a99439,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-7b180aa7b66e,BAC,text,1,4,4,4,cited_reference,,20631743b223e6eb96c43206710c256a1597c8793cefef2c1613cb96ac3a00a4,82603,1,1,8d6fba76b152dd22a3c647c1de7059321e3f2b915428fe99296f395b86c95dab,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-3eb0365baace,MMM,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-80b303d3daf1,BRK-A,money,,,,,search_miss,,df8ae56e878a2b4078997389003fcbd6831c68b90d7b699d2c1556189e76e061,243099,1,0,c23df34906ee4a9a68c3edfd54366ee4671cd3f404cccd1f54d2423263461ad7,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,filtered,filing_date_to
+extract,holdout-8257f6ec16c4,MO,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-29e464ee49b5,BAX,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+extract,holdout-c446918c074d,MA,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+extract,holdout-b9b00ad1b74f,APTV,text,1,1,1,1,cited_reference,,13732a6bb85270475c63a4b992eab2deed46ddb29d0af5e7f64ad2724d8bab68,307729,1,1,90ca7036ce318b9512b34d0630cc3e68a458455feab682a85ff212b2f4eca668,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-d8b0262236eb,HWM,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-3bab4cb7f67a,APH,text,,2,2,2,wrong_citation,,63ca0eea48f89500627474b6ee380ffa2b47ab41f2c5bc1b235c75152fef065f,251438,1,0,07978c30487d75eb57f63aaa5cd97eb386a17cf536840c3ad3183f5f8d4065a0,supported,supported,supported,unclear,correct,unclear,0,10,hit,
+extract,holdout-8c14f50b197f,EQT,money,1,1,1,1,cited_reference,,ed7123aa30d16bbcc66cf3a46ff0e50455f85ca661bf42e7081e123c416e87d4,39136,1,1,192f3d251bd95b82d9e8240389740580af1a4350a2df2283cdbe3c6043c9094d,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-95bf49fceaa1,ARES,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-a4934bdda6cb,SPGI,money,1,1,1,1,cited_reference,,7e024a534d0d740b5c888dfc0b0f173d2a9cb99e43ecd581cd9b23a1e0f88ab5,77183,1,1,4818463b22aca2864403ce7b793940f5f6595f9ee0df191b87ed729a696e7d8b,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-a7bfb236617d,SPGI,unavailable,,,,,unexpected_answer,,9f2bacd3c088a6de48586a9b93b335adfae0f5f95c5ec3b697876e6995e27168,76412,1,0,86691a3178b9c515103c019504c9587e0b97d98c3c0dbcb076417d522608cf8c,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+extract,holdout-e526488d2211,MDLZ,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-b32647d77030,GD,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-41400b5bad7b,EFX,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_from
+extract,holdout-85279074fc7f,ITW,unavailable,,,,,unexpected_answer,,5a655fc086b5ff861fbf15d129692b2514a554165c0c607a24e1d498bfa5105b,57365,1,0,cc80497b68aabd2952c9a5d9242cac6790e5427e65693b1abf875f8a3a182894,unclear,supported,unclear,incorrect,incorrect,incorrect,0,10,no_reference,
+extract,holdout-38961312caa8,GE,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-d7db09be7d5a,CDNS,money,1,2,2,2,cited_reference,,5a67b7cc2d56cda9527545e162e4a37d1f04d7ee4f50ec2043e403044c14df6d,173658,1,1,f255d0dce49414a9390184b4eb5fd6d45574aa3857bc22acdadefbed374fdff3,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-98b6c8db00f3,BX,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+extract,holdout-b4c8f3275f09,NUE,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-7da99b9ebbab,EQT,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-5c9aa302e02e,ALLE,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+extract,holdout-3cebd7f3d398,MDT,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+extract,holdout-205374104ec1,MDLZ,text,,,,,search_miss,,f02467664f48b2ac1dc7192251fc16d3952d30a500a4e901424311880732bdcd,335807,1,0,a538887a001145325c65696789d305960484be2d4c64d3731f015d69570ddc31,supported,supported,supported,incorrect,incorrect,incorrect,0,10,eligible_miss,
+extract,holdout-1249ffa0dab2,MRSH,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-96c73fb2f55b,DHR,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-b5b225a6e733,UDR,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-5510b4cdfcc6,EFX,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-3d6bab128fee,CHTR,number,1,3,3,3,cited_reference,,426f42a17fafa5e81b797b2fe4c3fe22d65da4e59bc2abf63add9baaa827f40a,243972,1,1,c53ab4b252c4e2cb12a5ea4d022bf51d95f14c49bd2d46dec1b74c7e24cbf257,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-bc09ddd98d01,MA,money,1,2,2,2,cited_reference,,6aeb985ac533e56599b43f56d6c19e85a68f84fd8643d3a29e60e649c8977db1,264998,1,1,1296b8990947352a9fe8947c3c62eec9444d7c8457cc3653e98aed93bf89fd06,supported,supported,supported,correct,correct,correct,1,10,hit,
+extract,holdout-f9397ba6d73f,KEY,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-5aa54a45fc5a,BAX,text,,7,7,7,wrong_citation,,032237fdead8f0d709951680f41368b7a4989283f3722eb769aafacadbdbe67e,339950,1,0,fa1d71aec970d536e635b1b5611a51a17a692abb78fff16ba64dd7bb765e551b,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+extract,holdout-9c3277ea976c,PFE,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-dca2a6bcf899,SWK,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-eb9b4d42c1d9,UHS,money,,,,,search_miss,,1f7717363b31f45a102fb0a4d730621622fbd49e01ea1b8a45973d3f58de8fed,285293,1,0,4fe89abd781d82188708c843ae5e3dabed083c421428f21ae22a808526c7df84,supported,supported,supported,incorrect,incorrect,incorrect,0,10,eligible_miss,
+extract,holdout-24bb9fbe554c,SHW,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+extract,holdout-d05c773cd4df,CHTR,money,,1,1,1,wrong_citation,,26689489c4dd8b51f59982770883286ee35f4d9139385ca42e89ae5afbca3684,244737,1,0,9c7fa0633b0f1dc980de411c117f51bef1444443251926876422aab61c16740b,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+extract,holdout-7d86d02f7a29,HSY,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-01d7288ea775,SWK,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-25487f69d3ab,MAR,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-d4043f3e8cbc,MGM,unavailable,,,,,unexpected_answer,,2bf020c64c6851a383f357c5770259176121dde59e32aae9486b065b1ff7cfe0,170474,1,0,4c90537d50eec2482c826e36a421248a3f595b8f278a7bfe4571355030fe561b,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,no_reference,
+small,holdout-9f4a69495bec,FITB,number,1,1,1,1,cited_reference,,de8cb5d83802a7ed3f70ef256f6bd61cd20d9bf435614375277a85b50ed71601,40766,1,0,49e506de2ffc9ef3f2aaef5d5f7c5bc4b8ebf334ac5cd2e1c71c9793877e53a9,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,hit,
+small,holdout-728b6f967509,SLB,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-2823f1b511ef,TER,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+small,holdout-9e4bd35d36c5,ADI,money,1,1,1,1,cited_reference,,60324fffa015ebaea0dd931ac702bb94266d07691570748c1b290fc62816e138,10199,1,0,4be820adfa7e01ac0e3a73fc91d2d64501df35cfc67bb096e9c9f02b26290ec9,supported,supported,supported,correct,correct,correct,1,10,hit,
+small,holdout-9b106edf6a37,STX,text,1,1,1,1,cited_reference,,a4d057c79bf91270ac93e8e457273d28714d8b6fdd740a902764c4bec06b3054,262887,1,0,440ed2c5744822ff98c07ac01bef6f11e4d8cc30155fb13963b8c540d704caa9,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,hit,
+small,holdout-cb319536bf54,NSC,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-ce721d20f2ad,BX,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-5504dec1da46,USB,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-e3285cbbacbc,TFC,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-e6c1bdec4e10,V,money,,2,2,2,wrong_citation,,47474c4743e2a909ed94af7ffe1ca884a4120932dba5e87a18fa2cc467c87d53,301096,1,0,6f1e37a6afb0cd01bb0c9d2e35c28b3f7211b455ef7be7276fe503aa0362ea20,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,hit,
+small,holdout-ee34324ff757,GD,money,,6,6,6,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+small,holdout-cbd62dbfaf80,HSY,text,,2,2,2,wrong_citation,,20cb9e74929c7ea4af10e2d41acad59f5e348ccb12a1de2aaf584415a005d405,348325,1,0,32e68fa72b8e3b667419025db3a9f737f8b464b24e67287a9e4ddf21b2fb653c,unsupported,unsupported,unsupported,correct,correct,correct,0,10,hit,
+small,holdout-5fbea05c1e15,ARES,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-a4995c1af63d,USB,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+small,holdout-7e4fd9b48380,STX,money,,,1,1,gate_rejection,Structured financial facts required by the question are unavailable.,,,,0,,,,,,,,0,10,hit,
+small,holdout-45dbe13cff65,AJG,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+small,holdout-ad21ad4b727a,AWK,unavailable,,,,,unexpected_answer,,f134c2ae001f7b116f3fc4e8e86d09e6b828c92161076d0f9d1b22af6b0b6bf2,301921,1,0,7e70370d99f327ea125aac7906d10d072fdc2cb81d89bfbf0e70c445fba77852,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,no_reference,
+small,holdout-1e79e41e7dd2,AJG,number,,,,,search_miss,,997b7e2e19dee6732f31e1e83d15d58dc406eb245146a5cf77acf8d79f6a4cce,350286,1,0,f88075b8ce921b3b905076dd293853f167fe655b500cefa5521391885f710cf0,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,filtered,element_types
+small,holdout-8eeda61eade2,MMM,unavailable,,,,,unexpected_answer,,13096fa2640f93e72f290edebbcff19794f81e650e8db8dd033b3b903325f526,80110,1,0,760047a734eeb1724e969ead69693f8d758286ccd73d8382bb1afd1b37c0cfe0,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,no_reference,
+small,holdout-8548d57c7958,AXON,money,1,1,1,1,cited_reference,,2805b82bd632b280feced442354bed7fd5582cbb14fe4c78ab5d26a7e2ee2d72,357550,1,0,34ee9dedb754326d5d1aba13a3c2d5799295255f5fc97c2d32f7096772645af4,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,hit,
+small,holdout-f9ad7d4ab61f,BR,unavailable,,,,,unexpected_answer,,e8b4abafef0de91151c2927566945c8a3d2aca45d26f84c33a02680abc870ae5,364240,1,0,67dd80c88ef7243146029852dae3ad39ec6a1517ebb86653e7c9abd23c154892,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+small,holdout-e8dbce643e89,F,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-250a601e7eca,BAC,money,1,1,1,1,cited_reference,,f659515518360caac60ddf076afd015af842dfc2279b5911b8e7b1d7034101dc,82616,1,0,1d6df51477d6077bd128071f47b73dd2ced0fe9483a0e828303b42223e531ca8,supported,supported,supported,correct,correct,correct,1,10,hit,
+small,holdout-dc6ac9c9787b,BRK-A,number,,,,,search_miss,,067a05c8544559b3ee4a9105cdfab8c5766eb1961efe1940f58221c956aa0e51,243726,1,0,f5efbb3ecb4d492233f2ee31453b256e8768a4cb1f966cdebe45343bf740b717,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,filtered,filing_date_to
+small,holdout-af04d2ee5602,TFC,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-685bcece4986,AMGN,unavailable,,,,,unexpected_answer,,d7610cd876043ce44df6d89426cc0feb36a873a94cfe990cf90bb0fa5bb3ed20,136664,1,0,dc9304d92a4d6bee9e484b609b74dabc241d49ede7b1dc8841c095b512a17e7d,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+small,holdout-f4960f8449d9,ACN,money,,2,2,2,wrong_citation,,fec0baba4031d9b0c43a2780c774e589ad143e2b6cb3f8ad2f95a09f4d9a74d8,306094,1,0,234c104ceb1fef90570336f3625cf9aa933be6ae6e40652d176755bae99efb4f,unclear,unsupported,unclear,incorrect,incorrect,incorrect,0,10,hit,
+small,holdout-6e8df17303df,OMC,text,,2,2,2,wrong_citation,,e889e3d9665ad742f71ddd969992f73d6da02bb158504a2bda17000cdaf76493,35219,1,0,68091e1b67cbda6f7ac6bf89dcd20dadbac2e68253b3a969ab5002bac29b88c3,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,hit,
+small,holdout-502a9d4fb6a7,MRSH,unavailable,,,,,unexpected_answer,,6df71fed6f2ac91b596184db54467caf0da862e439f051dbc3b1c5d859d668b7,71284,1,0,64429d7498f5c06db679b58db2deaf17189bb61019a6b107e1b6c7904dd07dd1,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,no_reference,
+small,holdout-03362b97cd07,BR,text,,1,1,1,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+small,holdout-7e5f7560508e,MCO,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-1b22de6b82f6,GL,unavailable,,,,,unexpected_answer,,95b3251f970f24bee4644e0a81456992ca22b198bd2cb988ce2abb8f62654e04,139751,1,0,a7c92409393e0e44d85fb7c9a16f6dcedac5eaa7e05cfed7136817b7d8f3fa66,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,no_reference,
+small,holdout-ff2e7e2c30bc,BF-A,text,,3,3,3,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+small,holdout-074f5e9ef002,PPG,text,,14,,,wrong_citation,,e2cb308ca4d28287d4068d579121b02b4a06f6eb847d196d5b9d6ed62ac382d8,96035,1,0,08dadd4d745fe2130b82fa1faa8eaee46d9177658dbe18ab29572936fa6bb19b,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,eligible_miss,
+small,holdout-86f64b5a60f1,MAR,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-01487dcfed72,SLB,unavailable,,,,,unexpected_answer,,4cc714af4e330949b33514c299c048b16ed9a5a6dad8ecf09251a36ed2210c86,268870,1,0,2b48238204b2f9cae37716592bd1138d8800213580cf891550d3f9d650cfd871,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,no_reference,
+small,holdout-f36f8d2ebc36,BRO,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-1f0eb34e97b8,SHW,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+small,holdout-5ec95bed2ca3,APTV,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-fa936d385f2d,PG,money,,13,,,wrong_citation,,cba4e66d9c2e741a53994c4aba645b5690130d4a53ef33574974e15839b09a83,96745,1,0,5d2079477ea2384f21262ad3bc815442a8d8215592453af1cf0a3e6f350d4441,unsupported,unsupported,unsupported,correct,correct,correct,0,10,eligible_miss,
+small,holdout-685964e455a2,NSC,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-4a62d5d33f7f,ALLE,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-eafc74b3961d,ADI,number,,2,2,2,wrong_citation,,3d3b5d449ce971e31709406b9951dcb743711d1e5337f49c93d69f2e6b56ae23,10218,1,0,a81ad451c152db0d2bba5e7abb009490e609698ee79477e3fddb16795b79c9a2,unsupported,unsupported,unsupported,correct,correct,correct,0,10,hit,
+small,holdout-28e41e45c599,V,unavailable,,,,,unexpected_answer,,bfb29b4645d192a5683598daaf92e80832b9b0a062210865cab647cc6b19ac11,301046,1,0,27634e63080a83c96a3c4abfa0a83d355c672aef59d72eff1605012c0705d62e,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,no_reference,
+small,holdout-f7267d2d576b,DOV,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-447560ae4246,AMGN,text,,1,1,1,wrong_citation,,6ccf3c1a8c5bb8c45f3eaf60b71e565347a3bda5e445956fa0f4c9dedd60d163,136030,1,0,092995c329b143d1f4d8f9ab745ecf0eab72fa389bc4b430ab0b660f211ca414,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,hit,
+small,holdout-fe9c2582207e,DOV,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-4d7c028f2db4,TER,number,,2,2,2,wrong_citation,,7662e87eeed100f2d8b8031de01132ec0d5efb855036c65881da01b877f2e7be,277707,1,0,f464261235cb4e664e6420b4719d5f4ad6e9794a008932175fe181dc640b65fe,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+small,holdout-d83653f8b29c,DHR,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+small,holdout-901702e5b5ee,CCZ,unavailable,,,,,unexpected_answer,,93105230dc4ced44f4a7b2728dc027dcd0ec570e9600a83ffa1967d321f51b81,333167,1,0,73cf22de0154565e9d1d3eb60bc6f29552809c962b96120adcbb36231726b83c,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,no_reference,
+small,holdout-aae8c99d1397,PFE,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-bd3af491885b,XEL,money,,,,,search_miss,,f0e6160efb6de1db8bc1fd7309312987eee6f229a4d5c897aad300804a23f629,86809,1,0,8a7e05c572e44ad260656db5fbc84a744f819c19c0b2fc220796c410ce10f4a9,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,eligible_miss,
+small,holdout-fa9817db36e7,SMCI,unavailable,,,,,unexpected_answer,,dbebe547bdb18ab8f2a4d93ac4980527f66de9a2af0dc3b2ef9b8dc134843467,298403,1,0,6a0135a3cd179bf5176f434e5f6c8955d3410d23c4ffd3bf9aedd8800a260423,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+small,holdout-93fd3456c4d8,RTX,money,,1,1,1,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+small,holdout-bf66bd8a2676,MLM,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-5a8c8485e4ac,CCZ,money,1,1,1,1,cited_reference,,35847030e5ca19ebb7e842b240b49cae03992d2d36c30406b2e0a621eb5d5bc6,332643,1,0,2ffc6e1ea5adb924fd6720f1d26d9f7694ca320624554efac79d326cbc28ab01,supported,supported,supported,correct,correct,correct,1,10,hit,
+small,holdout-e0fa0ef90ff5,FE,text,,1,1,1,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+small,holdout-9fba4b88ad11,APD,money,,2,2,2,wrong_citation,,c4ed1ac6390be4e04e501b2b7f6ef05578960b2c5dda49e2e2ba63e8968b0739,2473,1,0,2abfb64602f1a0d7983f4d7830af08f1c0a72bdb70231b232d485b4b83bf6b32,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+small,holdout-11ac534ece96,MCO,text,,5,5,5,wrong_citation,,11ac534ece9650e80fa71916d7697d81e6157469e77aab21c68fd1cef475c578,350540,1,0,7a0ffb70b643c1ad5edeeb8fe53f23566028838ff8ca7f599c8f76f41282cf0d,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,hit,
+small,holdout-d3837d4bac67,FDX,unavailable,,,,,unexpected_answer,,e5b155aeb5f4ba18ceb5ffad0ad8d1c34f15219139eb53474ec3dc193601996e,234376,1,0,8acded418ad16af6fed1ff38fd063b6702ab25dffceaed2ba65b51b4560a2ad9,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,no_reference,
+small,holdout-ae5476246ab9,GL,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-d14815ef7899,VZ,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+small,holdout-8a7a41ead38a,SMCI,number,,2,2,2,wrong_citation,,8988a3bf69769368a3d097235f13bc65119be1c6e2bc45a0364b76a4fc058110,298298,1,0,b0655fcff15bc85ccb9bc307a95bd3dc1a80759edbbd7d63455f6b86481a65f0,unsupported,unsupported,unsupported,correct,correct,correct,0,10,hit,
+small,holdout-0e69a1beeb0f,CDNS,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-e9055a5e609d,KR,number,,4,4,4,wrong_citation,,4052cda27b3b65e9a62099be3b9a49b88db30c00c18006f6b1096aee7f5c918c,256862,1,0,29017af3be0e0df1bb471deb3783ce5bba5ed06292b3fec9fb5c05355eccf7da,unsupported,unsupported,unsupported,correct,correct,correct,0,10,hit,
+small,holdout-830f4fc72e9e,GE,money,,2,2,2,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+small,holdout-f49721542767,MDT,money,1,1,1,1,cited_reference,,8e9456146ff95e6700293d8f97ef5336f78c69962778a22183c6eb2df06e1191,368300,1,0,c203cec5ab1c119f729dd8e8c701ebdbd139cdbfd276770729bde3cd218c8caa,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+small,holdout-27f56c721604,TAP,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-d9945f14c3b6,APD,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+small,holdout-756165f97e35,KEY,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-802895cd5619,VZ,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-bfb558d572c7,MLM,unavailable,,,,,unexpected_answer,,219a32175fdf9365e310b33871b2989cff52203c6def1ff989ce6f21a6c3084f,277809,1,0,7fc2cd93faea4214fa7d2c8e1e765b539c16601d0184ba5b50568535bcf7a4bb,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,no_reference,
+small,holdout-db1b0812796b,KR,unavailable,,,,,intentional_abstention,Malformed generation.,,,,0,,,,,,,,0,10,no_reference,
+small,holdout-810200b890ac,FE,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-066dad701a53,ACN,unavailable,,,,,intentional_abstention,Malformed generation.,,,,0,,,,,,,,0,10,no_reference,
+small,holdout-c64945d7ff02,MGM,money,,1,1,1,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+small,holdout-1b63f5d39735,OMC,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-2d0119f6d9d3,AWK,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-23e0b47effdb,PG,unavailable,,,,,unexpected_answer,,9303cdf0bc79925649a098e66729997699b63f7f1dd060432a8b0782b00e63d1,96896,1,0,b9abaf3d1e7e66189f1b0fb7c21451e41b97a455b5516349722dae59f2198a9d,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+small,holdout-599f0052001e,AXON,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+small,holdout-92c3832d9734,UDR,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+small,holdout-409af4997465,FDX,money,,,,,search_miss,Malformed generation.,,,,0,,,,,,,,0,10,eligible_miss,
+small,holdout-2cd427e47d81,PPG,money,,3,3,3,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+small,holdout-e0c7247ee58c,RTX,unavailable,,,,,intentional_abstention,Malformed generation.,,,,0,,,,,,,,0,10,no_reference,
+small,holdout-f8e8a3bb9ee6,MO,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-d4e94bd32aad,ITW,number,,3,3,3,wrong_citation,,61ae98786eb7f0636ddbab7725f0185b2071ad59f5e714ef8d44a9c2280638ee,57365,1,0,f6e52b82e286e5a7fc6a61af39b88dff14d47bd6f69ccc311b2193230ebbc593,unsupported,unsupported,unsupported,correct,correct,correct,0,10,hit,
+small,holdout-40b6d226a794,XEL,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-0a050be61584,AMP,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-6b622b338710,APH,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-62087d31f9e5,TAP,money,1,1,1,1,cited_reference,,1f5d2aa53329c8a7dda2edee9a3cb1b71111046ad980a2d94745b2a5509baa0d,27170,1,0,0c2814658561b8efa2fe59920c391e38d4b3fe0c6c76e535faf63308f53757c7,supported,supported,supported,correct,correct,correct,1,10,hit,
+small,holdout-9392d586e72b,INTC,money,,4,4,4,wrong_citation,,73bfa9d0e37a515af8b0d962ae2f76140577b735743ffc26cc890e6fcf5f132f,58757,1,0,c78c3366afbc412825ba9eeeac2f5ed6478ba30e4b1517bab00cd640d29af244,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+small,holdout-021a56896471,UHS,number,,3,3,3,wrong_citation,,6aec0180cc9e9dd39fb60d83e54b539d3ba00b99e4cb88f87f60579054464022,285293,1,0,48753e1ffa5d58e464ee1555bb68ee0c85af08af12b27a5d5d296c99bdfb4fe2,unsupported,unsupported,unsupported,correct,correct,correct,0,10,hit,
+small,holdout-65070ab2a234,F,unavailable,,,,,unexpected_answer,,986ab80eca7d0572e5ee8ed6658911844e1277aeb49e4268dfda42b1c890fbbb,45571,1,0,e0b58caa379fb3b8f32b535e4f2dff2202adbb60540c7389d251af508e24fdd4,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,no_reference,
+small,holdout-81b4f45a7d4f,NUE,unavailable,,,,,intentional_abstention,Malformed generation.,,,,0,,,,,,,,0,10,no_reference,
+small,holdout-b839cfdba05c,SWKS,number,1,1,1,1,cited_reference,,8f191b92bbc86a98b079afde59b1ed86f7b89a2c236dd84b9d662e1b059756c0,3314,1,0,397832885ed772d536acb79986b3468862d6b01dc30bb1f8c673fd49940a1902,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,hit,
+small,holdout-3e92b1c135ec,INTC,text,,4,4,4,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+small,holdout-5eb948f54946,BRO,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-904dec2580c0,HWM,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-95b02dcc1ea6,AMP,text,1,1,1,1,cited_reference,,0afc0335c042c8ffeaa58ef6d2aa1dcc22d6be839d8d1b8bfe7b8a762eb8f7c9,176020,1,0,449b0cba4089de69b4fe2f1c0a76af10c439921138d7dd9b967c6094a4531a13,supported,supported,supported,correct,correct,correct,1,10,hit,
+small,holdout-8fc698586294,BF-A,money,,,,,search_miss,,eca5ba9be0c9445f8b5a3c564895115ee17f59d84f171e3aedf53a9840308035,19076,1,0,d8516be5750f238ee64db50823b7e6ad043ccec53f538cd89ebc1a77eda2ebcc,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,eligible_miss,
+small,holdout-dec4f46bc2b2,SWKS,unavailable,,,,,unexpected_answer,,b80f0b28d6738f53dd7f5c561519f746e94d8df1c445d93225136cbeaec3c1ac,2785,1,0,5916becb5be1615481040f1ca89fea7b1b9faa168bc540571e9bd0d4db28709a,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,no_reference,
+small,holdout-27bc88950394,FITB,money,1,1,1,1,cited_reference,,0383e34a28ba192d283f559de5becff66fb246f1974b8712b8e9d4ce3b2fde09,41478,1,0,a68d28712b66fbff434dd1b1c20da8c09f9830bb2f017f0c941866b3f9f61bb9,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,hit,
+small,holdout-7b180aa7b66e,BAC,text,,4,4,4,wrong_citation,,698372b71e9532eb396413d04ecdcea3da211a34b9022c8b1873e4914fdcc8af,82601,1,0,ca6a000aaeadcdee72ec162f34ac33d7d58922026c09e6a23f5e15bd214a8d2a,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,hit,
+small,holdout-3eb0365baace,MMM,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-80b303d3daf1,BRK-A,money,,,,,search_miss,,e6263995ba147d187b828f0f4c8d0239f1031dbd418970884e02932383daa4af,243099,1,0,d4901b5a71ac56b8dc321270ebde5cee197a276a184c0ef6b997e6dc08dedc1f,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,filtered,filing_date_to
+small,holdout-8257f6ec16c4,MO,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-29e464ee49b5,BAX,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+small,holdout-c446918c074d,MA,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+small,holdout-b9b00ad1b74f,APTV,text,1,1,1,1,cited_reference,,a6262aabc6ad7a703548fb6b1263481629b7231d875734df8bc5b43240a89343,307729,1,0,ed0e18ba6d301d7b6ee57450e6884517020057f896a15e2f0d9be5a022219b5a,supported,supported,supported,correct,correct,correct,1,10,hit,
+small,holdout-d8b0262236eb,HWM,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-3bab4cb7f67a,APH,text,,2,2,2,wrong_citation,,fe4646cb7d8589a9a664af7715dcc89f1ffe3cec99a33ae47242f7e4528cb7ff,251029,1,0,1d3b65fb9a2c6b8faa643d72002df43b84978d38e7ea7c9e2b8f426ffe87b61b,unsupported,unsupported,unsupported,correct,correct,correct,0,10,hit,
+small,holdout-8c14f50b197f,EQT,money,1,1,1,1,cited_reference,,6eed175cd915fb25388db3899bfd3590855915c4fc51408571c3c8b97074f8a5,39136,1,0,31fa66a2946f9af48a9b5dd93ed69e54b40e51b4f20cb7a3b9a1853a16a9658b,supported,supported,supported,correct,correct,correct,1,10,hit,
+small,holdout-95bf49fceaa1,ARES,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-a4934bdda6cb,SPGI,money,1,1,1,1,cited_reference,,5da5f7494d96e334a10929dc556a658f7d6ea44f36d2e71f4734c686a9186596,77183,1,0,8f46372258ab3ba5fecedaf3602d1c0a3579f7c1c32ca3b905506e7b64eed541,unsupported,unsupported,unsupported,correct,correct,correct,0,10,hit,
+small,holdout-a7bfb236617d,SPGI,unavailable,,,,,intentional_abstention,Malformed generation.,,,,0,,,,,,,,0,10,no_reference,
+small,holdout-e526488d2211,MDLZ,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-b32647d77030,GD,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-41400b5bad7b,EFX,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_from
+small,holdout-85279074fc7f,ITW,unavailable,,,,,unexpected_answer,,5d0ad70104d16e7bb5041829cdb1b70557e993b0801d10b7f2146f17ddfba4ea,57365,1,0,0cb544c60effd685d8351b8ed558fd2601ef4120dd3a55d214d9c09d21607e8c,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,no_reference,
+small,holdout-38961312caa8,GE,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-d7db09be7d5a,CDNS,money,,2,2,2,wrong_citation,,dca906e830917b8f29c7081832e872d01965eb323eac95ab80fee077de07ff14,173857,1,0,932960bd56a616ed5e21efcbae8002515df99315cd2abb4bf6ba7efbb4de41e7,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,hit,
+small,holdout-98b6c8db00f3,BX,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+small,holdout-b4c8f3275f09,NUE,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-7da99b9ebbab,EQT,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-5c9aa302e02e,ALLE,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+small,holdout-3cebd7f3d398,MDT,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+small,holdout-205374104ec1,MDLZ,text,,,,,search_miss,Malformed generation.,,,,0,,,,,,,,0,10,eligible_miss,
+small,holdout-1249ffa0dab2,MRSH,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-96c73fb2f55b,DHR,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-b5b225a6e733,UDR,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-5510b4cdfcc6,EFX,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-3d6bab128fee,CHTR,number,,3,3,3,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+small,holdout-bc09ddd98d01,MA,money,,2,2,2,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+small,holdout-f9397ba6d73f,KEY,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-5aa54a45fc5a,BAX,text,,7,7,7,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+small,holdout-9c3277ea976c,PFE,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-dca2a6bcf899,SWK,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-eb9b4d42c1d9,UHS,money,,,,,search_miss,,c01ba8ca10ef76b74f0dd20712f9f585bcc6368205be80790e61f2da0530fc13,285293,1,0,2be5cd12548d343796947eb37faaa399c2e5287e1d36f43217919967834cff3c,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,eligible_miss,
+small,holdout-24bb9fbe554c,SHW,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+small,holdout-d05c773cd4df,CHTR,money,1,1,1,1,cited_reference,,fd4426a7a6ff1eb81460c79631eddfa36940f1af0619a4b60a372831b32a8972,244051,1,0,ee01df78fe130c3d6a406171f9c5716381be33ca80a5bdd6016220045920b22f,supported,supported,supported,correct,correct,correct,1,10,hit,
+small,holdout-7d86d02f7a29,HSY,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-01d7288ea775,SWK,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-25487f69d3ab,MAR,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-d4043f3e8cbc,MGM,unavailable,,,,,intentional_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,no_reference,
+checked-small,holdout-9f4a69495bec,FITB,number,,1,1,1,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-728b6f967509,SLB,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-2823f1b511ef,TER,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-small,holdout-9e4bd35d36c5,ADI,money,1,1,1,1,cited_reference,,60324fffa015ebaea0dd931ac702bb94266d07691570748c1b290fc62816e138,10199,1,0,4be820adfa7e01ac0e3a73fc91d2d64501df35cfc67bb096e9c9f02b26290ec9,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-small,holdout-9b106edf6a37,STX,text,,1,1,1,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-cb319536bf54,NSC,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-ce721d20f2ad,BX,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-5504dec1da46,USB,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-e3285cbbacbc,TFC,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-e6c1bdec4e10,V,money,,2,2,2,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-ee34324ff757,GD,money,,6,6,6,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-cbd62dbfaf80,HSY,text,1,2,2,2,cited_reference,,20cb9e74929c7ea4af10e2d41acad59f5e348ccb12a1de2aaf584415a005d405,347881,1,0,ccfec50009503034519b1447fd91af321cb8e736ea5b6fabd7e971226184fed7,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-small,holdout-5fbea05c1e15,ARES,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-a4995c1af63d,USB,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-small,holdout-7e4fd9b48380,STX,money,,,1,1,gate_rejection,Structured financial facts required by the question are unavailable.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-45dbe13cff65,AJG,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-small,holdout-ad21ad4b727a,AWK,unavailable,,,,,unexpected_answer,,f134c2ae001f7b116f3fc4e8e86d09e6b828c92161076d0f9d1b22af6b0b6bf2,301926,1,0,a9f56baf5e808fc23cac1e382d36c42fc28b922412defc0c38256b4ab3a2cea2,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,no_reference,
+checked-small,holdout-1e79e41e7dd2,AJG,number,,,,,search_miss,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,filtered,element_types
+checked-small,holdout-8eeda61eade2,MMM,unavailable,,,,,intentional_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,no_reference,
+checked-small,holdout-8548d57c7958,AXON,money,,1,1,1,wrong_citation,,2805b82bd632b280feced442354bed7fd5582cbb14fe4c78ab5d26a7e2ee2d72,357052,1,0,a980762a589dac4dd03046dda51c3d5cb3028d826d02676ada6ecb56bb503e99,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+checked-small,holdout-f9ad7d4ab61f,BR,unavailable,,,,,unexpected_answer,,e8b4abafef0de91151c2927566945c8a3d2aca45d26f84c33a02680abc870ae5,364240,1,0,67dd80c88ef7243146029852dae3ad39ec6a1517ebb86653e7c9abd23c154892,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+checked-small,holdout-e8dbce643e89,F,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-250a601e7eca,BAC,money,1,1,1,1,cited_reference,,f659515518360caac60ddf076afd015af842dfc2279b5911b8e7b1d7034101dc,82616,1,0,1d6df51477d6077bd128071f47b73dd2ced0fe9483a0e828303b42223e531ca8,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-small,holdout-dc6ac9c9787b,BRK-A,number,,,,,search_miss,,067a05c8544559b3ee4a9105cdfab8c5766eb1961efe1940f58221c956aa0e51,242520,1,0,f2ad63042fd7780f9a16a1ad62a567c1acd3b6b88551c724765bdcaf2f1d915f,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,filtered,filing_date_to
+checked-small,holdout-af04d2ee5602,TFC,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-685bcece4986,AMGN,unavailable,,,,,unexpected_answer,,d7610cd876043ce44df6d89426cc0feb36a873a94cfe990cf90bb0fa5bb3ed20,136664,1,0,dc9304d92a4d6bee9e484b609b74dabc241d49ede7b1dc8841c095b512a17e7d,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+checked-small,holdout-f4960f8449d9,ACN,money,,2,2,2,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-6e8df17303df,OMC,text,,2,2,2,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-502a9d4fb6a7,MRSH,unavailable,,,,,intentional_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,no_reference,
+checked-small,holdout-03362b97cd07,BR,text,,1,1,1,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-7e5f7560508e,MCO,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-1b22de6b82f6,GL,unavailable,,,,,intentional_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,no_reference,
+checked-small,holdout-ff2e7e2c30bc,BF-A,text,,3,3,3,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-074f5e9ef002,PPG,text,,14,,,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,eligible_miss,
+checked-small,holdout-86f64b5a60f1,MAR,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-01487dcfed72,SLB,unavailable,,,,,unexpected_answer,,4cc714af4e330949b33514c299c048b16ed9a5a6dad8ecf09251a36ed2210c86,268870,1,0,2b48238204b2f9cae37716592bd1138d8800213580cf891550d3f9d650cfd871,unsupported,unsupported,unsupported,incorrect,incorrect,incorrect,0,10,no_reference,
+checked-small,holdout-f36f8d2ebc36,BRO,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-1f0eb34e97b8,SHW,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-small,holdout-5ec95bed2ca3,APTV,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-fa936d385f2d,PG,money,,13,,,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,eligible_miss,
+checked-small,holdout-685964e455a2,NSC,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-4a62d5d33f7f,ALLE,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-eafc74b3961d,ADI,number,1,2,2,2,cited_reference,,3d3b5d449ce971e31709406b9951dcb743711d1e5337f49c93d69f2e6b56ae23,9416,1,0,72bec89d9cea2dda86aee09610b5a833250b00f11038aa94227662a94c98fbd9,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-small,holdout-28e41e45c599,V,unavailable,,,,,intentional_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,no_reference,
+checked-small,holdout-f7267d2d576b,DOV,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-447560ae4246,AMGN,text,,1,1,1,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-fe9c2582207e,DOV,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-4d7c028f2db4,TER,number,,2,2,2,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-d83653f8b29c,DHR,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-small,holdout-901702e5b5ee,CCZ,unavailable,,,,,intentional_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,no_reference,
+checked-small,holdout-aae8c99d1397,PFE,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-bd3af491885b,XEL,money,,,,,search_miss,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,eligible_miss,
+checked-small,holdout-fa9817db36e7,SMCI,unavailable,,,,,unexpected_answer,,dbebe547bdb18ab8f2a4d93ac4980527f66de9a2af0dc3b2ef9b8dc134843467,298403,1,0,6a0135a3cd179bf5176f434e5f6c8955d3410d23c4ffd3bf9aedd8800a260423,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+checked-small,holdout-93fd3456c4d8,RTX,money,,1,1,1,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-bf66bd8a2676,MLM,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-5a8c8485e4ac,CCZ,money,1,1,1,1,cited_reference,,35847030e5ca19ebb7e842b240b49cae03992d2d36c30406b2e0a621eb5d5bc6,332643,1,0,2ffc6e1ea5adb924fd6720f1d26d9f7694ca320624554efac79d326cbc28ab01,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-small,holdout-e0fa0ef90ff5,FE,text,,1,1,1,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-9fba4b88ad11,APD,money,,2,2,2,wrong_citation,,c4ed1ac6390be4e04e501b2b7f6ef05578960b2c5dda49e2e2ba63e8968b0739,2473,1,0,2abfb64602f1a0d7983f4d7830af08f1c0a72bdb70231b232d485b4b83bf6b32,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+checked-small,holdout-11ac534ece96,MCO,text,,5,5,5,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-d3837d4bac67,FDX,unavailable,,,,,intentional_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,no_reference,
+checked-small,holdout-ae5476246ab9,GL,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-d14815ef7899,VZ,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-small,holdout-8a7a41ead38a,SMCI,number,,2,2,2,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-0e69a1beeb0f,CDNS,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-e9055a5e609d,KR,number,,4,4,4,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-830f4fc72e9e,GE,money,,2,2,2,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-f49721542767,MDT,money,1,1,1,1,cited_reference,,8e9456146ff95e6700293d8f97ef5336f78c69962778a22183c6eb2df06e1191,368300,1,0,c203cec5ab1c119f729dd8e8c701ebdbd139cdbfd276770729bde3cd218c8caa,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+checked-small,holdout-27f56c721604,TAP,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-d9945f14c3b6,APD,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-small,holdout-756165f97e35,KEY,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-802895cd5619,VZ,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-bfb558d572c7,MLM,unavailable,,,,,unexpected_answer,,219a32175fdf9365e310b33871b2989cff52203c6def1ff989ce6f21a6c3084f,277917,1,0,5e5588ecae16a6ea6508d6b29f18e7a7f4dc73894d802b09070ca19d7ea32524,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+checked-small,holdout-db1b0812796b,KR,unavailable,,,,,intentional_abstention,Malformed generation.,,,,0,,,,,,,,0,10,no_reference,
+checked-small,holdout-810200b890ac,FE,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-066dad701a53,ACN,unavailable,,,,,intentional_abstention,Malformed generation.,,,,0,,,,,,,,0,10,no_reference,
+checked-small,holdout-c64945d7ff02,MGM,money,,1,1,1,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-1b63f5d39735,OMC,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-2d0119f6d9d3,AWK,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-23e0b47effdb,PG,unavailable,,,,,unexpected_answer,,9303cdf0bc79925649a098e66729997699b63f7f1dd060432a8b0782b00e63d1,96896,1,0,b9abaf3d1e7e66189f1b0fb7c21451e41b97a455b5516349722dae59f2198a9d,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+checked-small,holdout-599f0052001e,AXON,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-small,holdout-92c3832d9734,UDR,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-small,holdout-409af4997465,FDX,money,,,,,search_miss,Malformed generation.,,,,0,,,,,,,,0,10,eligible_miss,
+checked-small,holdout-2cd427e47d81,PPG,money,,3,3,3,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-e0c7247ee58c,RTX,unavailable,,,,,intentional_abstention,Malformed generation.,,,,0,,,,,,,,0,10,no_reference,
+checked-small,holdout-f8e8a3bb9ee6,MO,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-d4e94bd32aad,ITW,number,,3,3,3,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-40b6d226a794,XEL,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-0a050be61584,AMP,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-6b622b338710,APH,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-62087d31f9e5,TAP,money,1,1,1,1,cited_reference,,1f5d2aa53329c8a7dda2edee9a3cb1b71111046ad980a2d94745b2a5509baa0d,27170,1,0,0c2814658561b8efa2fe59920c391e38d4b3fe0c6c76e535faf63308f53757c7,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-small,holdout-9392d586e72b,INTC,money,,4,4,4,wrong_citation,,73bfa9d0e37a515af8b0d962ae2f76140577b735743ffc26cc890e6fcf5f132f,58757,1,0,c78c3366afbc412825ba9eeeac2f5ed6478ba30e4b1517bab00cd640d29af244,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+checked-small,holdout-021a56896471,UHS,number,,3,3,3,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-65070ab2a234,F,unavailable,,,,,intentional_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,no_reference,
+checked-small,holdout-81b4f45a7d4f,NUE,unavailable,,,,,intentional_abstention,Malformed generation.,,,,0,,,,,,,,0,10,no_reference,
+checked-small,holdout-b839cfdba05c,SWKS,number,,1,1,1,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-3e92b1c135ec,INTC,text,,4,4,4,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-5eb948f54946,BRO,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-904dec2580c0,HWM,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-95b02dcc1ea6,AMP,text,,1,1,1,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-8fc698586294,BF-A,money,,,,,search_miss,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,eligible_miss,
+checked-small,holdout-dec4f46bc2b2,SWKS,unavailable,,,,,intentional_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,no_reference,
+checked-small,holdout-27bc88950394,FITB,money,,1,1,1,wrong_citation,,0383e34a28ba192d283f559de5becff66fb246f1974b8712b8e9d4ce3b2fde09,41572,1,0,f8eb8079a05e85083d478e034170dddd17463cfc1fe14d55d3c1c2e19d2c25a9,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+checked-small,holdout-7b180aa7b66e,BAC,text,,4,4,4,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-3eb0365baace,MMM,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-80b303d3daf1,BRK-A,money,,,,,search_miss,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,filtered,filing_date_to
+checked-small,holdout-8257f6ec16c4,MO,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-29e464ee49b5,BAX,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-small,holdout-c446918c074d,MA,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-small,holdout-b9b00ad1b74f,APTV,text,,1,1,1,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-d8b0262236eb,HWM,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-3bab4cb7f67a,APH,text,,2,2,2,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-8c14f50b197f,EQT,money,,1,1,1,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-95bf49fceaa1,ARES,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-a4934bdda6cb,SPGI,money,,1,1,1,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-a7bfb236617d,SPGI,unavailable,,,,,intentional_abstention,Malformed generation.,,,,0,,,,,,,,0,10,no_reference,
+checked-small,holdout-e526488d2211,MDLZ,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-b32647d77030,GD,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-41400b5bad7b,EFX,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_from
+checked-small,holdout-85279074fc7f,ITW,unavailable,,,,,intentional_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,no_reference,
+checked-small,holdout-38961312caa8,GE,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-d7db09be7d5a,CDNS,money,,2,2,2,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-98b6c8db00f3,BX,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-small,holdout-b4c8f3275f09,NUE,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-7da99b9ebbab,EQT,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-5c9aa302e02e,ALLE,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-small,holdout-3cebd7f3d398,MDT,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-small,holdout-205374104ec1,MDLZ,text,,,,,search_miss,Malformed generation.,,,,0,,,,,,,,0,10,eligible_miss,
+checked-small,holdout-1249ffa0dab2,MRSH,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-96c73fb2f55b,DHR,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-b5b225a6e733,UDR,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-5510b4cdfcc6,EFX,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-3d6bab128fee,CHTR,number,,3,3,3,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-bc09ddd98d01,MA,money,,2,2,2,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-f9397ba6d73f,KEY,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-5aa54a45fc5a,BAX,text,,7,7,7,downstream_abstention,Malformed generation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-9c3277ea976c,PFE,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-dca2a6bcf899,SWK,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-eb9b4d42c1d9,UHS,money,,,,,search_miss,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,eligible_miss,
+checked-small,holdout-24bb9fbe554c,SHW,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-small,holdout-d05c773cd4df,CHTR,money,,1,1,1,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,hit,
+checked-small,holdout-7d86d02f7a29,HSY,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-01d7288ea775,SWK,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-25487f69d3ab,MAR,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-d4043f3e8cbc,MGM,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+large,holdout-9f4a69495bec,FITB,number,,1,1,1,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+large,holdout-728b6f967509,SLB,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-2823f1b511ef,TER,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+large,holdout-9e4bd35d36c5,ADI,money,1,1,1,1,cited_reference,,2e586d281c8941072ed3dde5636f784073e7d9a9dd42b8844d6c5cd73aa27c82,10199,1,1,4dc261a2f349cb66d4006de0398856202e8461cf8dc4b5f0631613e9b73f7e42,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-9b106edf6a37,STX,text,,1,1,1,wrong_citation,,e7f55f2676ea06e4822ce3b5db46e9bdc1c668f3191684709059c828d77b212d,262888,1,0,16eec94f90f566962833b139ed37d92c180b393b2d7a892f84489c1fa8275b17,unsupported,unsupported,unsupported,correct,correct,correct,0,10,hit,
+large,holdout-cb319536bf54,NSC,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-ce721d20f2ad,BX,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-5504dec1da46,USB,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-e3285cbbacbc,TFC,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-e6c1bdec4e10,V,money,1,2,2,2,cited_reference,,942e5977ca2dc59546c48e06d6b101ac38bab4014e9ac674736f027d614c1b96,300294,1,1,24eeb66a7f86ac0839ef9bbe80690bef2f1fc192ebbcde68f87d45809ecf0bbe,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-ee34324ff757,GD,money,1,6,6,6,cited_reference,,4da2639658d4f8f14dc2c745736ec86eea0d36ddffb997862285ff6e4e240ffb,47972,1,0,6151846ef96519121ccc50fac062d21e5500fdaf67d899ca9130d7dea992875b,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-cbd62dbfaf80,HSY,text,,2,2,2,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+large,holdout-5fbea05c1e15,ARES,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-a4995c1af63d,USB,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+large,holdout-7e4fd9b48380,STX,money,,,1,1,gate_rejection,Structured financial facts required by the question are unavailable.,,,,0,,,,,,,,0,10,hit,
+large,holdout-45dbe13cff65,AJG,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+large,holdout-ad21ad4b727a,AWK,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+large,holdout-1e79e41e7dd2,AJG,number,,,,,search_miss,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,filtered,element_types
+large,holdout-8eeda61eade2,MMM,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+large,holdout-8548d57c7958,AXON,money,,1,1,1,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+large,holdout-f9ad7d4ab61f,BR,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+large,holdout-e8dbce643e89,F,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-250a601e7eca,BAC,money,1,1,1,1,cited_reference,,690f89a62cbd238372b203e796ba9427316df2bb8f871f922d5eb097a72df31f,82616,1,0,76c9c695303341abf05074945cd9f9ce02e5a7d08ea222d01ecd05adb7a25b71,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-dc6ac9c9787b,BRK-A,number,,,,,search_miss,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,filtered,filing_date_to
+large,holdout-af04d2ee5602,TFC,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-685bcece4986,AMGN,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+large,holdout-f4960f8449d9,ACN,money,,2,2,2,wrong_citation,,e22d59cf863f5e5a0b6e68d91cc788000e5695d735d2d0f97607ae3ca5a8ac60,306094,1,0,ee54641ae27a8ebeda37142783804b5aa405ae410bb7ffdf7f4db14a8fa5edd2,unsupported,unsupported,unsupported,correct,correct,correct,0,10,hit,
+large,holdout-6e8df17303df,OMC,text,,2,2,2,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+large,holdout-502a9d4fb6a7,MRSH,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+large,holdout-03362b97cd07,BR,text,,1,1,1,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+large,holdout-7e5f7560508e,MCO,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-1b22de6b82f6,GL,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+large,holdout-ff2e7e2c30bc,BF-A,text,1,3,3,3,cited_reference,,c9d3fb1fa1dd289152d5addbccce759b5e9ab98c6145f0748d935bdc13188451,18806,1,0,71e3552c6617b70fb7c155d8363b44c00259c86dadc7d8663e08a62522dca204,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-074f5e9ef002,PPG,text,,14,,,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,eligible_miss,
+large,holdout-86f64b5a60f1,MAR,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-01487dcfed72,SLB,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+large,holdout-f36f8d2ebc36,BRO,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-1f0eb34e97b8,SHW,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+large,holdout-5ec95bed2ca3,APTV,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-fa936d385f2d,PG,money,1,13,,,cited_reference,,b12324ce1b54aeb843a2ac5b664093055fd153dc14f7b4d3377414079c6d481c,96642,1,0,e9365c0779623145e2147d208f19e9a252966a1e8cdeb7dde630e7a500577944,supported,supported,supported,correct,correct,correct,1,10,eligible_miss,
+large,holdout-685964e455a2,NSC,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-4a62d5d33f7f,ALLE,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-eafc74b3961d,ADI,number,,2,2,2,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+large,holdout-28e41e45c599,V,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+large,holdout-f7267d2d576b,DOV,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-447560ae4246,AMGN,text,1,1,1,1,cited_reference,,26ceabfc817f53d186e04393584086bf84ef4a72e1c3ac5dd436a88b9bf44dba,136139,1,1,41dc54f1df4d4229c71e56f644d513dddb9c53a14680f54d9464a29afd67b34b,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-fe9c2582207e,DOV,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-4d7c028f2db4,TER,number,,2,2,2,wrong_citation,,b1a380da77a07e03df008425d679897801785db12bdaceaddb49f451e429dfb6,277707,1,0,8cb5dd04dd85383627b9f542fca17af40740713f919953ffb4179f62e7bc02c4,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-d83653f8b29c,DHR,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+large,holdout-901702e5b5ee,CCZ,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+large,holdout-aae8c99d1397,PFE,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-bd3af491885b,XEL,money,,,,,search_miss,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,eligible_miss,
+large,holdout-fa9817db36e7,SMCI,unavailable,,,,,unexpected_answer,,594068629ec1e275f8c871360999104f52ae635ca8be052505efb8f117cfd365,298403,1,0,d35ad42308d6478d49c8eaf5ecda0644ee1c281344bf0ccea9004fa9567d4998,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+large,holdout-93fd3456c4d8,RTX,money,,1,1,1,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+large,holdout-bf66bd8a2676,MLM,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-5a8c8485e4ac,CCZ,money,1,1,1,1,cited_reference,,c9b8cff8a139bb0af04e0c9a7ae03a14a2d71ecf12272c1d6eb327cbc7860106,332643,1,1,1342cdcd789c867b63a991642422c1e79b736be22b6668ff7784fbbfb1876c7d,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-e0fa0ef90ff5,FE,text,,1,1,1,wrong_citation,,c39c62460159075b82171c19db72c5f04501206e9d73cdae4fe5629ec5d0072e,220145,1,0,6f15a0b38ed113bb629a36e7fdb87101974d516a7ceef0764fd396444738a03d,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-9fba4b88ad11,APD,money,,2,2,2,wrong_citation,,44e7139ef81312d262dd2977e0edeac7c504952785a17cfdcfa694af996a9918,2473,1,0,1a318c7c8a4591bb044c2b2fad2cb725c8039e5b1ac20ab49cff2ab5807f706b,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+large,holdout-11ac534ece96,MCO,text,,5,5,5,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+large,holdout-d3837d4bac67,FDX,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+large,holdout-ae5476246ab9,GL,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-d14815ef7899,VZ,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+large,holdout-8a7a41ead38a,SMCI,number,1,2,2,2,cited_reference,,d859012fc2521034344f400e69c9e7178a2f706d976f81ed6a5340b098764a56,298403,1,0,a2729e9058d3cf33c679ab25d9f105477fe4b899d6def208ae5e3501fd6c0095,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-0e69a1beeb0f,CDNS,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-e9055a5e609d,KR,number,1,4,4,4,cited_reference,,6e18189ca634593d16b29ef02d54f787eb059b6b2b7e23a49079fc020b967503,256891,1,1,0ed6c334e86bd303d8e92ccb3277363fe2fa53ab1b9b06a57642325afe25871f,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-830f4fc72e9e,GE,money,1,2,2,2,cited_reference,,1fbbd105ec41e28addbc69c5074ca5914dcbb235d20f6b0b27717c129122ac80,48964,1,0,d640b351540a9933d86de679a1281bb7a44010ff1a97bd68f7a807afbf9c5e18,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-f49721542767,MDT,money,1,1,1,1,cited_reference,,e8380143df5148ac0e9f1332001a991a4b4c7eeb7f9092e1af086ee2200e8336,368300,1,1,a78b9286e4accf4d1c52b36b794575ac140667744d0cdeb55d90546553422090,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-27f56c721604,TAP,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-d9945f14c3b6,APD,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+large,holdout-756165f97e35,KEY,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-802895cd5619,VZ,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-bfb558d572c7,MLM,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+large,holdout-db1b0812796b,KR,unavailable,,,,,unexpected_answer,,a5aab5a7f15f517505b05d455636e91ccf0d532a6d8701d69003223d3445031d,257133,1,0,07338f564292602c0e353e2ab2ba09a7529adc5606df6d7520e3a8e245f0560d,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+large,holdout-810200b890ac,FE,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-066dad701a53,ACN,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+large,holdout-c64945d7ff02,MGM,money,1,1,1,1,cited_reference,,2b224145c4ac4112eeeca06a5d58db4bfe1066698f83a662cfd2659816e6519c,170623,1,0,a2144606d86ea0e3bab859e265b832650b20df3577c3105cbe0dab9da84d3fcf,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-1b63f5d39735,OMC,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-2d0119f6d9d3,AWK,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-23e0b47effdb,PG,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+large,holdout-599f0052001e,AXON,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+large,holdout-92c3832d9734,UDR,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+large,holdout-409af4997465,FDX,money,,,,,search_miss,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,eligible_miss,
+large,holdout-2cd427e47d81,PPG,money,1,3,3,3,cited_reference,,895338fd261c141a4c140b35337a4ecca94b7f9d46075b6dbe5de2005800d9e1,95744,1,0,77c707fb59654516216d6f3b926903c963b565bb0e3dc4b56e7bec8ffc554ba5,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-e0c7247ee58c,RTX,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+large,holdout-f8e8a3bb9ee6,MO,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-d4e94bd32aad,ITW,number,1,3,3,3,cited_reference,,91bf4dc1356913a57785896c1e813f9a32d4ad6d2b8f26e1228103c148c066db,57480,1,0,e62d7d9d43c7539820ea652ee5298af967b2d9f3dc80bcc052ccc673e3c2b896,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-40b6d226a794,XEL,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-0a050be61584,AMP,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-6b622b338710,APH,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-62087d31f9e5,TAP,money,1,1,1,1,cited_reference,,1dcfcb2506db2a385451ecfdcf9ff01ab7dacc0173ab7b5349696858697c3441,27170,1,1,c14d3200ec4b50adb2058144baccc133b69f16e86a6dfd7a2d826fce50f8d022,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-9392d586e72b,INTC,money,,4,4,4,wrong_citation,,29d35f352357cfd0cc2b137b8ede26ab06c5d1c3d1d4640c6cd51af694b6f665,58757,1,0,d14f89ab266d40e322043405042dd5545c298dd8ca51c169f15708f979447f6b,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+large,holdout-021a56896471,UHS,number,1,3,3,3,cited_reference,,4f7b868cc9b6e431ab434dbe50ad39b4cc95093bfae2f5bcf522bc5f8c2735e3,285297,1,0,42e5de5ac904ac4b3d4db8f2487b9f97395a63895486ee60c21d5a649e02ed80,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-65070ab2a234,F,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+large,holdout-81b4f45a7d4f,NUE,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+large,holdout-b839cfdba05c,SWKS,number,1,1,1,1,cited_reference,,9f879da80d36183b3d3909eee1d8a43586df2f77f22a5f56c719104479de4e1a,3314,1,0,c0291a6b44284c431d7d712f719f47fb98a3631c9e0a4976f6102e61c0c377bb,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-3e92b1c135ec,INTC,text,,4,4,4,wrong_citation,,12fc805bfce4adf68da4b2d43bdeb417308b974b572038ba92cd78559ad67c5b,59558,1,0,df437f3d03e30ea57a96c91f5d9fd400d3006ee65874006882c5a9b6ba3e5949,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-5eb948f54946,BRO,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-904dec2580c0,HWM,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-95b02dcc1ea6,AMP,text,1,1,1,1,cited_reference,,d3c0192faa8429551a060953e52d5eef69292ccf3b30a75bb08ac8ab2ad7a2f3,176020,1,1,1b47b6abe97d5574a1647e487efe5316b71d3ee23e8a5202a86ea5fa07da4da8,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-8fc698586294,BF-A,money,,,,,search_miss,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,eligible_miss,
+large,holdout-dec4f46bc2b2,SWKS,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+large,holdout-27bc88950394,FITB,money,,1,1,1,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+large,holdout-7b180aa7b66e,BAC,text,1,4,4,4,cited_reference,,3d47cf9e4c9834a3bfabca1d7aec6d3676cc633e9d467625a67008f1ae0c8ecf,82603,1,0,ac1ae3932bc617a53fd98a720e72c9aef0a61460f74ca16a00372d3070523bd0,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-3eb0365baace,MMM,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-80b303d3daf1,BRK-A,money,,,,,search_miss,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,filtered,filing_date_to
+large,holdout-8257f6ec16c4,MO,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-29e464ee49b5,BAX,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+large,holdout-c446918c074d,MA,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+large,holdout-b9b00ad1b74f,APTV,text,,1,1,1,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+large,holdout-d8b0262236eb,HWM,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-3bab4cb7f67a,APH,text,,2,2,2,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+large,holdout-8c14f50b197f,EQT,money,1,1,1,1,cited_reference,,dfc64899f103bb9af683f6ab556662b112421875c1694aaba57cd0846d255eb7,39136,1,0,eb2502ac07cd8d95fc3ee50b4c235583ca4a351aae118db283b5212543304ae0,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-95bf49fceaa1,ARES,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-a4934bdda6cb,SPGI,money,1,1,1,1,cited_reference,,7e024a534d0d740b5c888dfc0b0f173d2a9cb99e43ecd581cd9b23a1e0f88ab5,77183,1,1,4818463b22aca2864403ce7b793940f5f6595f9ee0df191b87ed729a696e7d8b,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-a7bfb236617d,SPGI,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+large,holdout-e526488d2211,MDLZ,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-b32647d77030,GD,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-41400b5bad7b,EFX,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_from
+large,holdout-85279074fc7f,ITW,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+large,holdout-38961312caa8,GE,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-d7db09be7d5a,CDNS,money,,2,2,2,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+large,holdout-98b6c8db00f3,BX,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+large,holdout-b4c8f3275f09,NUE,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-7da99b9ebbab,EQT,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-5c9aa302e02e,ALLE,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+large,holdout-3cebd7f3d398,MDT,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+large,holdout-205374104ec1,MDLZ,text,,,,,search_miss,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,eligible_miss,
+large,holdout-1249ffa0dab2,MRSH,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-96c73fb2f55b,DHR,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-b5b225a6e733,UDR,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-5510b4cdfcc6,EFX,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-3d6bab128fee,CHTR,number,,3,3,3,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+large,holdout-bc09ddd98d01,MA,money,1,2,2,2,cited_reference,,1c5a743d719d3462e1087e3c915f6f2f1a252434aa3b26f1793e666d48809c18,264998,1,1,1d158403f165adfcf24dd8b292be5d0fc4fcf8a272655f22be5f77c2d0b74e71,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-f9397ba6d73f,KEY,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-5aa54a45fc5a,BAX,text,1,7,7,7,cited_reference,,24d0c8f7c4753e1990ae4f7d155e1c3d892527d534374361a141dbc558c951e0,340026,1,0,851b3308534976753e759a7badb3e4afe77869c09a54c7ec8b4876c56f386382,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-9c3277ea976c,PFE,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-dca2a6bcf899,SWK,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-eb9b4d42c1d9,UHS,money,,,,,search_miss,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,eligible_miss,
+large,holdout-24bb9fbe554c,SHW,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+large,holdout-d05c773cd4df,CHTR,money,1,1,1,1,cited_reference,,67b17bbfd013b8a94f09806310d4c4ad0fce0ea92857f4dfa2548f0a0e53e66d,244051,1,0,8626bd8a151343e68a396a9b081e5316e4792265fb26456f52251a2c9e341e2f,supported,supported,supported,correct,correct,correct,1,10,hit,
+large,holdout-7d86d02f7a29,HSY,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-01d7288ea775,SWK,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-25487f69d3ab,MAR,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-d4043f3e8cbc,MGM,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+checked-large,holdout-9f4a69495bec,FITB,number,,1,1,1,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+checked-large,holdout-728b6f967509,SLB,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-2823f1b511ef,TER,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-large,holdout-9e4bd35d36c5,ADI,money,1,1,1,1,cited_reference,,2e586d281c8941072ed3dde5636f784073e7d9a9dd42b8844d6c5cd73aa27c82,10199,1,1,4dc261a2f349cb66d4006de0398856202e8461cf8dc4b5f0631613e9b73f7e42,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-9b106edf6a37,STX,text,,1,1,1,downstream_abstention,The claim lacked a unique supporting citation.,,,,0,,,,,,,,0,10,hit,
+checked-large,holdout-cb319536bf54,NSC,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-ce721d20f2ad,BX,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-5504dec1da46,USB,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-e3285cbbacbc,TFC,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-e6c1bdec4e10,V,money,1,2,2,2,cited_reference,,942e5977ca2dc59546c48e06d6b101ac38bab4014e9ac674736f027d614c1b96,300294,1,1,24eeb66a7f86ac0839ef9bbe80690bef2f1fc192ebbcde68f87d45809ecf0bbe,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-ee34324ff757,GD,money,1,6,6,6,cited_reference,,4da2639658d4f8f14dc2c745736ec86eea0d36ddffb997862285ff6e4e240ffb,47972,1,0,6151846ef96519121ccc50fac062d21e5500fdaf67d899ca9130d7dea992875b,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-cbd62dbfaf80,HSY,text,,2,2,2,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+checked-large,holdout-5fbea05c1e15,ARES,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-a4995c1af63d,USB,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-large,holdout-7e4fd9b48380,STX,money,,,1,1,gate_rejection,Structured financial facts required by the question are unavailable.,,,,0,,,,,,,,0,10,hit,
+checked-large,holdout-45dbe13cff65,AJG,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-large,holdout-ad21ad4b727a,AWK,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+checked-large,holdout-1e79e41e7dd2,AJG,number,,,,,search_miss,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,filtered,element_types
+checked-large,holdout-8eeda61eade2,MMM,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+checked-large,holdout-8548d57c7958,AXON,money,,1,1,1,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+checked-large,holdout-f9ad7d4ab61f,BR,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+checked-large,holdout-e8dbce643e89,F,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-250a601e7eca,BAC,money,1,1,1,1,cited_reference,,690f89a62cbd238372b203e796ba9427316df2bb8f871f922d5eb097a72df31f,82616,1,0,76c9c695303341abf05074945cd9f9ce02e5a7d08ea222d01ecd05adb7a25b71,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-dc6ac9c9787b,BRK-A,number,,,,,search_miss,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,filtered,filing_date_to
+checked-large,holdout-af04d2ee5602,TFC,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-685bcece4986,AMGN,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+checked-large,holdout-f4960f8449d9,ACN,money,1,2,2,2,cited_reference,,e22d59cf863f5e5a0b6e68d91cc788000e5695d735d2d0f97607ae3ca5a8ac60,306092,1,0,a1072527051c45669cd5fda52a58df3bb8cc76bf5fa07d482949af2b26a54b93,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-6e8df17303df,OMC,text,,2,2,2,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+checked-large,holdout-502a9d4fb6a7,MRSH,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+checked-large,holdout-03362b97cd07,BR,text,,1,1,1,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+checked-large,holdout-7e5f7560508e,MCO,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-1b22de6b82f6,GL,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+checked-large,holdout-ff2e7e2c30bc,BF-A,text,1,3,3,3,cited_reference,,c9d3fb1fa1dd289152d5addbccce759b5e9ab98c6145f0748d935bdc13188451,18806,1,0,71e3552c6617b70fb7c155d8363b44c00259c86dadc7d8663e08a62522dca204,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-074f5e9ef002,PPG,text,,14,,,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,eligible_miss,
+checked-large,holdout-86f64b5a60f1,MAR,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-01487dcfed72,SLB,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+checked-large,holdout-f36f8d2ebc36,BRO,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-1f0eb34e97b8,SHW,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-large,holdout-5ec95bed2ca3,APTV,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-fa936d385f2d,PG,money,1,13,,,cited_reference,,b12324ce1b54aeb843a2ac5b664093055fd153dc14f7b4d3377414079c6d481c,96642,1,0,e9365c0779623145e2147d208f19e9a252966a1e8cdeb7dde630e7a500577944,supported,supported,supported,correct,correct,correct,1,10,eligible_miss,
+checked-large,holdout-685964e455a2,NSC,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-4a62d5d33f7f,ALLE,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-eafc74b3961d,ADI,number,,2,2,2,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+checked-large,holdout-28e41e45c599,V,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+checked-large,holdout-f7267d2d576b,DOV,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-447560ae4246,AMGN,text,1,1,1,1,cited_reference,,26ceabfc817f53d186e04393584086bf84ef4a72e1c3ac5dd436a88b9bf44dba,136139,1,1,41dc54f1df4d4229c71e56f644d513dddb9c53a14680f54d9464a29afd67b34b,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-fe9c2582207e,DOV,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-4d7c028f2db4,TER,number,,2,2,2,wrong_citation,,b1a380da77a07e03df008425d679897801785db12bdaceaddb49f451e429dfb6,277707,1,0,8cb5dd04dd85383627b9f542fca17af40740713f919953ffb4179f62e7bc02c4,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-d83653f8b29c,DHR,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-large,holdout-901702e5b5ee,CCZ,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+checked-large,holdout-aae8c99d1397,PFE,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-bd3af491885b,XEL,money,,,,,search_miss,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,eligible_miss,
+checked-large,holdout-fa9817db36e7,SMCI,unavailable,,,,,unexpected_answer,,594068629ec1e275f8c871360999104f52ae635ca8be052505efb8f117cfd365,298403,1,0,d35ad42308d6478d49c8eaf5ecda0644ee1c281344bf0ccea9004fa9567d4998,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+checked-large,holdout-93fd3456c4d8,RTX,money,,1,1,1,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+checked-large,holdout-bf66bd8a2676,MLM,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-5a8c8485e4ac,CCZ,money,1,1,1,1,cited_reference,,c9b8cff8a139bb0af04e0c9a7ae03a14a2d71ecf12272c1d6eb327cbc7860106,332643,1,1,1342cdcd789c867b63a991642422c1e79b736be22b6668ff7784fbbfb1876c7d,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-e0fa0ef90ff5,FE,text,1,1,1,1,cited_reference,,c39c62460159075b82171c19db72c5f04501206e9d73cdae4fe5629ec5d0072e,218946,1,1,de0747c8c7640c9e89cf48ed6fcda47229b8c68dc22e76b1e7a9014650d38731,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-9fba4b88ad11,APD,money,,2,2,2,wrong_citation,,44e7139ef81312d262dd2977e0edeac7c504952785a17cfdcfa694af996a9918,2473,1,0,1a318c7c8a4591bb044c2b2fad2cb725c8039e5b1ac20ab49cff2ab5807f706b,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+checked-large,holdout-11ac534ece96,MCO,text,,5,5,5,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+checked-large,holdout-d3837d4bac67,FDX,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+checked-large,holdout-ae5476246ab9,GL,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-d14815ef7899,VZ,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-large,holdout-8a7a41ead38a,SMCI,number,1,2,2,2,cited_reference,,d859012fc2521034344f400e69c9e7178a2f706d976f81ed6a5340b098764a56,298403,1,0,a2729e9058d3cf33c679ab25d9f105477fe4b899d6def208ae5e3501fd6c0095,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-0e69a1beeb0f,CDNS,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-e9055a5e609d,KR,number,1,4,4,4,cited_reference,,6e18189ca634593d16b29ef02d54f787eb059b6b2b7e23a49079fc020b967503,256891,1,1,0ed6c334e86bd303d8e92ccb3277363fe2fa53ab1b9b06a57642325afe25871f,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-830f4fc72e9e,GE,money,1,2,2,2,cited_reference,,1fbbd105ec41e28addbc69c5074ca5914dcbb235d20f6b0b27717c129122ac80,48964,1,0,d640b351540a9933d86de679a1281bb7a44010ff1a97bd68f7a807afbf9c5e18,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-f49721542767,MDT,money,1,1,1,1,cited_reference,,e8380143df5148ac0e9f1332001a991a4b4c7eeb7f9092e1af086ee2200e8336,368300,1,1,a78b9286e4accf4d1c52b36b794575ac140667744d0cdeb55d90546553422090,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-27f56c721604,TAP,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-d9945f14c3b6,APD,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-large,holdout-756165f97e35,KEY,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-802895cd5619,VZ,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-bfb558d572c7,MLM,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+checked-large,holdout-db1b0812796b,KR,unavailable,,,,,unexpected_answer,,a5aab5a7f15f517505b05d455636e91ccf0d532a6d8701d69003223d3445031d,257133,1,0,07338f564292602c0e353e2ab2ba09a7529adc5606df6d7520e3a8e245f0560d,supported,supported,supported,incorrect,incorrect,incorrect,0,10,no_reference,
+checked-large,holdout-810200b890ac,FE,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-066dad701a53,ACN,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+checked-large,holdout-c64945d7ff02,MGM,money,1,1,1,1,cited_reference,,2b224145c4ac4112eeeca06a5d58db4bfe1066698f83a662cfd2659816e6519c,170623,1,0,a2144606d86ea0e3bab859e265b832650b20df3577c3105cbe0dab9da84d3fcf,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-1b63f5d39735,OMC,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-2d0119f6d9d3,AWK,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-23e0b47effdb,PG,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+checked-large,holdout-599f0052001e,AXON,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-large,holdout-92c3832d9734,UDR,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-large,holdout-409af4997465,FDX,money,,,,,search_miss,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,eligible_miss,
+checked-large,holdout-2cd427e47d81,PPG,money,1,3,3,3,cited_reference,,895338fd261c141a4c140b35337a4ecca94b7f9d46075b6dbe5de2005800d9e1,95744,1,0,77c707fb59654516216d6f3b926903c963b565bb0e3dc4b56e7bec8ffc554ba5,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-e0c7247ee58c,RTX,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+checked-large,holdout-f8e8a3bb9ee6,MO,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-d4e94bd32aad,ITW,number,1,3,3,3,cited_reference,,91bf4dc1356913a57785896c1e813f9a32d4ad6d2b8f26e1228103c148c066db,57480,1,0,e62d7d9d43c7539820ea652ee5298af967b2d9f3dc80bcc052ccc673e3c2b896,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-40b6d226a794,XEL,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-0a050be61584,AMP,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-6b622b338710,APH,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-62087d31f9e5,TAP,money,1,1,1,1,cited_reference,,1dcfcb2506db2a385451ecfdcf9ff01ab7dacc0173ab7b5349696858697c3441,27170,1,1,c14d3200ec4b50adb2058144baccc133b69f16e86a6dfd7a2d826fce50f8d022,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-9392d586e72b,INTC,money,,4,4,4,wrong_citation,,29d35f352357cfd0cc2b137b8ede26ab06c5d1c3d1d4640c6cd51af694b6f665,58757,1,0,d14f89ab266d40e322043405042dd5545c298dd8ca51c169f15708f979447f6b,supported,supported,supported,incorrect,incorrect,incorrect,0,10,hit,
+checked-large,holdout-021a56896471,UHS,number,1,3,3,3,cited_reference,,4f7b868cc9b6e431ab434dbe50ad39b4cc95093bfae2f5bcf522bc5f8c2735e3,285297,1,0,42e5de5ac904ac4b3d4db8f2487b9f97395a63895486ee60c21d5a649e02ed80,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-65070ab2a234,F,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+checked-large,holdout-81b4f45a7d4f,NUE,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+checked-large,holdout-b839cfdba05c,SWKS,number,1,1,1,1,cited_reference,,9f879da80d36183b3d3909eee1d8a43586df2f77f22a5f56c719104479de4e1a,3314,1,0,c0291a6b44284c431d7d712f719f47fb98a3631c9e0a4976f6102e61c0c377bb,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-3e92b1c135ec,INTC,text,,4,4,4,wrong_citation,,12fc805bfce4adf68da4b2d43bdeb417308b974b572038ba92cd78559ad67c5b,59558,1,0,df437f3d03e30ea57a96c91f5d9fd400d3006ee65874006882c5a9b6ba3e5949,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-5eb948f54946,BRO,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-904dec2580c0,HWM,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-95b02dcc1ea6,AMP,text,1,1,1,1,cited_reference,,d3c0192faa8429551a060953e52d5eef69292ccf3b30a75bb08ac8ab2ad7a2f3,176020,1,1,1b47b6abe97d5574a1647e487efe5316b71d3ee23e8a5202a86ea5fa07da4da8,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-8fc698586294,BF-A,money,,,,,search_miss,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,eligible_miss,
+checked-large,holdout-dec4f46bc2b2,SWKS,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+checked-large,holdout-27bc88950394,FITB,money,,1,1,1,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+checked-large,holdout-7b180aa7b66e,BAC,text,1,4,4,4,cited_reference,,3d47cf9e4c9834a3bfabca1d7aec6d3676cc633e9d467625a67008f1ae0c8ecf,82603,1,0,ac1ae3932bc617a53fd98a720e72c9aef0a61460f74ca16a00372d3070523bd0,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-3eb0365baace,MMM,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-80b303d3daf1,BRK-A,money,,,,,search_miss,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,filtered,filing_date_to
+checked-large,holdout-8257f6ec16c4,MO,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-29e464ee49b5,BAX,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-large,holdout-c446918c074d,MA,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-large,holdout-b9b00ad1b74f,APTV,text,,1,1,1,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+checked-large,holdout-d8b0262236eb,HWM,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-3bab4cb7f67a,APH,text,,2,2,2,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+checked-large,holdout-8c14f50b197f,EQT,money,1,1,1,1,cited_reference,,dfc64899f103bb9af683f6ab556662b112421875c1694aaba57cd0846d255eb7,39136,1,0,eb2502ac07cd8d95fc3ee50b4c235583ca4a351aae118db283b5212543304ae0,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-95bf49fceaa1,ARES,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-a4934bdda6cb,SPGI,money,1,1,1,1,cited_reference,,7e024a534d0d740b5c888dfc0b0f173d2a9cb99e43ecd581cd9b23a1e0f88ab5,77183,1,1,4818463b22aca2864403ce7b793940f5f6595f9ee0df191b87ed729a696e7d8b,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-a7bfb236617d,SPGI,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+checked-large,holdout-e526488d2211,MDLZ,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-b32647d77030,GD,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-41400b5bad7b,EFX,text,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_from
+checked-large,holdout-85279074fc7f,ITW,unavailable,,,,,intentional_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,no_reference,
+checked-large,holdout-38961312caa8,GE,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-d7db09be7d5a,CDNS,money,,2,2,2,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+checked-large,holdout-98b6c8db00f3,BX,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-large,holdout-b4c8f3275f09,NUE,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-7da99b9ebbab,EQT,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-5c9aa302e02e,ALLE,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-large,holdout-3cebd7f3d398,MDT,unavailable,,,,,intentional_abstention,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,no_reference,
+checked-large,holdout-205374104ec1,MDLZ,text,,,,,search_miss,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,eligible_miss,
+checked-large,holdout-1249ffa0dab2,MRSH,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-96c73fb2f55b,DHR,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-b5b225a6e733,UDR,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-5510b4cdfcc6,EFX,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-3d6bab128fee,CHTR,number,,3,3,3,downstream_abstention,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,hit,
+checked-large,holdout-bc09ddd98d01,MA,money,1,2,2,2,cited_reference,,1c5a743d719d3462e1087e3c915f6f2f1a252434aa3b26f1793e666d48809c18,264998,1,1,1d158403f165adfcf24dd8b292be5d0fc4fcf8a272655f22be5f77c2d0b74e71,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-f9397ba6d73f,KEY,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-5aa54a45fc5a,BAX,text,1,7,7,7,cited_reference,,24d0c8f7c4753e1990ae4f7d155e1c3d892527d534374361a141dbc558c951e0,340026,1,0,851b3308534976753e759a7badb3e4afe77869c09a54c7ec8b4876c56f386382,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-9c3277ea976c,PFE,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-dca2a6bcf899,SWK,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-eb9b4d42c1d9,UHS,money,,,,,search_miss,The reader found insufficient evidence.,,,,0,,,,,,,,0,10,eligible_miss,
+checked-large,holdout-24bb9fbe554c,SHW,number,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
+checked-large,holdout-d05c773cd4df,CHTR,money,1,1,1,1,cited_reference,,67b17bbfd013b8a94f09806310d4c4ad0fce0ea92857f4dfa2548f0a0e53e66d,244051,1,0,8626bd8a151343e68a396a9b081e5316e4792265fb26456f52251a2c9e341e2f,supported,supported,supported,correct,correct,correct,1,10,hit,
+checked-large,holdout-7d86d02f7a29,HSY,money,,,,,search_miss,Insufficient retrieved evidence.,,,,0,,,,,,,,0,0,filtered,filing_date_to
