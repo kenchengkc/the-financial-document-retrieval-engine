@@ -82,6 +82,13 @@ jobs:
       - name: Pytest
         run: pytest
 
+      - name: Verify local MLflow trace export
+        env:
+          MLFLOW_ENABLE_TELEMETRY: "false"
+        run: >-
+          uv run --frozen --extra dev --extra data --with mlflow-skinny==3.19.0
+          python -m pytest -q tests/unit/fdre/test_answer_snapshot.py -k export_reads_complete
+
       - name: Validate Alembic migrations on PostgreSQL
         env:
           DATABASE_URL: ${{ env.FDRE_POSTGRES_TEST_URL }}

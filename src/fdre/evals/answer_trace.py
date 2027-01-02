@@ -1,0 +1,117 @@
+"""Trace a single execution of the extractive workflow without exporting filing text."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from contextlib import contextmanager
+from typing import Any, Literal
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from apps.api.app.models import Chunk, Company, Document
+from fdre.answering.nodes import WorkflowContext
+from fdre.answering.state import AnswerWorkflowState
+from fdre.answering.workflow import run_answer_workflow
+from fdre.evals.datasets import EvalQuestion, evidence_reference_matches
+
+
+def _references(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [{"id": str(row["chunk_id"]), "revision": 1} for row in rows]
+
+
+def trace_answer(
+    context: WorkflowContext,
+    question: str,
+    *,
+    query_id: str,
+    cutoff: int,
+    snapshot: str,
+    evaluation: str,
+) -> tuple[str, AnswerWorkflowState]:
+    import mlflow
+
+    inputs = {
+        "query_id": query_id,
+        "cutoff": cutoff,
+        "snapshot": snapshot,
+        "evaluation": evaluation,
+    }
+
+    @contextmanager
+    def observe(name: Literal["search", "retrieve"], state: AnswerWorkflowState) -> Iterator[None]:
+        with mlflow.start_span(name=name, span_type="RETRIEVER") as span:
+            span.set_inputs(inputs)
+            yield
+            hits = state["retrieved_candidates" if name == "search" else "reranked_candidates"]
+            span.set_outputs(
+                [
+                    {"id": ref["id"], "metadata": {"revision": ref["revision"]}, "page_content": ""}
+                    for ref in _references(hits)
+                ]
+            )
+
+    with mlflow.start_span(name="answer", span_type="CHAIN") as root:
+        root.set_inputs(inputs)
+        state = run_answer_workflow(context, question, observe=observe)
+        passed = state["retrieval_gate"]["passed"]
+        # The workflow retains evidence for debugging even when generation was skipped.
+        root.set_outputs(
+            {
+                "gate_passed": passed,
+                "abstained": state["should_abstain"],
+                "context": _references(state["evidence"]) if passed else [],
+                "citations": _references(state["citations"]),
+            }
+        )
+    return root.trace_id, state
+
+
+def claim_contains_reference(
+    session: Session, question: EvalQuestion, state: AnswerWorkflowState
+) -> bool:
+    """Check the emitted claim itself, not a possibly much longer citation."""
+    answer = state["answer"]
+    if not answer:
+        return False
+    if answer["answer_text"] != " ".join(claim["claim_text"] for claim in answer["claims"]):
+        raise ValueError("expected an extractive answer composed of the verified claims")
+    # Citations carry denormalized metadata. Check their destinations against
+    # authoritative rows after the trace closes, including nonmatching citations.
+    matched = False
+    for citation in state["citations"]:
+        key = citation["chunk_id"]
+        row = session.execute(
+            select(
+                Document.accession_number,
+                Document.primary_document_url,
+                Document.source_url,
+                Company.ticker,
+                Company.cik,
+                Chunk.section,
+            )
+            .select_from(Chunk)
+            .join(Document, Chunk.document_id == Document.id)
+            .join(Company, Company.id == Document.company_id)
+            .where(Chunk.id == key)
+        ).one()
+        expected = {
+            "accession_number": row.accession_number,
+            "ticker": row.ticker,
+            "cik": row.cik,
+            "source_url": row.primary_document_url or row.source_url,
+        }
+        metadata = citation["metadata"]
+        for field, value in expected.items():
+            if metadata.get(field, value) != value:
+                raise ValueError(f"citation {key} has inconsistent {field}")
+        matched |= any(
+            evidence_reference_matches(
+                reference,
+                accession_number=row.accession_number,
+                section=row.section,
+                text=citation["claim_text"],
+            )
+            for reference in question.relevant_evidence
+        )
+    return matched

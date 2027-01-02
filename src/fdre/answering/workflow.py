@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass
+from typing import Literal
 
 from .financial_requirements import FinancialFactRequirements
 from .nodes import (
@@ -19,6 +22,10 @@ from .nodes import (
 )
 from .state import AnswerWorkflowState
 
+StageObserver = Callable[
+    [Literal["search", "retrieve"], AnswerWorkflowState], AbstractContextManager[None]
+]
+
 
 @dataclass(frozen=True, slots=True)
 class AnswerWorkflow:
@@ -26,17 +33,21 @@ class AnswerWorkflow:
 
     context: WorkflowContext
 
-    def invoke(self, initial: AnswerWorkflowState) -> AnswerWorkflowState:
+    def invoke(
+        self, initial: AnswerWorkflowState, *, observe: StageObserver | None = None
+    ) -> AnswerWorkflowState:
         state = initial.copy()
 
-        state.update(preprocess_query_node(self.context, state))
-        state.update(route_tools_node(self.context, state))
-        state.update(retrieve_text_node(self.context, state))
-        state.update(retrieve_tables_node(self.context, state))
-        fact_requirements = FinancialFactRequirements.for_state(state)
-        state.update(retrieve_financial_facts_node(self.context, state, fact_requirements))
-        state.update(merge_candidates_node(self.context, state))
-        state.update(rerank_node(self.context, state))
+        with observe("retrieve", state) if observe else nullcontext():
+            with observe("search", state) if observe else nullcontext():
+                state.update(preprocess_query_node(self.context, state))
+                state.update(route_tools_node(self.context, state))
+                state.update(retrieve_text_node(self.context, state))
+                state.update(retrieve_tables_node(self.context, state))
+                fact_requirements = FinancialFactRequirements.for_state(state)
+                state.update(retrieve_financial_facts_node(self.context, state, fact_requirements))
+                state.update(merge_candidates_node(self.context, state))
+            state.update(rerank_node(self.context, state))
         state.update(evaluate_retrieval_gate_node(self.context, state, fact_requirements))
 
         if not state.get("should_abstain", False):
@@ -53,7 +64,9 @@ def build_answer_workflow(context: WorkflowContext) -> AnswerWorkflow:
     return AnswerWorkflow(context)
 
 
-def run_answer_workflow(context: WorkflowContext, question: str) -> AnswerWorkflowState:
+def run_answer_workflow(
+    context: WorkflowContext, question: str, *, observe: StageObserver | None = None
+) -> AnswerWorkflowState:
     initial: AnswerWorkflowState = {
         "user_query": question,
         "errors": [],
@@ -62,4 +75,4 @@ def run_answer_workflow(context: WorkflowContext, question: str) -> AnswerWorkfl
         "should_abstain": False,
         "abstention_reason": None,
     }
-    return build_answer_workflow(context).invoke(initial)
+    return build_answer_workflow(context).invoke(initial, observe=observe)
