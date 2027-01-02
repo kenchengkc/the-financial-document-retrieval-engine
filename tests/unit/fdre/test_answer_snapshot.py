@@ -276,6 +276,42 @@ def test_edit_to_a_reference_in_the_same_chunk_changes_evaluation(session: Sessi
     assert first[1] != second[1]
 
 
+def test_scope_separates_filter_exclusions_from_eligible_search_misses(session: Session) -> None:
+    from fdre.answering.state import AnswerWorkflowState
+    from fdre.evals.answer_trace import reference_scope
+
+    filters = {"accession_numbers": [_B], "sections": ["Business"]}
+    state: AnswerWorkflowState = {"filters": filters, "retrieved_candidates": []}
+    assert reference_scope(session, [10, 11], state) == {
+        "status": "filtered",
+        "excluded_by": {"10": ["accession_numbers"], "11": ["accession_numbers", "sections"]},
+    }
+    assert reference_scope(session, [10, 20], state) == {
+        "status": "eligible_miss",
+        "excluded_by": {"10": ["accession_numbers"], "20": []},
+    }
+    assert reference_scope(session, [], state) == {"status": "no_reference", "excluded_by": {}}
+    state["retrieved_candidates"] = [{"chunk_id": 20}]
+    assert reference_scope(session, [10, 20], state)["status"] == "hit"
+
+
+def test_scope_accounts_for_the_dedicated_table_route(session: Session) -> None:
+    from fdre.answering.state import AnswerWorkflowState
+    from fdre.evals.answer_trace import reference_scope
+
+    chunk = session.get(Chunk, 10)
+    assert chunk and chunk.element
+    chunk.element.element_type = "table"
+    session.flush()
+    state: AnswerWorkflowState = {
+        "filters": {"element_types": ["figure"]},
+        "retrieved_candidates": [],
+    }
+    assert reference_scope(session, [10], state)["status"] == "filtered"
+    state["route"] = ["text", "tables"]
+    assert reference_scope(session, [10], state)["status"] == "eligible_miss"
+
+
 def test_export_reads_complete_text_free_traces_from_mlflow(
     session: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -321,6 +357,11 @@ def test_export_reads_complete_text_free_traces_from_mlflow(
     assert len(traces) == 2
     claims = [json.loads(row) for row in (destination / "claims.jsonl").read_text().splitlines()]
     assert [c["claim_contains_reference"] for c in claims] == [True, False]
+    scope = [json.loads(row) for row in (destination / "scope.jsonl").read_text().splitlines()]
+    assert [s["status"] for s in scope] == ["hit", "no_reference"]
+    assert [s["trace_id"] for s in scope] == [c["trace_id"] for c in claims]
+    assert [s["query_id"] for s in scope] == [q.question_id for q in questions]
+    assert "Our   SALES" not in json.dumps(scope)
     for trace, claim, question in zip(traces, claims, questions, strict=True):
         assert trace.info.trace_id == claim["trace_id"]
         spans = {span.name: span for span in trace.data.spans}

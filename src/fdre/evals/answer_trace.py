@@ -15,6 +15,37 @@ from fdre.answering.nodes import WorkflowContext
 from fdre.answering.state import AnswerWorkflowState
 from fdre.answering.workflow import run_answer_workflow
 from fdre.evals.datasets import EvalQuestion, evidence_reference_matches
+from fdre.retrieval.query import SearchFilters
+from fdre.retrieval.scope import apply_filing_filters
+
+
+def reference_scope(
+    session: Session, references: list[int], state: AnswerWorkflowState
+) -> dict[str, Any]:
+    """Explain a search miss against the snapshot's labeled chunks after the trace closes."""
+    if not references:
+        return {"status": "no_reference", "excluded_by": {}}
+    filters = SearchFilters.model_validate(state["filters"])
+    # A dedicated table search can admit tables alongside the text route's element types.
+    if filters.element_types and "tables" in state.get("route", []):
+        filters.element_types = [*filters.element_types, "table"]
+    excluded: dict[str, list[str]] = {str(key): [] for key in references}
+    statement = select(Chunk.id).where(Chunk.id.in_(references))
+    # Filing filters are conjunctive. Check them independently to find every blocker.
+    for name, value in filters.model_dump(exclude_defaults=True).items():
+        single = SearchFilters.model_validate({name: value})
+        admitted = set(session.scalars(apply_filing_filters(statement, single)))
+        for key in references:
+            if key not in admitted:
+                excluded[str(key)].append(name)
+    observed = {row["chunk_id"] for row in state["retrieved_candidates"]}
+    if observed.intersection(references):
+        status = "hit"
+    elif all(excluded.values()):
+        status = "filtered"
+    else:
+        status = "eligible_miss"
+    return {"status": status, "excluded_by": excluded}
 
 
 def _references(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:

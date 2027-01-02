@@ -19,7 +19,12 @@ from apps.api.app.models import Embedding
 from fdre.answering.nodes import AnswerGenerator, ExtractiveAnswerGenerator, WorkflowContext
 from fdre.citations.verifier import CitationVerifier
 from fdre.evals.answer_snapshot import write_snapshot
-from fdre.evals.answer_trace import claim_contains_reference, review_row, trace_answer
+from fdre.evals.answer_trace import (
+    claim_contains_reference,
+    reference_scope,
+    review_row,
+    trace_answer,
+)
 from fdre.evals.datasets import EvalQuestion, load_jsonl_dataset
 from fdre.evals.filing_reader import FilingReader, load_mlx
 from fdre.evals.local_nli import local_predictor
@@ -78,11 +83,13 @@ def export(
         ids = []
         with ExitStack() as stack:
             claims = stack.enter_context((out / "claims.jsonl").open("x", encoding="utf-8"))
+            scope = stack.enter_context((out / "scope.jsonl").open("x", encoding="utf-8"))
+            roster = stack.enter_context((out / "queries.jsonl").open(encoding="utf-8"))
             if review:
                 private_path = out / "review.jsonl"
                 private_path.touch(mode=0o600, exist_ok=False)
                 private = stack.enter_context(private_path.open("w", encoding="utf-8"))
-            for question in questions:
+            for question, line in zip(questions, roster, strict=True):
                 assert question.question_id is not None
                 trace_id, state = trace_answer(
                     context,
@@ -102,6 +109,13 @@ def export(
                     ),
                 }
                 claims.write(json.dumps(row) + "\n")
+                query = json.loads(line)
+                if query["query_id"] != question.question_id:
+                    raise ValueError("question order changed during export")
+                references = [int(ref["id"]) for ref in query["relevant"]]
+                assessment = reference_scope(context.session, references, state)
+                scope_row = {"query_id": question.question_id, "trace_id": trace_id, **assessment}
+                scope.write(json.dumps(scope_row) + "\n")
                 if review:
                     record = review_row(question.question_id, trace_id, state)
                     private.write(json.dumps(record) + "\n")
