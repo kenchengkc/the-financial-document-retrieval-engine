@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Generator
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -12,6 +13,7 @@ from apps.api.app.config import Settings, get_settings
 from apps.api.app.db import Base, get_db_session
 from apps.api.app.main import create_app
 from apps.api.app.models import AnswerRun, Chunk, Company, Document, DocumentElement
+from fdre.answering.relevance import Decision, RelevanceCheck
 from fdre.indexing.embeddings import LocalHashEmbeddingProvider, rebuild_embeddings
 
 QUESTION = "What did Apple say about supply constraints?"
@@ -134,6 +136,57 @@ def test_repeat_question_is_served_from_cache() -> None:
     with Session(engine) as session:
         # the cache hit must not have re-run the pipeline
         assert len(session.scalars(select(AnswerRun)).all()) == 1
+
+
+def test_enabling_relevance_cannot_serve_a_previously_cached_answer(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from apps.api.app.services import answer_service
+
+    engine = _seeded_engine()
+    before = _client(engine)
+    request = {"question": "How many suppliers did Apple lose to supply constraints?"}
+    original = before.post("/answer", json=request).json()
+    assert original["answer"] and original["citations"]
+    assert before.post("/answer", json=request).headers["X-Cache"] == "HIT"
+    checked = []
+
+    def load(directory: Path) -> RelevanceCheck:
+        assert directory == tmp_path
+
+        def check(question: str, answer: str) -> Decision:
+            checked.append((question, answer))
+            return Decision.UNLIKELY_ANSWER
+
+        return check
+
+    monkeypatch.setenv("ANSWER_RELEVANCE_MODEL", str(tmp_path))
+    monkeypatch.setattr(answer_service, "local_relevance", load)
+    after = _client(engine)
+    for _ in range(2):
+        response = after.post("/answer", json=request)
+        assert response.headers["X-Cache"] == "MISS"
+        body = response.json()
+        assert body["abstained"] and body["answer"] is None
+        assert not body["citations"] and body["confidence"] is None
+        assert body["trace"][-2]["details"] == {"decision": "unlikely_answer"}
+    assert checked == [(request["question"], original["answer"])] * 2
+    with Session(engine) as session:
+        runs = list(session.scalars(select(AnswerRun).order_by(AnswerRun.id)))
+        assert len(runs) == 3
+        assert all(not run.answer_text and not run.citations for run in runs[1:])
+
+
+def test_configured_relevance_must_be_available_before_startup(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("ANSWER_RELEVANCE_MODEL", str(tmp_path))
+    get_settings.cache_clear()
+    try:
+        with pytest.raises(ValueError, match="QNLI snapshot"), TestClient(create_app()):
+            pytest.fail("served requests without the configured model")
+    finally:
+        get_settings.cache_clear()
 
 
 def test_cache_disabled_when_ttl_zero() -> None:

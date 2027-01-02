@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 from apps.api.app.config import Settings
 from apps.api.app.models import AnswerCache
 from apps.api.app.schemas.answer import AnswerResponse
+from fdre.answering.local_qnli import REVISION
 
 # Bump when the answer pipeline logic changes in a way that should invalidate
 # previously cached answers but isn't captured by a settings value below.
@@ -49,6 +50,8 @@ def answer_cache_key(question: str, settings: Settings) -> str:
             settings.neighbor_expansion_window,
         )
     )
+    if settings.answer_relevance_model is not None:
+        version += f"|qnli:{REVISION}"
     return hashlib.sha256(f"{version}\n{normalized}".encode()).hexdigest()
 
 

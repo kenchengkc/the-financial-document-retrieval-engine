@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from apps.api.app.config import Settings
 from apps.api.app.db import create_db_engine
 from apps.api.app.models import Embedding
+from fdre.answering.local_qnli import local_relevance
 from fdre.answering.nodes import AnswerGenerator, ExtractiveAnswerGenerator, WorkflowContext
 from fdre.citations.verifier import CitationVerifier
 from fdre.evals.answer_snapshot import write_snapshot
@@ -26,7 +27,7 @@ from fdre.evals.answer_trace import (
     trace_answer,
 )
 from fdre.evals.datasets import EvalQuestion, load_jsonl_dataset
-from fdre.evals.filing_reader import FilingReader, load_mlx
+from fdre.evals.filing_reader import FilingReader, load_gguf, load_mlx
 from fdre.evals.local_nli import local_predictor
 from scripts.benchmarks.eval_guard import require_neon_optin
 
@@ -141,16 +142,21 @@ def main() -> None:
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--cutoff", type=datetime.fromisoformat, required=True)
     parser.add_argument("--holdout-sha256", help="require exactly this frozen holdout dataset")
-    parser.add_argument(
+    models = parser.add_mutually_exclusive_group()
+    models.add_argument(
         "--model-dir", type=Path, help="run a local MLX model instead of extraction"
+    )
+    models.add_argument("--gguf", type=Path, help="run a local GGUF chat model on CPU")
+    parser.add_argument(
+        "--relevance-model", type=Path, help="check each verified answer with a local QNLI snapshot"
     )
     parser.add_argument("--review", action="store_true", help="save private review text separately")
     parser.add_argument(
         "--verify-support", action="store_true", help="check generated claims with local NLI"
     )
     args = parser.parse_args()
-    if args.verify_support and not args.model_dir:
-        parser.error("--verify-support requires --model-dir")
+    if args.verify_support and not (args.model_dir or args.gguf):
+        parser.error("--verify-support requires --model-dir or --gguf")
     if args.cutoff.utcoffset() is None:
         parser.error("--cutoff must include a UTC offset")
     if not os.environ.get("DATABASE_URL"):
@@ -175,14 +181,16 @@ def main() -> None:
     if args.holdout_sha256 is None:
         questions = [q for q in questions if q.split == "development"]
     reader: AnswerGenerator = ExtractiveAnswerGenerator()
-    if args.model_dir:
+    if args.model_dir or args.gguf:
         reader = FilingReader(
-            load_mlx(args.model_dir), predict=local_predictor() if args.verify_support else None
+            load_gguf(args.gguf) if args.gguf else load_mlx(args.model_dir),
+            predict=local_predictor() if args.verify_support else None,
         )
+    relevance = local_relevance(args.relevance_model) if args.relevance_model else None
     cutoff = (args.cutoff - datetime(1970, 1, 1, tzinfo=UTC)) // timedelta(microseconds=1)
     with Session(create_db_engine(settings.database_url)) as session:
         session.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"))
-        context = WorkflowContext(session, settings, reader, CitationVerifier())
+        context = WorkflowContext(session, settings, reader, CitationVerifier(), relevance)
         export(
             context,
             questions,

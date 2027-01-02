@@ -495,7 +495,10 @@ def test_export_reads_complete_review_bound_to_claim_and_cited_passage(
         assert query.question not in raw
         if query.should_abstain:
             assert root.outputs["claims"] == row["claims"] == []
+            assert "answer_sha256" not in root.outputs and "answer_text" not in row
             continue
+        digest = hashlib.sha256(row["answer_text"].encode()).hexdigest()
+        assert root.outputs["answer_sha256"] == row["answer_sha256"] == digest
         (claim,) = row["claims"]
         (passage,) = claim["citations"]
         assert passage["text"] == "Our   SALES increased. — €"
@@ -549,13 +552,13 @@ def test_review_merges_identical_assertions_and_keeps_both_sources() -> None:
             "user_query": "Sales?",
             "evidence": [{"chunk_id": i, "metadata": {}, "text": text} for i in [8, 12]],
             "answer": {
-                "claims": [
-                    {"claim_text": text, "citation_chunk_ids": [i]} for i in [8, 12]
-                ]
+                "answer_text": f"{text} {text}",
+                "claims": [{"claim_text": text, "citation_chunk_ids": [i]} for i in [8, 12]],
             },
         },
     )
     (claim,) = result["claims"]
+    assert result["answer_text"] == f"{text} {text}"
     assert claim["text"] == text
     assert [s["id"] for s in claim["citations"]] == ["8", "12"]
 

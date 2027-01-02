@@ -13,6 +13,7 @@ class AnswerWorkflowState(TypedDict, total=False):
     retrieved_candidates: list[dict[str, Any]]
     reranked_candidates: list[dict[str, Any]]
     retrieval_gate: dict[str, Any]
+    relevance_check: str
     financial_facts: list[dict[str, Any]]
     evidence: list[dict[str, Any]]
     answer: dict[str, Any] | None

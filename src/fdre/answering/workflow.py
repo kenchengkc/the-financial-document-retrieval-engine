@@ -8,6 +8,7 @@ from typing import Literal
 from .financial_requirements import FinancialFactRequirements
 from .nodes import (
     WorkflowContext,
+    check_relevance_node,
     evaluate_retrieval_gate_node,
     finalize_or_abstain_node,
     generate_answer_node,
@@ -53,6 +54,8 @@ class AnswerWorkflow:
         if not state.get("should_abstain", False):
             state.update(generate_answer_node(self.context, state))
             state.update(verify_citations_node(self.context, state))
+            if self.context.relevance is not None and not state["should_abstain"]:
+                state.update(check_relevance_node(self.context.relevance, state))
 
         state.update(finalize_or_abstain_node(self.context, state))
         return state

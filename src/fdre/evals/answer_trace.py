@@ -52,32 +52,39 @@ def _references(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [{"id": str(row["chunk_id"]), "revision": 1} for row in rows]
 
 
-def _claims(state: AnswerWorkflowState, *, include_text: bool = False) -> list[dict[str, Any]]:
-    if not state["answer"]:
-        return []
+def _review_fields(state: AnswerWorkflowState, *, include_text: bool = False) -> dict[str, Any]:
+    answer = state["answer"]
+    if not answer:
+        return {"claims": []}
     sources: dict[str, dict[int, None]] = {}
-    for claim in state["answer"]["claims"]:
+    for claim in answer["claims"]:
         sources.setdefault(claim["claim_text"], {}).update(
             dict.fromkeys(claim["citation_chunk_ids"])
         )
-    result = []
+    claims = []
     for text, ids in sources.items():
         refs = [{"id": str(key), "revision": 1} for key in ids]
-        result.append(
+        claims.append(
             {
                 "sha256": hashlib.sha256(text.encode()).hexdigest(),
                 "citations": refs,
                 **({"text": text} if include_text else {}),
             }
         )
-    return result
+    # One claim can occur more than once in the delivered answer.
+    answer_text = answer["answer_text"]
+    return {
+        "claims": claims,
+        "answer_sha256": hashlib.sha256(answer_text.encode()).hexdigest(),
+        **({"answer_text": answer_text} if include_text else {}),
+    }
 
 
 def review_row(query_id: str, trace_id: str, state: AnswerWorkflowState) -> dict[str, Any]:
     """Private input to a reviewer. Never include the expected answer or passage."""
     evidence = {str(c["chunk_id"]): c for c in state["evidence"]}
-    claims = _claims(state, include_text=True)
-    for item in claims:
+    fields = _review_fields(state, include_text=True)
+    for item in fields["claims"]:
         for citation in item["citations"]:
             source = evidence[citation["id"]]
             citation["text"] = source["text"]
@@ -88,7 +95,7 @@ def review_row(query_id: str, trace_id: str, state: AnswerWorkflowState) -> dict
         "query_id": query_id,
         "question": state["user_query"],
         "abstention_reason": state.get("abstention_reason"),
-        "claims": claims,
+        **fields,
     }
 
 
@@ -137,7 +144,12 @@ def trace_answer(
                 "citations": _references(
                     list({c["chunk_id"]: c for c in state["citations"]}.values())
                 ),
-                **({"claims": _claims(state)} if review else {}),
+                **(_review_fields(state) if review else {}),
+                **(
+                    {"relevance_check": state["relevance_check"]}
+                    if "relevance_check" in state
+                    else {}
+                ),
             }
         )
     return root.trace_id, state

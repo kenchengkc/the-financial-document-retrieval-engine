@@ -14,7 +14,7 @@ def _write(path: Path, *rows: dict[str, Any]) -> Path:
     return path
 
 
-def _run(output: Path, command: str, *inputs: Path) -> list[dict[str, Any]]:
+def _run(output: Path, command: str, *inputs: Path | str) -> list[dict[str, Any]]:
     main([command, *map(str, inputs), "--output", str(output)])
     assert output.stat().st_mode & 0o777 == 0o600
     return [json.loads(line) for line in output.read_text(encoding="utf-8").splitlines()]
@@ -30,10 +30,11 @@ def _capture() -> dict[str, Any]:
             "user_query": "What were sales?",
             "abstention_reason": None,
             "answer": {
+                "answer_text": "€32 million. Sales fell.",
                 "claims": [
                     {"claim_text": "€32 million.", "citation_chunk_ids": [91, 3]},
                     {"claim_text": "Sales fell.", "citation_chunk_ids": [3]},
-                ]
+                ],
             },
             "evidence": [
                 {
@@ -108,6 +109,123 @@ def test_no_verdict_needed_for_all_abstentions_and_output_is_exclusive(tmp_path:
     assert deck.read_bytes() == b""
 
 
+@pytest.mark.parametrize("verdict", ["responsive", "nonresponsive", "unclear"])
+def test_blind_whole_answers_separately_from_citations(tmp_path: Path, verdict: str) -> None:
+    first = _write(tmp_path / "first", _capture(), _ABSTAIN)
+    other = _capture()
+    other["trace_id"] = "other-arm"
+    other["claims"][0]["citations"].reverse()
+    second = _write(tmp_path / "second", other)
+    deck = _run(tmp_path / "answers", "prepare", "--relevance", first, second)
+    expected = '{"answer":"€32 million. Sales fell.","question":"What were sales?"}'
+    key = hashlib.sha256(expected.encode()).hexdigest()
+    assert deck == [{"review_id": key, **json.loads(expected)}]
+
+    support = _run(tmp_path / "claims", "prepare", first, second)
+    votes = _write(
+        tmp_path / "votes",
+        *({"review_id": c["review_id"], "verdict": "supported"} for c in support),
+    )
+    relevance = _write(tmp_path / "relevance", {"review_id": key, "verdict": verdict})
+    legacy = _run(tmp_path / "legacy", "score", first, votes)
+    scored = _run(tmp_path / "scored", "score", first, votes, "--relevance", relevance)
+    digest = hashlib.sha256("€32 million. Sales fell.".encode()).hexdigest()
+    assert scored == [
+        legacy[0] | {"answer_relevance": verdict, "answer_sha256": digest},
+        legacy[1] | {"answer_relevance": "abstained"},
+    ]
+    (rescored,) = _run(tmp_path / "other", "score", second, votes, "--relevance", relevance)
+    assert rescored["trace_id"] == "other-arm" and rescored["answer_relevance"] == verdict
+    assert rescored["claims"] != scored[0]["claims"]
+
+
+def test_repeated_claims_preserve_the_emitted_answer(tmp_path: Path) -> None:
+    from fdre.evals.answer_trace import review_row
+
+    answer = "Sales fell. Sales fell."
+    row = review_row(
+        "q",
+        "t",
+        {
+            "user_query": "What happened?",
+            "answer": {
+                "answer_text": answer,
+                "claims": [
+                    {"claim_text": "Sales fell.", "citation_chunk_ids": [i]} for i in (1, 2)
+                ],
+            },
+            "evidence": [{"chunk_id": i, "text": "Sales fell.", "metadata": {}} for i in (1, 2)],
+        },
+    )
+    assert len(row["claims"]) == 1
+    assert row["answer_text"] == answer
+    assert row["answer_sha256"] == hashlib.sha256(answer.encode()).hexdigest()
+    path = _write(tmp_path / "capture", row)
+    (case,) = _run(tmp_path / "answers", "prepare", "--relevance", path)
+    assert case["answer"] == answer
+
+
+@pytest.mark.parametrize("failure", ["legacy", "tampered", "absent_text", "absent_digest"])
+def test_answer_checks_require_the_exact_emitted_text_and_digest(
+    tmp_path: Path, failure: str
+) -> None:
+    row = _capture()
+    path = _write(tmp_path / "capture", row)
+    (case,) = _run(tmp_path / "answers", "prepare", "--relevance", path)
+    relevance = _write(
+        tmp_path / "relevance", {"review_id": case["review_id"], "verdict": "responsive"}
+    )
+    cases = _run(tmp_path / "claims", "prepare", path)
+    votes = _write(
+        tmp_path / "votes",
+        *({"review_id": c["review_id"], "verdict": "supported"} for c in cases),
+    )
+    if failure in ("legacy", "absent_text"):
+        del row["answer_text"]
+    if failure in ("legacy", "absent_digest"):
+        del row["answer_sha256"]
+    if failure == "tampered":
+        row["answer_text"] += " "
+    _write(path, row)
+    if failure == "legacy":
+        assert _run(tmp_path / "legacy", "prepare", path) == cases
+        assert _run(tmp_path / "legacy-score", "score", path, votes)[0]["claims"]
+    with pytest.raises(SystemExit):
+        _run(tmp_path / "invalid", "prepare", "--relevance", path)
+    with pytest.raises(SystemExit):
+        _run(tmp_path / "score", "score", path, votes, "--relevance", relevance)
+    assert not (tmp_path / "invalid").exists()
+    assert not (tmp_path / "score").exists()
+
+
+@pytest.mark.parametrize("failure", ["missing", "duplicate", "wrong_task", "reordered"])
+def test_invalid_answer_review_cannot_publish_partial_scores(tmp_path: Path, failure: str) -> None:
+    row = _capture()
+    capture = _write(tmp_path / "capture", _ABSTAIN, row)
+    (case,) = _run(tmp_path / "answers", "prepare", "--relevance", capture)
+    labels = [{"review_id": case["review_id"], "verdict": "responsive"}]
+    if failure == "missing":
+        labels.clear()
+    elif failure == "duplicate":
+        labels.append(labels[0])
+    elif failure == "wrong_task":
+        labels[0]["verdict"] = "supported"
+    else:
+        row["claims"].reverse()
+        row["answer_text"] = "Sales fell. €32 million."
+        row["answer_sha256"] = hashlib.sha256(row["answer_text"].encode()).hexdigest()
+        _write(capture, _ABSTAIN, row)
+    cases = _run(tmp_path / "claims", "prepare", capture)
+    votes = _write(
+        tmp_path / "votes",
+        *({"review_id": c["review_id"], "verdict": "supported"} for c in cases),
+    )
+    relevance = _write(tmp_path / "relevance", *labels)
+    with pytest.raises(SystemExit) as error:
+        _run(tmp_path / "score", "score", capture, votes, "--relevance", relevance)
+    assert error.value.code == 2 and not (tmp_path / "score").exists()
+
+
 @pytest.mark.parametrize("failure", ["duplicate", "missing", "unknown", "source", "question"])
 def test_score_rejects_invalid_or_stale_assessment_without_partial_output(
     tmp_path: Path, failure: str
@@ -136,7 +254,10 @@ def test_score_rejects_invalid_or_stale_assessment_without_partial_output(
 @pytest.mark.parametrize(
     "failure", ["id", "query", "claim", "citation", "hash", "empty", "type", "key", "leak"]
 )
-def test_malformed_capture_never_publishes_a_deck(tmp_path: Path, failure: str) -> None:
+@pytest.mark.parametrize("flags", [(), ("--relevance",)])
+def test_malformed_capture_never_publishes_a_deck(
+    tmp_path: Path, failure: str, flags: tuple[str, ...]
+) -> None:
     row = _capture()
     claims = row["claims"]
     citations = claims[0]["citations"]
@@ -161,7 +282,7 @@ def test_malformed_capture_never_publishes_a_deck(tmp_path: Path, failure: str) 
         data = path.read_text().replace('"revision": 1', '"revision": 2, "revision": 1')
         path.write_text(data)
     with pytest.raises(SystemExit) as error:
-        _run(tmp_path / "deck", "prepare", path)
+        _run(tmp_path / "deck", "prepare", *flags, path)
     assert error.value.code == 2
     assert not (tmp_path / "deck").exists()
 

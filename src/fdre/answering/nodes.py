@@ -21,6 +21,7 @@ from fdre.retrieval.sparse import SparseRetriever
 
 from .extractive import select_sentences
 from .financial_requirements import REQUIRES_FINANCIAL_FACTS_PATTERN, FinancialFactRequirements
+from .relevance import Decision, RelevanceCheck
 from .state import AnswerWorkflowState
 
 PRIVATE_INFORMATION_PATTERN = re.compile(
@@ -105,6 +106,7 @@ class WorkflowContext:
     settings: Settings
     generator: AnswerGenerator
     verifier: CitationVerifier
+    relevance: RelevanceCheck | None = None
 
     @property
     def retriever(self) -> HybridRetriever:
@@ -373,6 +375,21 @@ def verify_citations_node(
             {"valid": verification.valid, "errors": verification.errors},
         ),
     }
+
+
+def check_relevance_node(check: RelevanceCheck, state: AnswerWorkflowState) -> AnswerWorkflowState:
+    answer = state["answer"]
+    if answer is None:
+        raise ValueError("relevance check requires a verified answer")
+    verdict = check(state["user_query"], answer["answer_text"])
+    result: AnswerWorkflowState = {
+        "relevance_check": verdict.value,
+        "trace": _trace(state, "check_relevance", {"decision": verdict.value}),
+    }
+    if verdict is not Decision.PASS:
+        result["should_abstain"] = True
+        result["abstention_reason"] = "The answer did not resolve the requested fact."
+    return result
 
 
 def finalize_or_abstain_node(

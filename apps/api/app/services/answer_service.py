@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
 from statistics import mean
 from time import perf_counter
 from typing import Any
@@ -9,12 +11,19 @@ from sqlalchemy.orm import Session
 
 from apps.api.app.config import Settings
 from apps.api.app.models import AnswerRun, Citation
+from fdre.answering.local_qnli import local_relevance
 from fdre.answering.nodes import ExtractiveAnswerGenerator, GeneratedAnswer, WorkflowContext
+from fdre.answering.relevance import RelevanceCheck
 from fdre.answering.workflow import run_answer_workflow
 from fdre.citations.verifier import CitationVerifier, VerifiedCitation
 from fdre.retrieval.query import RetrievalCandidate
 
 _EXTRACTIVE_GENERATOR_ALIASES = {"extractive", "mock"}
+
+
+@lru_cache(maxsize=1)
+def configured_relevance(directory: Path | None) -> RelevanceCheck | None:
+    return local_relevance(directory) if directory is not None else None
 
 
 @dataclass(frozen=True, slots=True)
@@ -50,6 +59,7 @@ def answer_question(
             settings=settings,
             generator=ExtractiveAnswerGenerator(),
             verifier=CitationVerifier(),
+            relevance=configured_relevance(settings.answer_relevance_model),
         ),
         question,
     )

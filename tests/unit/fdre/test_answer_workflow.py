@@ -178,6 +178,37 @@ def test_answer_workflow_returns_verified_citations_and_trace() -> None:
     ]
 
 
+def test_nonresponsive_quote_is_withheld_after_citation_verification() -> None:
+    from fdre.answering.relevance import Decision
+
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        _seed(session)
+        context = _context(session)
+        question = "How many suppliers did Apple lose to supply constraints?"
+        before = run_answer_workflow(context, question)
+        assert before["citations"] and before["answer"]
+        seen = []
+
+        def check(query: str, answer: str) -> Decision:
+            seen.append((query, answer))
+            return Decision.UNLIKELY_ANSWER
+
+        context.relevance = check
+        after = run_answer_workflow(context, question)
+        assert seen == [(question, before["answer"]["answer_text"])]
+        assert after["retrieval_gate"]["passed"] and after["should_abstain"]
+        assert after["answer"] is None and not after["citations"]
+        assert after["relevance_check"] == "unlikely_answer"
+        assert after["abstention_reason"]
+        assert before["answer"]["answer_text"] not in str(after["trace"])
+        context.generator = UnsupportedAnswerGenerator()
+        invalid = run_answer_workflow(context, question)
+        assert invalid["should_abstain"] and "relevance_check" not in invalid
+        assert len(seen) == 1
+
+
 def test_latest_query_only_retrieves_the_newest_indexed_filing() -> None:
     engine = create_engine("sqlite+pysqlite:///:memory:")
     Base.metadata.create_all(engine)

@@ -16,6 +16,7 @@ from apps.api.app.routes.operations import router as operations_router
 from apps.api.app.routes.research import router as research_router
 from apps.api.app.routes.search import router as search_router
 from apps.api.app.routes.universe import router as universe_router
+from apps.api.app.services.answer_service import configured_relevance
 from apps.api.app.services.request_limits import ExpensiveRequestLimitMiddleware
 
 
@@ -23,6 +24,7 @@ from apps.api.app.services.request_limits import ExpensiveRequestLimitMiddleware
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     del app
     settings = get_settings()
+    configured_relevance(settings.answer_relevance_model)
     if settings.app_env == "vercel-demo":
         _initialize_demo_database()
     elif os.getenv("RAILWAY_SERVICE_ID"):

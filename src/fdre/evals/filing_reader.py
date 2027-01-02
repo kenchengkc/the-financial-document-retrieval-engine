@@ -84,6 +84,38 @@ class FilingReader:
         return GeneratedAnswer(answer_text=claim.claim_text, claims=[claim], confidence=0)
 
 
+def load_gguf(path: Path) -> Complete:
+    """Run a local instruction model using its embedded chat template on CPU."""
+    from llama_cpp import Llama
+
+    model = Llama(
+        model_path=str(path.resolve(strict=True)),
+        n_ctx=16384,
+        n_gpu_layers=0,
+        offload_kqv=False,
+        op_offload=False,
+        n_threads=4,
+        n_threads_batch=4,
+        verbose=False,
+    )
+
+    def complete(system: str, message: str) -> str:
+        result = model.create_chat_completion(
+            messages=[
+                {"role": "system", "content": system},
+                {"role": "user", "content": message},
+            ],
+            temperature=0.0,
+            max_tokens=128,
+        )
+        choice = result["choices"][0]
+        if choice["finish_reason"] != "stop":
+            return ""
+        return str(choice["message"]["content"])
+
+    return complete
+
+
 def load_mlx(directory: Path) -> Complete:
     """Use local, pre-downloaded weights with greedy decoding on Apple silicon."""
     from mlx_lm import load, stream_generate
