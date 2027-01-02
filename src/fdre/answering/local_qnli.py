@@ -1,6 +1,9 @@
 """Offline CPU inference for cross-encoder/qnli-electra-base."""
 
 import hashlib
+import re
+from collections.abc import Callable
+from decimal import Decimal
 from pathlib import Path
 
 from fdre.answering.relevance import Decision, RelevanceCheck, assess
@@ -14,6 +17,35 @@ _FILES = {
     "tokenizer_config.json": "35c01761fc8f8e1c26725bb9808fbd406279a59e38cba8f57c74e6684b54ab3a",
     "vocab.txt": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
 }
+
+_BASIS_POINTS = re.compile(
+    r"(?<![\w.,/+-])([+-]?(?:\d{1,3}(?:,\d{3}){1,3}|\d{1,12})(?:\.\d{1,12})?)"
+    r"([- ])basis[- ]points?\b",
+    re.I,
+)
+_SHARED_UNIT = re.compile(r"\d(?:\s+|\s*(?:and|or|to|through|[-±\u2212\u2013\u2014/,])\s*)$", re.I)
+
+
+def _percentage_points(text: str) -> str:
+    def replace(match: re.Match[str]) -> str:
+        if _SHARED_UNIT.search(text, 0, match.start()):
+            return match[0]
+        value = Decimal(match[1].replace(",", "")).scaleb(-2).normalize()
+        unit = "point" if match[2] == "-" or abs(value) == 1 else "points"
+        number = f"{value:+f}" if match[1].startswith("+") else f"{value:f}"
+        return match[2].join((number, "percentage", unit))
+
+    return _BASIS_POINTS.sub(replace, text)
+
+
+def _check(question: str, answer: str, score: Callable[[str, str], float | None]) -> Decision:
+    decision = assess(question, answer, score(question, answer))
+    if decision is Decision.UNLIKELY_ANSWER:
+        # Retry an equivalent absolute rate. Never reinterpret a relative percent change.
+        alternate = _percentage_points(question), _percentage_points(answer)
+        if alternate != (question, answer):
+            return assess(question, answer, score(*alternate))
+    return decision
 
 
 def local_relevance(directory: Path) -> RelevanceCheck:
@@ -34,11 +66,14 @@ def local_relevance(directory: Path) -> RelevanceCheck:
         directory, local_files_only=True, use_safetensors=True
     ).eval()
 
-    def check(question: str, answer: str) -> Decision:
+    def score(question: str, answer: str) -> float | None:
         inputs = tokenizer(question, answer, return_tensors="pt", truncation=False, verbose=False)
         if inputs.input_ids.shape[1] > model.config.max_position_embeddings:
-            return Decision.TOO_LONG
+            return None
         with torch.inference_mode():
-            return assess(question, answer, model(**inputs).logits.item())
+            return float(model(**inputs).logits.item())
+
+    def check(question: str, answer: str) -> Decision:
+        return _check(question, answer, score)
 
     return check

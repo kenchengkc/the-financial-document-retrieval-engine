@@ -72,6 +72,60 @@ def test_invalid_model_score_cannot_pass() -> None:
         assess("What does it produce?", "Toys.", float("nan"))
 
 
+@pytest.mark.parametrize(
+    ("original", "rewritten"),
+    [
+        ("a 50-basis-point rise", "a 0.5-percentage-point rise"),
+        ("-25 basis points", "-0.25 percentage points"),
+        ("+50 basis points", "+0.5 percentage points"),
+        ("25\u201350 basis points", "25\u201350 basis points"),
+        ("1\u202f000 basis points", "1\u202f000 basis points"),
+        ("between 25 and 50 basis points", "between 25 and 50 basis points"),
+        ("25 ± 10 basis points", "25 ± 10 basis points"),
+        ("25 to 50 basis points", "25 to 50 basis points"),
+        ("12.5 basis points", "0.125 percentage points"),
+        ("1,000 basis points", "10 percentage points"),
+        ("100 basis points", "1 percentage point"),
+        ("50 bps or 0.5%", "50 bps or 0.5%"),
+        ("1/2 basis point", "1/2 basis point"),
+    ],
+)
+def test_absolute_rate_units(original: str, rewritten: str) -> None:
+    from fdre.answering.local_qnli import _percentage_points
+
+    assert _percentage_points(original) == rewritten
+
+
+def test_retry_explicit_basis_points_only_on_negative_score() -> None:
+    from fdre.answering.local_qnli import _check
+
+    calls = []
+
+    def score(question: str, answer: str) -> float:
+        calls.append((question, answer))
+        return 2.59 if "0.5-percentage-point" in question else -6.11
+
+    question = "How much did a 50-basis-point rise in the discount rate reduce the fair value?"
+    answer = "An increase of 0.5% in the discount rate reduced the fair value by $20 million."
+    assert _check(question, answer, score) == "pass"
+    assert calls == [(question, answer), (question.replace("50-basis", "0.5-percentage"), answer)]
+    calls.clear()
+    assert _check("What were sales?", "Sales increased by 50 basis points.", score) == (
+        "unlikely_answer"
+    )
+    assert calls[-1][1] == "Sales increased by 0.5 percentage points."
+    assert _check(question, answer, lambda *_: None) == "too_long"
+    assert _check(question, answer, lambda *_: 0) == "pass"
+    assert (
+        _check(
+            "What was total income after a 50-basis-point hike?",
+            "Net income rose by $200 million.",
+            score,
+        )
+        == "change_only"
+    )
+
+
 def test_local_model_identity_checked_before_loading(tmp_path: Path) -> None:
     from fdre.answering.local_qnli import local_relevance
 
