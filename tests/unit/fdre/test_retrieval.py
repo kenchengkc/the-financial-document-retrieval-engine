@@ -328,7 +328,7 @@ def test_ticker_shortlist_keeps_one_exact_keyword_match_only_when_available() ->
     with Session(engine) as session:
         company = Company(ticker="TEST", cik="0000012345", name="Test Company")
 
-        def add_filing(accession: str, available: datetime, text: str, count: int) -> None:
+        def add_filing(accession: str, available: datetime, passages: list[str]) -> None:
             document = Document(
                 company=company,
                 source_type="sec",
@@ -337,7 +337,7 @@ def test_ticker_shortlist_keeps_one_exact_keyword_match_only_when_available() ->
                 available_at=available,
                 metadata_json={"keyword_only": accession == "new"},
             )
-            for _ in range(count):
+            for text in passages:
                 document.chunks.append(
                     Chunk(
                         element=DocumentElement(document=document, element_type="text"),
@@ -349,9 +349,11 @@ def test_ticker_shortlist_keeps_one_exact_keyword_match_only_when_available() ->
             session.add(document)
             session.commit()
 
-        add_filing("old", cutoff - timedelta(days=90), (query + ". ") * 4, 55)
+        add_filing("old", cutoff - timedelta(days=90), [(query + ". ") * 4] * 55)
         rebuild_embeddings(session, provider)
-        add_filing("new", cutoff, "Our COPPER production\nand sales rose.", 2)
+        lead = "Our COPPER production\nand sales rose."
+        repeated = "This notice refers to copper production and sales. " * 2
+        add_filing("new", cutoff, [repeated, lead])
 
         def shortlist(phrase: str, as_of: datetime) -> list[RetrievalCandidate]:
             return retriever.search(
@@ -364,6 +366,7 @@ def test_ticker_shortlist_keeps_one_exact_keyword_match_only_when_available() ->
         at = shortlist(query, cutoff)
         assert at[:-1] == before[:-1]
         assert at[-1].rank == 50 and at[-1].dense_score is None and at[-1].sparse_score
+        assert at[-1].text == lead
         for weak in (
             "copper production",
             "copper production and sale",

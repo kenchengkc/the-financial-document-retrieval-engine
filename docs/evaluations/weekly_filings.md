@@ -125,6 +125,12 @@ query must have at least three distinct search terms after common words are
 removed. Only the last place can change. The final ranker still decides
 which passages to show. The change adds no database queries or model calls.
 
+When the phrase appears in several passages, Search prefers the one where
+it appears closest to the start. Keyword rank breaks ties. In a first live
+check using keyword rank alone, Nike moved to first place but Agilent's
+disclaimer ranked 11th. Its management discussion mentions the phrase much
+earlier in the passage.
+
 We compared against `290d407` on local PostgreSQL 16 with 64-dimensional
 hash vectors. For 26 of the 54 new reports we had an older filing from the
 same issuer in the local cache. We used one passage per new report and
@@ -138,8 +144,10 @@ ticker and the new filing's availability time.
 | New filing, one second earlier | 0/26 | 0/26 |
 | Older filing, at the new filing's availability | 18/29 | 18/29 |
 
-The nine remaining new phrases included “financial statements”. Search
-inferred a section filter that excluded the source passage before ranking.
+Repeating the comparison with all 41 passages containing the chosen phrases
+in those 26 reports gave the same counts. The nine remaining new phrases
+included “financial statements”. Search inferred a section filter that
+excluded the source passage before ranking.
 All older targets kept their ranks. This test measures which passages reach
 the ranker. It cannot predict their final order in production.
 

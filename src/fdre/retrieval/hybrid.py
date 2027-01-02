@@ -220,7 +220,14 @@ def _exact_keyword_ids(query: str, hits: list[RetrievalCandidate]) -> list[int]:
         return []
     phrase = re.escape(" ".join(query.casefold().split()))
     pattern = re.compile(rf"(?<!\w){phrase}(?!\w)")
-    return [hit.chunk_id for hit in hits if pattern.search(" ".join(hit.text.casefold().split()))]
+    # A disclaimer can repeat the search terms more often than the passage
+    # about them. Prefer an early mention, breaking ties by keyword rank.
+    positions: dict[int, int] = {}
+    for hit in hits:
+        match = pattern.search(" ".join(hit.text.casefold().split()))
+        if match:
+            positions[hit.chunk_id] = match.start()
+    return sorted(positions, key=positions.__getitem__)
 
 
 def _merge_into_store(store: dict[int, RetrievalCandidate], candidate: RetrievalCandidate) -> None:
