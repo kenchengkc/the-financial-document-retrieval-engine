@@ -386,3 +386,186 @@ def test_frozen_replay_inputs_identify_their_filings_and_questions() -> None:
     assert compute_dataset_sha256(development + probes) == (
         "26780e5263022f5ef1fbaee57f0c978ee467ef8cacd09dc2ab756e9b09cab0df"
     )
+
+
+def test_holdout_capture_requires_exact_frozen_roster(session: Session) -> None:
+    questions = [EvalQuestion(question="What changed?", split="holdout", should_abstain=True)]
+    fingerprint = compute_dataset_sha256(questions)
+    for changed in (
+        [EvalQuestion(question="Other?", split="holdout", should_abstain=True)],
+        [*questions, EvalQuestion(question="Dev?")],
+    ):
+        out = StringIO()
+        with pytest.raises(ValueError, match="holdout"):
+            write_snapshot(
+                session,
+                changed,
+                _CUTOFF,
+                corpus=out,
+                queries=StringIO(),
+                holdout_sha256=fingerprint,
+            )
+        assert not out.getvalue()
+    roster = StringIO()
+    _, digest = write_snapshot(
+        session, questions, _CUTOFF, corpus=StringIO(), queries=roster, holdout_sha256=fingerprint
+    )
+    assert digest == fingerprint
+    assert json.loads(roster.getvalue())["query_id"] == questions[0].question_id
+
+
+def test_export_reads_complete_review_bound_to_claim_and_cited_passage(
+    session: Session, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("MLFLOW_ENABLE_TELEMETRY", "false")
+    mlflow = pytest.importorskip("mlflow")
+    from scripts.benchmarks.answer_traces import export
+
+    from apps.api.app.config import Settings
+    from fdre.answering.nodes import ExtractiveAnswerGenerator, WorkflowContext
+    from fdre.citations.verifier import CitationVerifier
+    from fdre.indexing.embeddings import LocalHashEmbeddingProvider, rebuild_embeddings
+
+    context = WorkflowContext(
+        session,
+        Settings(EMBEDDING_PROVIDER="local_hash", RERANKER_PROVIDER="none", MIN_RETRIEVAL_SCORE=0),
+        ExtractiveAnswerGenerator(),
+        CitationVerifier(),
+    )
+    rebuild_embeddings(session, LocalHashEmbeddingProvider())
+    questions = [
+        EvalQuestion(question="Did our sales change?"),
+        EvalQuestion(question="Should we short AAPL?", should_abstain=True),
+    ]
+    dest = tmp_path / "review-run"
+    export(context, questions, _CUTOFF, dest, review=True)
+    assert dest.stat().st_mode & 0o077 == 0
+    assert (dest / "review.jsonl").stat().st_mode & 0o077 == 0
+    raw = (dest / "traces.jsonl").read_text()
+    reviews = [json.loads(line) for line in (dest / "review.jsonl").read_text().splitlines()]
+    assert len(reviews) == 2
+    for line, row, query in zip(raw.splitlines(), reviews, questions, strict=True):
+        trace = mlflow.entities.Trace.from_json(line)
+        root = next(span for span in trace.data.spans if span.name == "answer")
+        assert row["trace_id"] == trace.info.trace_id
+        assert row["query_id"] == query.question_id
+        assert row["question"] == query.question
+        assert query.question not in raw
+        if query.should_abstain:
+            assert root.outputs["claims"] == row["claims"] == []
+            continue
+        (claim,) = row["claims"]
+        (passage,) = claim["citations"]
+        assert passage["text"] == "Our   SALES increased. — €"
+        assert claim["text"] == "Our SALES increased."
+        assert claim["text"] not in raw and passage["text"] not in raw
+        assert root.outputs["claims"] == [
+            {
+                "sha256": hashlib.sha256(claim["text"].encode()).hexdigest(),
+                "citations": [{"id": passage["id"], "revision": 1}],
+            }
+        ]
+
+
+def test_generated_reference_quote_does_not_rescue_a_wrong_citation(session: Session) -> None:
+    from fdre.evals.answer_trace import claim_contains_reference
+
+    # The model reproduced a cover count but pointed to the IPO in the same filing.
+    cover, ipo = session.get(Chunk, 10), session.get(Chunk, 11)
+    assert cover and ipo
+    cover.chunk_text = "There were 2,409,898,936 shares of common stock outstanding."
+    ipo.chunk_text = "The IPO resulted in the issuance of 198,734,444 shares."
+    question = EvalQuestion(
+        question="What was the outstanding share count?",
+        relevant_evidence=[
+            EvidenceReference.from_quote(accession_number=_A, quote=cover.chunk_text)
+        ],
+    )
+    for cited, matched in [(ipo, False), (cover, True)]:
+        claim = {"claim_text": cover.chunk_text}
+        assert (
+            claim_contains_reference(
+                session,
+                question,
+                {
+                    "answer": {"answer_text": cover.chunk_text, "claims": [claim]},
+                    "citations": [{**claim, "chunk_id": cited.id, "metadata": {}}],
+                },
+            )
+            is matched
+        )
+
+
+def test_review_merges_identical_assertions_and_keeps_both_sources() -> None:
+    from fdre.evals.answer_trace import review_row
+
+    text = "ABC had sales of $2 million in 2024."
+    result = review_row(
+        "q",
+        "tr",
+        {
+            "user_query": "Sales?",
+            "evidence": [{"chunk_id": i, "metadata": {}, "text": text} for i in [8, 12]],
+            "answer": {
+                "claims": [
+                    {"claim_text": text, "citation_chunk_ids": [i]} for i in [8, 12]
+                ]
+            },
+        },
+    )
+    (claim,) = result["claims"]
+    assert claim["text"] == text
+    assert [s["id"] for s in claim["citations"]] == ["8", "12"]
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("accession_number", _B),
+        ("company_name", "Another issuer"),
+        ("ticker", "OTHER"),
+        ("filing_date", "2024-03-01"),
+    ],
+)
+def test_stale_context_cannot_be_used_for_citation_repair(
+    session: Session, field: str, value: str
+) -> None:
+    chunk = session.get(Chunk, 10)
+    assert chunk is not None
+    chunk.metadata_json = {**(chunk.metadata_json or {}), field: value}
+    session.flush()
+    with pytest.raises(ValueError, match=field):
+        write_snapshot(session, [], _CUTOFF, corpus=StringIO(), queries=StringIO())
+
+
+def test_frozen_claim_study_uses_new_issuers_and_source_derived_targets() -> None:
+    from fdre.evals.datasets import load_jsonl_dataset, normalize_evidence_text
+
+    data = Path(__file__).resolve().parents[3] / "data/evals"
+    held = load_jsonl_dataset(data / "claim_support/holdout.jsonl")
+    assert compute_dataset_sha256(held) == (
+        "4a3f5145d5f2632fed93a9d3615542d1aafab6be9b63ea6ea5992300dbafd610"
+    )
+    prior = [
+        q
+        for path in [
+            data / "retrieval_benchmark.jsonl",
+            *sorted((data / "answer_replay").glob("*.jsonl")),
+            data / "claim_support/development.jsonl",
+        ]
+        for q in load_jsonl_dataset(path)
+        if q.split == "development"
+    ]
+    used = {ticker for q in prior for ticker in q.expected_tickers}
+    used.update(ref.ticker for q in prior for ref in q.relevant_evidence if ref.ticker)
+    for q in held:
+        assert q.split == "holdout" and q.question not in {dev.question for dev in prior}
+        (ticker,) = q.expected_tickers
+        assert ticker not in used
+        if q.should_abstain:
+            assert q.metadata["reason"] and not q.relevant_evidence
+        else:
+            (source,) = q.relevant_evidence
+            assert source.ticker == ticker
+            assert normalize_evidence_text(q.metadata["expected_answer"]) in source.normalized_quote

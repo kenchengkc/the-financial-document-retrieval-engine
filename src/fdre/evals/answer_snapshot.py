@@ -43,6 +43,7 @@ def write_snapshot(
     *,
     corpus: TextIO,
     queries: TextIO,
+    holdout_sha256: str | None = None,
 ) -> tuple[str, str]:
     """Write JSONL and return the corpus and evaluation SHA-256 digests.
 
@@ -51,11 +52,20 @@ def write_snapshot(
     """
     if type(cutoff) is not int or not -(2**63) <= cutoff < 2**63:
         raise ValueError("cutoff must be a signed 64-bit integer in Unix microseconds")
+    evaluation = compute_dataset_sha256(list(questions))
+    if holdout_sha256 is not None and (
+        not questions
+        or evaluation != holdout_sha256
+        or any(q.split != "holdout" for q in questions)
+    ):
+        raise ValueError("expected the exact pinned holdout roster")
     roster: dict[str, EvalQuestion] = {}
     references: dict[str, list[tuple[str, EvidenceReference]]] = defaultdict(list)
     for question in questions:
-        if question.split != "development" or question.as_of is not None:
-            raise ValueError("expected development questions without as_of overrides")
+        if holdout_sha256 is None and question.split != "development":
+            raise ValueError("holdout questions require a pinned roster")
+        if question.as_of is not None:
+            raise ValueError("snapshot questions cannot have as_of overrides")
         qid = question.question_id
         if not qid or qid.strip() != qid or qid in roster:
             raise ValueError("question IDs must be nonblank, trimmed and unique")
@@ -98,6 +108,8 @@ def write_snapshot(
         Document.filing_date,
         Document.period_end_date,
         Chunk.chunk_type,
+        Chunk.metadata_json,
+        Company.name,
     ).select_from(Chunk)
     statement = (
         apply_filing_filters(statement, SearchFilters())
@@ -123,6 +135,8 @@ def write_snapshot(
             filed,
             period,
             kind,
+            metadata,
+            company,
         ) in rows:
             if (
                 chunk_id <= 0
@@ -133,6 +147,17 @@ def write_snapshot(
                 raise ValueError(f"invalid SEC source for chunk {chunk_id}")
             if documents.setdefault(accession, doc_id) != doc_id:
                 raise ValueError(f"ambiguous filing accession {accession}")
+            # A model may use one passage to propose a claim and a second to
+            # verify it. Check the original identifiers even for uncited rows.
+            for field, value in (
+                ("ticker", ticker),
+                ("company_name", company),
+                ("accession_number", accession),
+                ("filing_date", filed.isoformat() if filed is not None else None),
+                ("section", section),
+            ):
+                if metadata and metadata.get(field) is not None and metadata[field] != value:
+                    raise ValueError(f"chunk {chunk_id} has inconsistent {field}")
             emit(
                 str(chunk_id),
                 available,
@@ -191,7 +216,6 @@ def write_snapshot(
             )
 
     snapshot = digest.hexdigest()
-    evaluation = compute_dataset_sha256(list(questions))
     for qid, question in roster.items():
         query = {
             "query_id": qid,

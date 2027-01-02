@@ -1,10 +1,11 @@
-"""Export development-only retrieval-to-answer traces for Revision Index."""
+"""Export development or pinned holdout answer traces for Revision Index."""
 
 from __future__ import annotations
 
 import argparse
 import json
 import os
+from contextlib import ExitStack
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -15,11 +16,13 @@ from sqlalchemy.orm import Session
 from apps.api.app.config import Settings
 from apps.api.app.db import create_db_engine
 from apps.api.app.models import Embedding
-from fdre.answering.nodes import ExtractiveAnswerGenerator, WorkflowContext
+from fdre.answering.nodes import AnswerGenerator, ExtractiveAnswerGenerator, WorkflowContext
 from fdre.citations.verifier import CitationVerifier
 from fdre.evals.answer_snapshot import write_snapshot
-from fdre.evals.answer_trace import claim_contains_reference, trace_answer
+from fdre.evals.answer_trace import claim_contains_reference, review_row, trace_answer
 from fdre.evals.datasets import EvalQuestion, load_jsonl_dataset
+from fdre.evals.filing_reader import FilingReader, load_mlx
+from fdre.evals.local_nli import local_predictor
 from scripts.benchmarks.eval_guard import require_neon_optin
 
 
@@ -28,12 +31,15 @@ def export(
     questions: list[EvalQuestion],
     cutoff: int,
     destination: Path,
+    *,
+    review: bool = False,
+    holdout_sha256: str | None = None,
 ) -> None:
     """Publish only complete runs, after reading every trace back from the local store."""
     import mlflow
 
     if not questions:
-        raise ValueError("no development questions")
+        raise ValueError("no evaluation questions")
     if destination.exists():
         raise FileExistsError(destination)
     provider = context.retriever.dense.provider
@@ -52,20 +58,30 @@ def export(
     with TemporaryDirectory(dir=destination.parent) as tmp:
         work = Path(tmp).resolve()
         out = work / "export"
-        out.mkdir()
+        out.mkdir(mode=0o700)
         with (
             (out / "corpus.jsonl").open("x", encoding="utf-8", newline="\n") as corpus,
             (out / "queries.jsonl").open("x", encoding="utf-8", newline="\n") as queries,
         ):
             snapshot, evaluation = write_snapshot(
-                context.session, questions, cutoff, corpus=corpus, queries=queries
+                context.session,
+                questions,
+                cutoff,
+                corpus=corpus,
+                queries=queries,
+                holdout_sha256=holdout_sha256,
             )
         mlflow.set_tracking_uri(f"sqlite:///{work / 'traces.db'}")
         experiment = mlflow.create_experiment("fdre", artifact_location=(work / "data").as_uri())
         mlflow.set_experiment(experiment_id=experiment)
         client = mlflow.MlflowClient()
         ids = []
-        with (out / "claims.jsonl").open("x", encoding="utf-8") as claims:
+        with ExitStack() as stack:
+            claims = stack.enter_context((out / "claims.jsonl").open("x", encoding="utf-8"))
+            if review:
+                private_path = out / "review.jsonl"
+                private_path.touch(mode=0o600, exist_ok=False)
+                private = stack.enter_context(private_path.open("w", encoding="utf-8"))
             for question in questions:
                 assert question.question_id is not None
                 trace_id, state = trace_answer(
@@ -75,6 +91,7 @@ def export(
                     cutoff=cutoff,
                     snapshot=snapshot,
                     evaluation=evaluation,
+                    review=review,
                 )
                 ids.append(trace_id)
                 row = {
@@ -85,6 +102,9 @@ def export(
                     ),
                 }
                 claims.write(json.dumps(row) + "\n")
+                if review:
+                    record = review_row(question.question_id, trace_id, state)
+                    private.write(json.dumps(record) + "\n")
         mlflow.flush_trace_async_logging()
         with (out / "traces.jsonl").open("x", encoding="utf-8") as traces:
             for trace_id in ids:
@@ -106,7 +126,17 @@ def main() -> None:
     parser.add_argument("dataset", type=Path, nargs="+")
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--cutoff", type=datetime.fromisoformat, required=True)
+    parser.add_argument("--holdout-sha256", help="require exactly this frozen holdout dataset")
+    parser.add_argument(
+        "--model-dir", type=Path, help="run a local MLX model instead of extraction"
+    )
+    parser.add_argument("--review", action="store_true", help="save private review text separately")
+    parser.add_argument(
+        "--verify-support", action="store_true", help="check generated claims with local NLI"
+    )
     args = parser.parse_args()
+    if args.verify_support and not args.model_dir:
+        parser.error("--verify-support requires --model-dir")
     if args.cutoff.utcoffset() is None:
         parser.error("--cutoff must include a UTC offset")
     if not os.environ.get("DATABASE_URL"):
@@ -127,16 +157,26 @@ def main() -> None:
     )
     if not settings.database_url.startswith("postgresql+psycopg://"):
         parser.error("expected PostgreSQL")
-    questions = [
-        q for path in args.dataset for q in load_jsonl_dataset(path) if q.split == "development"
-    ]
+    questions = [q for path in args.dataset for q in load_jsonl_dataset(path)]
+    if args.holdout_sha256 is None:
+        questions = [q for q in questions if q.split == "development"]
+    reader: AnswerGenerator = ExtractiveAnswerGenerator()
+    if args.model_dir:
+        reader = FilingReader(
+            load_mlx(args.model_dir), predict=local_predictor() if args.verify_support else None
+        )
     cutoff = (args.cutoff - datetime(1970, 1, 1, tzinfo=UTC)) // timedelta(microseconds=1)
     with Session(create_db_engine(settings.database_url)) as session:
         session.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"))
-        context = WorkflowContext(
-            session, settings, ExtractiveAnswerGenerator(), CitationVerifier()
+        context = WorkflowContext(session, settings, reader, CitationVerifier())
+        export(
+            context,
+            questions,
+            cutoff,
+            args.output_dir,
+            review=args.review,
+            holdout_sha256=args.holdout_sha256,
         )
-        export(context, questions, cutoff, args.output_dir)
 
 
 if __name__ == "__main__":

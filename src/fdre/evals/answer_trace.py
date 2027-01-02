@@ -1,7 +1,8 @@
-"""Trace a single execution of the extractive workflow without exporting filing text."""
+"""Trace a single answer workflow without including filing text in MLflow."""
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any, Literal
@@ -20,6 +21,46 @@ def _references(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [{"id": str(row["chunk_id"]), "revision": 1} for row in rows]
 
 
+def _claims(state: AnswerWorkflowState, *, include_text: bool = False) -> list[dict[str, Any]]:
+    if not state["answer"]:
+        return []
+    sources: dict[str, dict[int, None]] = {}
+    for claim in state["answer"]["claims"]:
+        sources.setdefault(claim["claim_text"], {}).update(
+            dict.fromkeys(claim["citation_chunk_ids"])
+        )
+    result = []
+    for text, ids in sources.items():
+        refs = [{"id": str(key), "revision": 1} for key in ids]
+        result.append(
+            {
+                "sha256": hashlib.sha256(text.encode()).hexdigest(),
+                "citations": refs,
+                **({"text": text} if include_text else {}),
+            }
+        )
+    return result
+
+
+def review_row(query_id: str, trace_id: str, state: AnswerWorkflowState) -> dict[str, Any]:
+    """Private input to a reviewer. Never include the expected answer or passage."""
+    evidence = {str(c["chunk_id"]): c for c in state["evidence"]}
+    claims = _claims(state, include_text=True)
+    for item in claims:
+        for citation in item["citations"]:
+            source = evidence[citation["id"]]
+            citation["text"] = source["text"]
+            for key in ("ticker", "company_name", "accession_number", "filing_date", "section"):
+                citation[key] = source["metadata"].get(key)
+    return {
+        "trace_id": trace_id,
+        "query_id": query_id,
+        "question": state["user_query"],
+        "abstention_reason": state.get("abstention_reason"),
+        "claims": claims,
+    }
+
+
 def trace_answer(
     context: WorkflowContext,
     question: str,
@@ -28,6 +69,7 @@ def trace_answer(
     cutoff: int,
     snapshot: str,
     evaluation: str,
+    review: bool = False,
 ) -> tuple[str, AnswerWorkflowState]:
     import mlflow
 
@@ -61,7 +103,10 @@ def trace_answer(
                 "gate_passed": passed,
                 "abstained": state["should_abstain"],
                 "context": _references(state["evidence"]) if passed else [],
-                "citations": _references(state["citations"]),
+                "citations": _references(
+                    list({c["chunk_id"]: c for c in state["citations"]}.values())
+                ),
+                **({"claims": _claims(state)} if review else {}),
             }
         )
     return root.trace_id, state
@@ -75,7 +120,7 @@ def claim_contains_reference(
     if not answer:
         return False
     if answer["answer_text"] != " ".join(claim["claim_text"] for claim in answer["claims"]):
-        raise ValueError("expected an extractive answer composed of the verified claims")
+        raise ValueError("expected an answer composed of the verified claims")
     # Citations carry denormalized metadata. Check their destinations against
     # authoritative rows after the trace closes, including nonmatching citations.
     matched = False
@@ -89,6 +134,7 @@ def claim_contains_reference(
                 Company.ticker,
                 Company.cik,
                 Chunk.section,
+                Chunk.chunk_text,
             )
             .select_from(Chunk)
             .join(Document, Chunk.document_id == Document.id)
@@ -106,11 +152,11 @@ def claim_contains_reference(
             if metadata.get(field, value) != value:
                 raise ValueError(f"citation {key} has inconsistent {field}")
         matched |= any(
-            evidence_reference_matches(
-                reference,
-                accession_number=row.accession_number,
-                section=row.section,
-                text=citation["claim_text"],
+            all(
+                evidence_reference_matches(
+                    reference, accession_number=row.accession_number, section=row.section, text=text
+                )
+                for text in (citation["claim_text"], row.chunk_text)
             )
             for reference in question.relevant_evidence
         )

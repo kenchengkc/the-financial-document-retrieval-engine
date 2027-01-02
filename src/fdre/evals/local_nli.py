@@ -710,6 +710,10 @@ def local_parser() -> Parser:
     return parse
 
 
+class ContextTooLongError(ValueError):
+    """The verifier cannot consider the full premise and hypothesis together."""
+
+
 def local_predictor() -> Predictor:
     """Load only the pinned local snapshot. These packages are optional outside the run."""
     import torch
@@ -732,7 +736,7 @@ def local_predictor() -> Predictor:
     def predict(premise: str, hypothesis: str) -> Probabilities:
         inputs = tokenizer(premise, hypothesis, return_tensors="pt", truncation=False)
         if inputs.input_ids.shape[1] > model.config.max_position_embeddings:
-            raise ValueError("Input exceeds the model context")
+            raise ContextTooLongError("Input exceeds the model context")
         with torch.inference_mode():
             no, yes, neutral = model(**inputs).logits[0].softmax(dim=-1).tolist()
         return no, yes, neutral

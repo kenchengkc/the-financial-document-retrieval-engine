@@ -46,6 +46,10 @@ def _content_words(text: str) -> list[str]:
     return [word for word in tokenize(text) if len(word) > 1 and word not in SPARSE_STOPWORDS]
 
 
+def split_sentences(text: str) -> list[str]:
+    return _BOUNDARY.split(" ".join(text.split()))
+
+
 def select_sentences(
     question: str, candidates: list[RetrievalCandidate], limit: int
 ) -> list[tuple[RetrievalCandidate, str]]:
@@ -89,7 +93,7 @@ def select_sentences(
 
     choices = []
     for candidate in candidates:
-        sentences = _BOUNDARY.split(" ".join(candidate.text.split()))
+        sentences = split_sentences(candidate.text)
         best = max(sentences, key=score).lstrip("• ").removeprefix("- ")
         if best:
             claim = best if best[-1] in ".!?" else f"{best}."

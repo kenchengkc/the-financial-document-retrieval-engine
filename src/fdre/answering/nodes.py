@@ -48,6 +48,7 @@ class GeneratedAnswer(BaseModel):
     answer_text: str
     claims: list[AnswerClaim] = Field(default_factory=list)
     confidence: float
+    abstention_reason: str | None = Field(default=None, exclude=True)
 
 
 class AnswerGenerator(Protocol):
@@ -333,6 +334,13 @@ def generate_answer_node(
         RetrievalCandidate.model_validate(payload) for payload in state.get("evidence", [])
     ]
     answer = context.generator.generate(state["user_query"], evidence)
+    if answer.abstention_reason is not None:
+        return {
+            "answer": None,
+            "should_abstain": True,
+            "abstention_reason": answer.abstention_reason,
+            "trace": _trace(state, "generate_answer", {"claim_count": 0}),
+        }
     return {
         "answer": answer.model_dump(mode="json"),
         "trace": _trace(state, "generate_answer", {"claim_count": len(answer.claims)}),
