@@ -49,6 +49,7 @@ class HybridRetriever:
         # many heterogeneous rankers.
         fusion: FusionMethod = "weighted",
         rrf_k: int = DEFAULT_RRF_K,
+        deduplicate_headings: bool = False,
     ) -> None:
         if dense_weight < 0 or sparse_weight < 0 or dense_weight + sparse_weight == 0:
             raise ValueError("retrieval weights must be non-negative and not both zero")
@@ -56,6 +57,7 @@ class HybridRetriever:
         self.sparse = sparse
         self.fusion = fusion
         self.rrf_k = rrf_k
+        self.deduplicate_headings = deduplicate_headings
         if fusion == "weighted":
             total = dense_weight + sparse_weight
             self.dense_weight = dense_weight / total
@@ -80,6 +82,7 @@ class HybridRetriever:
         # Unfiltered thematic scans only need a small diversified pool; a 5x
         # oversample on 2.7M chunks is wasted work before issuer diversification.
         unfiltered = not filters.tickers
+        collapse_headings = self.deduplicate_headings and len(filters.tickers) == 1
         candidate_limit = max(limit * 5, 20) if not unfiltered else max(limit, 20)
         store: dict[int, RetrievalCandidate] = {}
         rankings: list[tuple[float, list[int]]] = []
@@ -122,6 +125,8 @@ class HybridRetriever:
             # Search the original terms once, only among filings without vectors.
             # Keep most slots for dense results, filling any shortfall with keyword hits.
             keyword_limit = max(1, limit // 4, limit - len(store))
+            if collapse_headings and not store:
+                keyword_limit = candidate_limit
             sparse_started = perf_counter()
             keyword_hits = self.sparse.search(
                 session, query, filters=filters, limit=keyword_limit, scope="keyword"
@@ -138,10 +143,26 @@ class HybridRetriever:
             for chunk_id, score in reciprocal_rank_fusion(rankings, k=self.rrf_k).items():
                 store[chunk_id].hybrid_score = score
 
-        ranked = sorted(
+        ordered = sorted(
             store.values(),
             key=lambda candidate: (-(candidate.hybrid_score or 0.0), candidate.chunk_id),
-        )[:limit]
+        )
+        # An issuer can repeat the same section heading in every quarter.
+        # Keep its best occurrence before truncation, never merge body text.
+        ranked: list[RetrievalCandidate] = []
+        headings: set[str] = set()
+        for candidate in ordered:
+            if len(ranked) >= limit:
+                break
+            if collapse_headings and candidate.metadata.get("element_type") in {
+                "title",
+                "section_header",
+            }:
+                heading = " ".join(candidate.text.casefold().split())
+                if heading in headings:
+                    continue
+                headings.add(heading)
+            ranked.append(candidate)
         for rank, candidate in enumerate(ranked, start=1):
             candidate.rank = rank
         fusion_ms = round((perf_counter() - fusion_started) * 1000)

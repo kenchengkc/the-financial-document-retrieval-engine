@@ -14,7 +14,8 @@ from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
 from apps.api.app.models import Chunk
-from fdre.retrieval.query import RetrievalCandidate
+from fdre.retrieval.query import RetrievalCandidate, SearchFilters
+from fdre.retrieval.scope import apply_filing_filters
 
 
 def expand_with_neighbors(
@@ -22,6 +23,7 @@ def expand_with_neighbors(
     candidates: Sequence[RetrievalCandidate],
     *,
     window: int = 1,
+    filters: SearchFilters | None = None,
 ) -> list[RetrievalCandidate]:
     """Append same-document neighbor chunks (±``window``) to ``candidates``.
 
@@ -68,11 +70,11 @@ def expand_with_neighbors(
         .where(positioned.c.chunk_id.not_in(existing))
         .distinct()
     )
-    chunks = list(
-        session.scalars(
-            select(Chunk).where(Chunk.id.in_(neighbor_ids)).order_by(Chunk.id)
-        )
-    )
+    statement = select(Chunk).where(Chunk.id.in_(neighbor_ids))
+    # Position passages before filtering so we never jump over an excluded passage.
+    if filters is not None:
+        statement = apply_filing_filters(statement, filters)
+    chunks = session.scalars(statement.order_by(Chunk.id))
     additions = [
         RetrievalCandidate(
             chunk_id=chunk.id,

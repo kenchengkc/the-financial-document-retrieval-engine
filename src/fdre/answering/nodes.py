@@ -14,15 +14,12 @@ from fdre.research.financial_facts import query_financial_facts
 from fdre.retrieval.dense import DenseRetriever
 from fdre.retrieval.hybrid import HybridRetriever
 from fdre.retrieval.neighbors import expand_with_neighbors
-from fdre.retrieval.preprocess import (
-    apply_latest_filing_filter,
-    load_company_references,
-    preprocess_query,
-)
+from fdre.retrieval.preprocess import preprocess_answer_query
 from fdre.retrieval.query import RetrievalCandidate, SearchFilters
 from fdre.retrieval.rerank import reranker_from_settings
 from fdre.retrieval.sparse import SparseRetriever
 
+from .extractive import select_sentences
 from .financial_requirements import REQUIRES_FINANCIAL_FACTS_PATTERN, FinancialFactRequirements
 from .state import AnswerWorkflowState
 
@@ -33,7 +30,7 @@ PRIVATE_INFORMATION_PATTERN = re.compile(
 UNSUPPORTED_FORECAST_PATTERN = re.compile(
     # explicit forecast verbs near a security price or return
     r"\b(?:predict|forecast|guarantee|price target)\b"
-    r".{0,40}\b(?:stock|share price|investment return|market return)\b"
+    r".{0,40}\b(?:stock|share price|closing price|trading range|investment return|market return)\b"
     # future-tense price questions: "what will <co>'s stock price be ..."
     r"|\bwill\b.{0,40}\b(?:stock|share)\s+price\b"
     # a security price tied to a forward period, in either order
@@ -41,16 +38,8 @@ UNSUPPORTED_FORECAST_PATTERN = re.compile(
     r"|\bnext\s+(?:quarter|year|month|week|day|few)\b.{0,30}\b(?:stock|share)\s+price\b"
     r"|\bfuture\b.{0,25}\b(?:stock|share)\s+price\b"
     # trading recommendations
-    r"|\b(?:buy|sell|short)\s+(?:the\s+)?(?:stock|shares)\b",
-    re.I,
-)
-EARNINGS_QUERY_PATTERN = re.compile(
-    r"\b(?:earnings|eps|financial results?|quarterly results?)\b",
-    re.I,
-)
-EARNINGS_EVIDENCE_PATTERN = re.compile(
-    r"\b(?:net income|earnings per share|diluted eps|revenue)\b"
-    r".{0,100}(?:\$|%|\d)",
+    r"|\b(?:buy|sell|short)\s+(?:the\s+)?(?:stock|shares)\b"
+    r"|\bshould\s+(?:I|we)\s+(?:buy|sell|short)\s+\$?(?-i:[A-Z]{1,5})\b",
     re.I,
 )
 
@@ -92,27 +81,19 @@ class ExtractiveAnswerGenerator:
         ]
         selection_limit = 2 if REQUIRES_FINANCIAL_FACTS_PATTERN.search(question) else 1
         answer_pool = narrative or substantive or evidence
-        if EARNINGS_QUERY_PATTERN.search(question):
-            answer_pool = sorted(
-                answer_pool,
-                key=lambda candidate: (
-                    not bool(EARNINGS_EVIDENCE_PATTERN.search(candidate.text)),
-                    -_candidate_score(candidate),
-                ),
-            )
-        selected = answer_pool[:selection_limit]
+        selected = select_sentences(question, answer_pool, selection_limit)
         claims = [
             AnswerClaim(
-                claim_text=_first_sentence(candidate.text),
+                claim_text=sentence,
                 citation_chunk_ids=[candidate.chunk_id],
                 citation_text=candidate.text,
             )
-            for candidate in selected
+            for candidate, sentence in selected
         ]
         return GeneratedAnswer(
             answer_text=" ".join(claim.claim_text for claim in claims),
             claims=claims,
-            confidence=sum(_candidate_score(candidate) for candidate in selected)
+            confidence=sum(_candidate_score(candidate) for candidate, _ in selected)
             / max(len(selected), 1),
         )
 
@@ -127,30 +108,22 @@ class WorkflowContext:
     @property
     def retriever(self) -> HybridRetriever:
         provider = embedding_provider_from_settings(self.settings)
-        return HybridRetriever(DenseRetriever(provider), SparseRetriever())
+        return HybridRetriever(
+            DenseRetriever(provider), SparseRetriever(bm25=True), deduplicate_headings=True
+        )
 
 
 def preprocess_query_node(
     context: WorkflowContext,
     state: AnswerWorkflowState,
 ) -> AnswerWorkflowState:
-    result = apply_latest_filing_filter(
-        context.session,
-        state["user_query"],
-        preprocess_query(
-            state["user_query"],
-            companies=load_company_references(context.session),
-        ),
-    )
+    result = preprocess_answer_query(context.session, state["user_query"])
+    filters = result.filters.model_dump(mode="json")
     return {
         "rewritten_queries": result.rewritten_queries,
-        "filters": result.filters.model_dump(mode="json"),
+        "filters": filters,
         "route": list(result.routes),
-        "trace": _trace(
-            state,
-            "preprocess_query",
-            {"filters": result.filters.model_dump(mode="json")},
-        ),
+        "trace": _trace(state, "preprocess_query", {"filters": filters}),
     }
 
 
@@ -331,6 +304,7 @@ def evaluate_retrieval_gate_node(
             context.session,
             candidates,
             window=context.settings.neighbor_expansion_window,
+            filters=SearchFilters.model_validate(state.get("filters", {})),
         )
     return {
         "retrieval_gate": {
@@ -425,11 +399,3 @@ def _trace(
     details: dict[str, Any],
 ) -> list[dict[str, Any]]:
     return [*state.get("trace", []), {"node": node, "details": details}]
-
-
-def _first_sentence(text: str) -> str:
-    normalized = " ".join(text.split()).lstrip("•- ").strip()
-    sentence = re.split(r"(?<=[.!?])\s+", normalized, maxsplit=1)[0].strip()
-    if not sentence:
-        return ""
-    return sentence if sentence[-1] in ".!?" else f"{sentence}."

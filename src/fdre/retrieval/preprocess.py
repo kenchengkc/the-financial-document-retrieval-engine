@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import date
 from functools import lru_cache
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from apps.api.app.models import Chunk, Company, Document
@@ -117,15 +117,26 @@ def preprocess_query(
     company_tuple = tuple(companies)
     company_index = _company_reference_index(company_tuple)
     ticker_detection_text = _SUPPORTED_FORM_TOKEN_PATTERN.sub(" ", cleaned)
+    ticker_detection_text = re.sub(r"(?:\b[A-Z]\.\s*){2,}", " ", ticker_detection_text)
     detected_tickers = {
         token
-        for token in re.findall(r"\b[A-Z]{1,5}\b", ticker_detection_text)
+        for token in re.findall(r"\b[A-Z]{1,5}\b(?!-\d)", ticker_detection_text)
         if token in company_index.known_tickers
     }
     normalized_query = _normalize_company_text(cleaned)
-    for alias, owners in company_index.alias_owners:
-        if len(owners) == 1 and _contains_alias(normalized_query, alias):
+    # "Morgan Stanley" should not also match the one-word alias of Stanley
+    # Black & Decker. Keep separate, non-overlapping mentions of either issuer.
+    matches = [
+        (match.span(), owners)
+        for alias, owners in company_index.alias_owners
+        if len(owners) == 1 and alias in normalized_query
+        for match in re.finditer(rf"\b{re.escape(alias)}\b", normalized_query)
+    ]
+    covered_until = 0
+    for (_, end), owners in sorted(matches, key=lambda m: (m[0][0], -m[0][1])):
+        if end > covered_until:
             detected_tickers.update(owners)
+            covered_until = end
 
     detected_forms = [
         form_type for form_type, pattern in FORM_PATTERNS.items() if pattern.search(cleaned)
@@ -195,6 +206,75 @@ def preprocess_query(
         filters=merged_filters,
         routes=list(dict.fromkeys(routes)),
     )
+
+
+_DISCLOSURE_TIME = re.compile(
+    r"\b(?:filings?|filed|published|available|as[- ](?:of|at)|before|after|through|"
+    r"public(?:ly)?|known|know|knew|disclos\w*|reported|announced|released|"
+    r"by(?! how)|prior|since|until|latest|last|most recent)\b",
+    re.I,
+)
+_REPORTING_PERIOD = re.compile(
+    r"\b(?:fiscal|year ended|(?:19|20)\d\d annual report|(?:for|between|during) (?:19|20)\d\d|"
+    r"in (?:January|February|March|April|May|June|July|August|September|October|"
+    r"November|December) (?:19|20)\d\d)\b",
+    re.I,
+)
+_ACTIVITY = re.compile(
+    r"\b(?:income|sales|revenues?|expenses?|costs?|earnings|profits?|loss(?:es)?|"
+    r"cash flow|tax(?:es)?|impairment)\b",
+    re.I,
+)
+
+
+def preprocess_answer_query(session: Session, query: str) -> PreprocessedQuery:
+    """An activity in December may first appear in a report filed the next year."""
+    result = apply_latest_filing_filter(
+        session, query, preprocess_query(query, companies=load_company_references(session))
+    )
+    inferred = result.filters
+    # Once issuer scope is fixed, issuer-name and finance-suffix expansions can
+    # reward boilerplate above passages that match the actual question.
+    if inferred.tickers:
+        result = result.model_copy(update={"rewritten_queries": result.rewritten_queries[:1]})
+    query = result.original_query
+    start, end = inferred.filing_date_from, inferred.filing_date_to
+    if (
+        len(inferred.tickers) != 1
+        or not start
+        or not end
+        or inferred.accession_numbers
+        or inferred.as_of
+        or _DISCLOSURE_TIME.search(query)
+        or not (
+            _REPORTING_PERIOD.search(query)
+            or (_ACTIVITY.search(query) and re.search(r"\b(?:in|the) (?:19|20)\d\d\b", query, re.I))
+        )
+    ):
+        return result
+    accessions = session.scalars(
+        select(Document.accession_number)
+        .join(Company, Document.company_id == Company.id)
+        .where(
+            Company.ticker == inferred.tickers[0],
+            retrieval_indexable_document_clause(),
+            or_(
+                Document.filing_date.between(start, end),
+                Document.period_end_date.between(start, end),
+            ),
+        )
+        .order_by(Document.id)
+    ).all()
+    if not accessions:
+        return result
+    filters = inferred.model_copy(
+        update={
+            "accession_numbers": list(accessions),
+            "filing_date_from": None,
+            "filing_date_to": None,
+        }
+    )
+    return result.model_copy(update={"filters": filters})
 
 
 def apply_latest_filing_filter(
@@ -270,14 +350,18 @@ _COMPANY_SUFFIXES = {
 }
 _AMBIGUOUS_SINGLE_WORD_ALIASES = {
     "a",
+    "advanced",
     "all",
     "are",
     "at",
     "best",
     "block",
+    "boston",
     "c",
     "day",
     "dollar",
+    "electronic",
+    "fair",
     "general",
     "global",
     "international",
@@ -309,7 +393,3 @@ def _company_aliases(name: str) -> set[str]:
         if len(first) >= 3 and first not in _AMBIGUOUS_SINGLE_WORD_ALIASES:
             aliases.add(first)
     return {alias for alias in aliases if alias}
-
-
-def _contains_alias(normalized_query: str, alias: str) -> bool:
-    return re.search(rf"(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])", normalized_query) is not None

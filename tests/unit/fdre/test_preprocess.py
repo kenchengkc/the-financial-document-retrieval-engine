@@ -181,6 +181,27 @@ def test_preprocess_leaves_cross_sectional_theme_queries_unfiltered() -> None:
     ]
 
 
+def test_common_modifiers_and_product_codes_do_not_expand_issuer_scope() -> None:
+    companies = [
+        *COMPANIES,
+        CompanyReference(ticker="AMD", name="Advanced Micro Devices Inc"),
+        CompanyReference(ticker="FICO", name="Fair Isaac Corporation"),
+        CompanyReference(ticker="EA", name="Electronic Arts Inc"),
+        CompanyReference(ticker="BSX", name="Boston Scientific"),
+        CompanyReference(ticker="T", name="AT&T Inc"),
+    ]
+    result = preprocess_query(
+        "NVDA advanced chips, electronic sales and fair value of the T-7A program in Boston",
+        companies=companies,
+    )
+    assert result.filters.tickers == ["NVDA"]
+    explicit = preprocess_query(
+        "T, Advanced Micro Devices, Fair Isaac, Electronic Arts and Boston Scientific",
+        companies=companies,
+    )
+    assert explicit.filters.tickers == ["AMD", "BSX", "EA", "FICO", "T"]
+
+
 def test_preprocess_keeps_finance_expansion_for_ticker_queries() -> None:
     result = preprocess_query("AAPL gross margin trend", companies=COMPANIES)
 
@@ -244,3 +265,17 @@ def test_preprocess_still_detects_explicit_single_letter_ticker() -> None:
     assert result.filters.tickers == ["Q"]
     assert result.filters.form_types == ["10-Q"]
     assert result.filters.sections == ["Risk Factors"]
+
+
+def test_company_name_beats_an_overlapping_alias_but_keeps_other_issuers() -> None:
+    companies = [
+        CompanyReference(ticker="MS", name="Morgan Stanley"),
+        CompanyReference(ticker="SWK", name="Stanley Black & Decker"),
+        CompanyReference(ticker="A", name="Agilent Technologies"),
+        CompanyReference(ticker="O", name="Realty Income"),
+        CompanyReference(ticker="AOS", name="A. O. Smith Corp"),
+    ]
+    result = preprocess_query("Morgan Stanley and A. O. Smith sales", companies=companies)
+    assert result.filters.tickers == ["AOS", "MS"]
+    result = preprocess_query("Morgan Stanley and Stanley Black & Decker", companies=companies)
+    assert result.filters.tickers == ["MS", "SWK"]

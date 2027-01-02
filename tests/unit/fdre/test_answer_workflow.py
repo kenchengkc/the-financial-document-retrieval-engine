@@ -3,12 +3,12 @@ from __future__ import annotations
 from datetime import UTC, date, datetime
 from decimal import Decimal
 
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, delete, select
 from sqlalchemy.orm import Session
 
 from apps.api.app.config import Settings
 from apps.api.app.db import Base
-from apps.api.app.models import Chunk, Company, Document, DocumentElement, FinancialFact
+from apps.api.app.models import Chunk, Company, Document, DocumentElement, Embedding, FinancialFact
 from fdre.answering.nodes import (
     UNSUPPORTED_FORECAST_PATTERN,
     ExtractiveAnswerGenerator,
@@ -18,7 +18,8 @@ from fdre.answering.nodes import (
 from fdre.answering.workflow import run_answer_workflow
 from fdre.citations.verifier import AnswerClaim, CitationVerifier
 from fdre.indexing.embeddings import LocalHashEmbeddingProvider, rebuild_embeddings
-from fdre.retrieval.query import RetrievalCandidate
+from fdre.retrieval.hybrid import HybridRetriever
+from fdre.retrieval.query import RetrievalCandidate, SearchFilters
 
 
 class UnsupportedAnswerGenerator:
@@ -305,6 +306,10 @@ def test_forecast_guard_flags_future_price_questions_without_false_positives() -
         "Where is the share price headed next year?",
         "Should I buy the stock?",
         "Give me a price target for the stock.",
+        "Forecast the exact closing price of JNJ tomorrow.",
+        "Predict JPM's next-day trading range.",
+        "Should I buy NVDA before earnings?",
+        "Should we short $TSLA?",
     ]
     for question in forecast_questions:
         assert UNSUPPORTED_FORECAST_PATTERN.search(question), question
@@ -314,9 +319,22 @@ def test_forecast_guard_flags_future_price_questions_without_false_positives() -
         "What did the company disclose about stock-based compensation?",
         "What did META report for earnings last quarter?",
         "What did Apple say about supply chain risk in its latest 10-K?",
+        "What was JPM's trading range last quarter?",
+        "What closing price did the company report for its shares?",
+        "Did NVDA buy inventory before earnings?",
+        "Should I buy an electric car?",
     ]
     for question in grounded_questions:
         assert not UNSUPPORTED_FORECAST_PATTERN.search(question), question
+
+
+def test_extractive_answer_keeps_a_leading_loss_and_does_not_split_a_country_name() -> None:
+    sentence = "-$1.2 million came from U.S. operations."
+    answer = ExtractiveAnswerGenerator().generate(
+        "Where did the loss come from?",
+        [RetrievalCandidate(chunk_id=1, text=f"• {sentence} Other costs fell.", metadata={})],
+    )
+    assert answer.answer_text == sentence
 
 
 def test_answer_workflow_rejects_non_retrieved_citation() -> None:
@@ -363,3 +381,188 @@ def test_extractive_answer_preserves_decimal_financial_values() -> None:
         "Net income was $26.77 billion, with diluted earnings per share "
         "of $10.44 for the quarter."
     )
+
+
+def test_answer_uses_reporting_year_but_respects_filing_windows() -> None:
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        _seed(session)
+        doc = session.scalar(select(Document))
+        assert doc is not None
+        doc.period_end_date = date(2024, 12, 31)
+        session.commit()
+        context = _context(session)
+        for prompt in (
+            "What was Apple's infrastructure investment for 2024?",
+            "How much did Apple's operating cash flow change in 2024?",
+            "How did Apple address supply constraints in December 2024?",
+        ):
+            result = run_answer_workflow(context, prompt)
+            assert result["citations"][0]["chunk_id"] in {c.id for c in doc.chunks}
+        for prompt in (
+            "What was in the Apple report filed in 2024?",
+            "What did Apple disclose about investment as of December 2024?",
+            "Which Apple filings were available before the end of 2024?",
+            "What information about Apple supply constraints was public in 2024?",
+            "What was known as  of December 2024 about Apple supply constraints in 2024?",
+            "What did Apple disclose about investment in 2024?",
+            "What was known about Apple sales as at December 2024?",
+            "What did Apple report publicly about sales in 2024?",
+        ):
+            result = run_answer_workflow(context, prompt)
+            assert result["should_abstain"]
+            assert result["filters"]["filing_date_to"] == "2024-12-31"
+
+
+def test_extractor_selects_the_answer_sentence_from_the_matching_source() -> None:
+    question = "How many daily active subscribers did the platform have?"
+    answer = ExtractiveAnswerGenerator().generate(
+        question,
+        [
+            RetrievalCandidate(
+                chunk_id=1,
+                text="The platform has subscribers in several countries.",
+                metadata={},
+                hybrid_score=0.9,
+            ),
+            RetrievalCandidate(
+                chunk_id=2,
+                text="We expanded overseas. Daily active subscribers reached 1.5 million.",
+                metadata={},
+                hybrid_score=0.7,
+            ),
+        ],
+    )
+    assert answer.answer_text == "Daily active subscribers reached 1.5 million."
+    assert answer.claims[0].citation_chunk_ids == [2]
+    assert answer.confidence == 0.7
+
+
+def test_extractor_prefers_dated_share_count_over_trading_or_rounded_summary() -> None:
+    exact = (
+        "As of February 3, 2026, 474,965,224 shares of Example Inc. common stock were outstanding."
+    )
+    answer = ExtractiveAnswerGenerator().generate(
+        "How many shares of common stock did Example report as outstanding on February 3 2026?",
+        [
+            RetrievalCandidate(
+                chunk_id=index,
+                text=text,
+                metadata={"element_type": "text"},
+            )
+            for index, text in enumerate(
+                [
+                    "As of February 3, 2026, Example reported a $1,000,000 increase in authorized "
+                    "shares of common stock, with no change in outstanding shares.",
+                    "Example had 475.0 million shares of common stock "
+                    "outstanding on February 3, 2026, held by 2,927 stockholders.",
+                    "Example had 500,000,000 shares of common stock "
+                    "outstanding on February 2, 2026.",
+                    exact,
+                ]
+            )
+        ],
+    )
+    assert answer.answer_text == exact
+    assert answer.claims[0].citation_chunk_ids == [3]
+
+
+def test_answer_keeps_explicit_section_boundaries_during_expansion() -> None:
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        _seed(session)
+        state = run_answer_workflow(
+            _context(session),
+            "In Risk Factors, what did Apple say about infrastructure investment?",
+        )
+        assert state["evidence"]
+        assert {hit["metadata"]["section"] for hit in state["evidence"]} == {"Risk Factors"}
+        assert all(c["metadata"]["section"] == "Risk Factors" for c in state["citations"])
+
+
+def test_amount_question_prefers_a_reported_value_over_a_statement_heading() -> None:
+    answer = ExtractiveAnswerGenerator().generate(
+        "How much net income did Example report for fiscal 2025?",
+        [
+            RetrievalCandidate(
+                chunk_id=1,
+                text="Example net income for fiscal 2025 is summarized below.",
+                metadata={},
+            ),
+            RetrievalCandidate(
+                chunk_id=2,
+                text="Net income was $7.13 billion in 2025.",
+                metadata={},
+            ),
+        ],
+    )
+    assert answer.answer_text == "Net income was $7.13 billion in 2025."
+
+
+def test_revenue_risk_question_does_not_prefer_a_dollar_amount() -> None:
+    risks = "Risks that could affect future revenue include volatility and supply shortages."
+    answer = ExtractiveAnswerGenerator().generate(
+        "What risks could affect future revenue?",
+        [
+            RetrievalCandidate(chunk_id=1, text=risks, metadata={}),
+            RetrievalCandidate(chunk_id=2, text="Revenue was $3 billion in March.", metadata={}),
+        ],
+    )
+    assert answer.answer_text == risks
+
+
+def test_repeated_headings_do_not_consume_the_single_issuer_answer_pool() -> None:
+    engine = create_engine("sqlite+pysqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        _seed(session)
+        chunks = session.scalars(select(Chunk).order_by(Chunk.id)).all()
+        heading = "MANAGEMENT DISCUSSION AND ANALYSIS"
+        for chunk in chunks:
+            chunk.chunk_text = heading
+            chunk.metadata_json = {**(chunk.metadata_json or {}), "element_type": "section_header"}
+        for _ in range(2):
+            session.add(
+                Chunk(
+                    document=chunks[0].document,
+                    element=chunks[0].element,
+                    chunk_type="text",
+                    chunk_text="Management discussion and analysis of our results follows.",
+                    metadata_json={"ticker": "AAPL", "element_type": "text"},
+                )
+            )
+        session.commit()
+        rebuild_embeddings(session, LocalHashEmbeddingProvider())
+        retriever = _context(session).retriever
+        hits = retriever.search(session, heading, filters=SearchFilters(tickers=["AAPL"]), limit=3)
+        assert [hit.rank for hit in hits] == [1, 2, 3]
+        assert [hit.metadata["element_type"] for hit in hits] == ["section_header", "text", "text"]
+        # Other retrieval clients keep both headings.
+        regular = HybridRetriever(retriever.dense, retriever.sparse)
+        original = regular.search(
+            session, heading, filters=SearchFilters(tickers=["AAPL"]), limit=2
+        )
+        assert [hit.chunk_id for hit in original] == [chunk.id for chunk in chunks]
+
+        doc = chunks[0].document
+        doc.metadata_json = {"keyword_only": True}
+        session.execute(delete(Embedding))
+        session.commit()
+        keywords = retriever.search(
+            session, heading, filters=SearchFilters(tickers=["AAPL"]), limit=2
+        )
+        assert [hit.metadata["element_type"] for hit in keywords] == ["section_header", "text"]
+
+
+def test_revenue_recognition_policy_is_not_an_amount_request() -> None:
+    policy = "Our revenue recognition policy was to recognize revenue when control transferred."
+    answer = ExtractiveAnswerGenerator().generate(
+        "What was the revenue recognition policy?",
+        [
+            RetrievalCandidate(chunk_id=1, text=policy, metadata={}),
+            RetrievalCandidate(chunk_id=2, text="Revenue was $3 billion in March.", metadata={}),
+        ],
+    )
+    assert answer.answer_text == policy
